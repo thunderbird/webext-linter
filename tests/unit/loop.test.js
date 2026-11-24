@@ -2471,7 +2471,10 @@ function untilPhase(made, phase) {
 // reviewer typed instead of a label are refused.
 test("each build answer that stops the review reports its own check", () => {
   for (const [said, rule] of [
-    ["The built add-on does not match the submitted XPI", "build-not-reproduced"],
+    [
+      "The built add-on does not match the submitted XPI",
+      "build-not-reproduced",
+    ],
     ["The build failed", "build-fails"],
   ]) {
     const made = buildQuestionsReview(tmp());

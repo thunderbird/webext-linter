@@ -102,7 +102,10 @@ export function writeTree(dir, files) {
 
 /** The build decision's answer that lets the agent build, whichever the entry offers: the
  *  rescue for a vulnerable lock, the plain build for a clean one. */
-export const AGENT_BUILDS = ["Let the agent try to rescue and build", "Let the agent build"];
+export const AGENT_BUILDS = [
+  "Let the agent try to rescue and build",
+  "Let the agent build",
+];
 
 /** Fill in the review file the way the agent does: each entry's answer by its index. The
  *  agent judges the build safe and the reviewer lets it build unless `answers` says
