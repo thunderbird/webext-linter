@@ -1,0 +1,40 @@
+name: Publish to npm
+
+# Publishes the package to npm when a GitHub release is published. Uses npm trusted
+# publishing (OIDC), so there is no npm token: the package on npmjs.com must list this
+# repository, this workflow file and the "npm" environment as its trusted publisher.
+# Nothing is tested here: a release is created on a commit the Tests workflow passed,
+# and this job runs no dependency code while it holds the right to publish.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@thunderbirdops/webext-linter
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org/
+      # The release tag names the version: v2.8.2 publishes 2.8.2, and nothing else.
+      - name: Check the tag against package.json
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          [ "${GITHUB_REF_NAME}" = "v${version}" ] || { echo "Tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+      # Trusted publishing needs a recent npm.
+      - name: Update npm
+        run: npm install -g npm@latest
+      - name: Publish to npm
+        run: npm publish --access public
