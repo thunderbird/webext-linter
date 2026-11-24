@@ -37,20 +37,14 @@ Show all options:
 npm run help
 ```
 
-Run the `node` script directly:
-
-```sh
-node verify.js <xpi|folder> [options]
-```
-
-The `.xpi` must be the file itself, never a symlink to one.
-
-Or put it on your PATH and run it from anywhere:
+Put it on your PATH and run it from anywhere:
 
 ```sh
 npm link            # from a clone of this repo
 webext-linter <xpi|folder> [options]
 ```
+
+The `.xpi` must be the file itself, never a symlink to one.
 
 `npm link` points the command back at the clone, so it always runs your working
 copy: edit the source and the next run picks it up.
@@ -188,7 +182,7 @@ SCA mode reviews the readable source instead while still treating the XPI as the
 authoritative shipped artifact:
 
 ```
-node verify.js built.xpi --sca-extracted ./source-archive
+webext-linter built.xpi --sca-extracted ./source-archive
 ```
 
 A source archive is always reviewed as one - the review is never re-routed to the XPI on
@@ -604,17 +598,17 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 ```sh
 # Review a submitted xpi against the matching schema (report only - the submission
 # is never modified, though it is extracted to ./xpi-review-submission-<timestamp>/xpi/ to be read)
-node verify.js ./submission.xpi
+webext-linter ./submission.xpi
 
 # Review an already-unpacked folder (copied to ./xpi-review-my-addon-<timestamp>/xpi/ and read there)
-node verify.js ./my-addon
+webext-linter ./my-addon
 
 # machine-readable JSON output
-node verify.js ./submission.xpi --report-format json
+webext-linter ./submission.xpi --report-format json
 
 # Review a source-code submission (the built XPI plus its readable source, in
 # ./sca-review-built-<timestamp>/)
-node verify.js ./built.xpi --sca-extracted ./source
+webext-linter ./built.xpi --sca-extracted ./source
 ```
 
 ## Contributing
