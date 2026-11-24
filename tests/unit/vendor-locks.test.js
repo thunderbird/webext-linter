@@ -794,19 +794,20 @@ test("pnpm v9 follows an aliased edge, keeping its subtree in production", () =>
 
 // The nesting depth of a v1 lock is whatever the submitted file says. A few
 // thousand levels is a couple of hundred KB to write, so walking it by recursion
-// would let a submission exhaust the call stack and abort its own review.
+// would let a submission exhaust the call stack and abort its own review. The
+// lock is written as text, as a submission writes it: JSON.stringify recurses
+// per level, and on Node 24 it exhausts the stack on this depth itself.
 test("a deeply nested npm v1 lock enumerates instead of exhausting the stack", () => {
-  let node = { version: "1.0.0" };
-  for (let i = 0; i < 6000; i++) {
-    node = { version: "1.0.0", dependencies: { [`p${i}`]: node } };
+  const depth = 6000;
+  const opening = [];
+  for (let i = depth - 1; i >= 0; i--) {
+    opening.push(`{"version":"1.0.0","dependencies":{"p${i}":`);
   }
+  const node = `${opening.join("")}{"version":"1.0.0"}${"}}".repeat(depth)}`;
   const addon = fakeAddon({
-    "package-lock.json": JSON.stringify({
-      lockfileVersion: 1,
-      dependencies: { root: node },
-    }),
+    "package-lock.json": `{"lockfileVersion":1,"dependencies":{"root":${node}}}`,
   });
-  assert.equal(lockedPackages(addon).length, 6001);
+  assert.equal(lockedPackages(addon).length, depth + 1);
 });
 
 // Ordered by code point, not by locale: localeCompare puts these in a different
