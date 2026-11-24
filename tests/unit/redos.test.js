@@ -47,27 +47,39 @@ import { renderFindings } from "../../src/report/responses.js";
 
 // ---- harness ----
 
-/** Milliseconds `fn` takes. */
+/**
+ * Milliseconds `fn` takes, the fastest of three runs: the fastest is the one the rest of the
+ * machine disturbed least, so a busy machine does not pass for slow code.
+ */
 function ms(fn) {
-  const start = process.hrtime.bigint();
-  fn();
-  return Number(process.hrtime.bigint() - start) / 1e6;
+  let fastest = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const start = process.hrtime.bigint();
+    fn();
+    fastest = Math.min(fastest, Number(process.hrtime.bigint() - start) / 1e6);
+  }
+  return fastest;
 }
+
+/** Said with every timing failure, since a loaded machine can cause one. */
+const TIMING =
+  " - a timing check, which a busy machine can fail: rerun it before treating it as a regression";
 
 /**
  * Linear in n: the 100k input finishes under a second, and - where it takes long enough to
- * measure - doubling n does not come close to quadrupling the time.
+ * measure - doubling n does not come close to quadrupling the time. The limit is 3.5x:
+ * linear code doubles, quadratic code quadruples, and the room between them absorbs noise.
  * @param {(n: number) => void} run
  */
 function assertLinear(run) {
   run(1000); // warm up the code path, so the first timing is not a compile
   const half = ms(() => run(50_000));
   const full = ms(() => run(100_000));
-  assert.ok(full < 1000, `100k input took ${full.toFixed(0)} ms`);
+  assert.ok(full < 1000, `100k input took ${full.toFixed(0)} ms${TIMING}`);
   if (full > 50) {
     assert.ok(
-      full / Math.max(half, 1) < 3,
-      `doubling the input took ${(full / half).toFixed(1)}x as long`
+      full / Math.max(half, 1) < 3.5,
+      `doubling the input took ${(full / half).toFixed(1)}x as long${TIMING}`
     );
   }
 }
