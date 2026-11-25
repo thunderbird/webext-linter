@@ -315,3 +315,67 @@ test("remote sources are the ones with a network scheme, or *", () => {
     []
   );
 });
+
+// ---- local script schemes (blob:, filesystem:, data:) ----
+
+// A local scheme lets a script or worker be built from a string the add-on holds, as eval
+// does. It is read through the same fallback chain as the keywords, and only from the
+// extension policies: a sandboxed page may run such code.
+test("a local scheme a script or worker may come from is reported", () => {
+  assert.deepEqual(
+    csp("script-src 'self'; worker-src 'self' blob:").localScriptSchemes,
+    ["blob:"]
+  );
+  assert.deepEqual(
+    csp("script-src 'self' blob: filesystem:").localScriptSchemes.sort(),
+    ["blob:", "filesystem:"]
+  );
+  // default-src governs script and workers where nothing narrower is declared.
+  assert.deepEqual(csp("default-src 'self' blob:").localScriptSchemes, [
+    "blob:",
+  ]);
+  // Firefox refuses a data: source in an extension's policy, so it never takes effect.
+  assert.deepEqual(csp("script-src 'self' data:").localScriptSchemes, []);
+  // A narrower directive wins: blob: only for images is no script source.
+  assert.deepEqual(
+    csp("default-src 'self'; img-src blob:; script-src 'self'")
+      .localScriptSchemes,
+    []
+  );
+  assert.deepEqual(
+    csp("script-src 'self'; worker-src 'self'").localScriptSchemes,
+    []
+  );
+});
+
+test("a sandbox policy's local schemes are not read; MV3 extension_pages is", () => {
+  assert.deepEqual(
+    analyzeCsp({
+      manifest_version: 2,
+      sandbox: {
+        pages: ["s.html"],
+        content_security_policy:
+          "sandbox allow-scripts; script-src 'self' blob:",
+      },
+    }).localScriptSchemes,
+    []
+  );
+  assert.deepEqual(
+    analyzeCsp({
+      manifest_version: 3,
+      content_security_policy: {
+        extension_pages: "script-src 'self'",
+        sandbox: "sandbox allow-scripts; script-src 'self' blob:",
+      },
+    }).localScriptSchemes,
+    []
+  );
+  assert.deepEqual(
+    analyzeCsp({
+      content_security_policy: {
+        extension_pages: "script-src 'self'; worker-src 'self' blob:",
+      },
+    }).localScriptSchemes,
+    ["blob:"]
+  );
+});

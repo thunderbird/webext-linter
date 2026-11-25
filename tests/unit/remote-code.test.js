@@ -17,6 +17,7 @@ import remoteScript from "../../src/checks/rules/remote-resources.js";
 import vendoredRemote from "../../src/checks/rules/vendored-remote-resources.js";
 import evalCall from "../../src/checks/rules/eval-call.js";
 import cspUnsafeEval from "../../src/checks/rules/csp-unsafe-eval.js";
+import cspLocalScriptSource from "../../src/checks/rules/csp-local-script-source.js";
 import cspUnsafeInline from "../../src/checks/rules/csp-unsafe-inline.js";
 import remoteEval from "../../src/checks/rules/remote-eval.js";
 import { getEvalScan } from "../../src/lib/eval-scan.js";
@@ -716,6 +717,33 @@ test("csp-unsafe-eval / csp-unsafe-inline flag the CSP, allow wasm-unsafe-eval",
   assert.equal(
     (await cspUnsafeInline.run(withManifest(located))).findings[0].loc.line,
     3
+  );
+});
+
+// A local scheme a script or worker may come from is one finding per scheme, at the
+// content_security_policy line, the scheme as its item; a clean policy gives none.
+test("csp-local-script-source flags blob: and the other local schemes", async () => {
+  const bad = fakeCtx(
+    {},
+    {
+      manifest_version: 2,
+      content_security_policy:
+        "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:",
+    }
+  );
+  assert.deepEqual(
+    (await cspLocalScriptSource.run(withManifest(bad))).findings.map(
+      (f) => f.item
+    ),
+    ["blob:"]
+  );
+  const ok = fakeCtx(
+    {},
+    { content_security_policy: "script-src 'self' 'wasm-unsafe-eval'" }
+  );
+  assert.deepEqual(
+    (await cspLocalScriptSource.run(withManifest(ok))).findings,
+    []
   );
 });
 

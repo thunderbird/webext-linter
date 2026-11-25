@@ -1,5 +1,6 @@
-// Parses the policies of manifest.json and reports the two risk categories the remote-code
-// checks care about: dynamic-code keywords ('unsafe-eval' / 'unsafe-inline') and remote
+// Parses the policies of manifest.json and reports the risk categories the remote-code
+// checks care about: dynamic-code keywords ('unsafe-eval' / 'unsafe-inline'), local schemes
+// a script or worker can be built from at run time (blob:, filesystem:), and remote
 // script-source hosts.
 //
 // The policies are the ones Gecko applies. For extension pages: the content_security_policy
@@ -8,7 +9,8 @@
 // ignores, and so is it here. A sandboxed page runs without the extension's privileges, and
 // the review allows eval and inline script there, so the keywords are read from the
 // extension policies alone. Remote code is allowed nowhere, so remote hosts are read from
-// every policy.
+// every policy. The local schemes are read from the extension policies alone, as the keywords
+// are: they let code built from a string run, which a sandboxed page may do.
 //
 // A policy is tokenized into its directives first - split on ";", each directive split on
 // ASCII whitespace into a name and its source list - and every question is then asked of
@@ -17,7 +19,7 @@
 // script-src 'unsafe-eval'` allows eval exactly as the reverse does.
 //
 // Belongs here: parsing the manifest.json CSP string/object and extracting its raw
-// facts (unsafe-eval, unsafe-inline, remote script hosts).
+// facts (unsafe-eval, unsafe-inline, local script schemes, remote script hosts).
 //
 // Does NOT belong here: deciding whether those facts are a problem and the
 // reviewer-facing wording - that lives in the checks (src/checks/rules/*) and
@@ -48,13 +50,15 @@ const FALLBACK = {
 
 /**
  * @param {Manifest} manifest  Parsed manifest.json.
- * @returns {{unsafeEval: boolean, unsafeInline: boolean, remoteHosts: string[],
- *   remoteSites: CspRemoteSite[]}}  `remoteHosts` lists each host once, and
- *   `remoteSites` each host once per policy that names it.
+ * @returns {{unsafeEval: boolean, unsafeInline: boolean, localScriptSchemes: string[],
+ *   remoteHosts: string[], remoteSites: CspRemoteSite[]}}  `localScriptSchemes` lists each
+ *   local scheme a script or worker may come from once; `remoteHosts` lists each host once,
+ *   and `remoteSites` each host once per policy that names it.
  */
 export function analyzeCsp(manifest) {
   let unsafeEval = false;
   let unsafeInline = false;
+  const localSchemes = new Set();
   const hosts = new Set();
   const sites = [];
   for (const { text, path, sandbox } of policiesOf(manifest)) {
@@ -74,6 +78,16 @@ export function analyzeCsp(manifest) {
     ) {
       unsafeInline = true;
     }
+    if (!sandbox) {
+      for (const kind of ["script-src-elem", "script-src", "worker-src"]) {
+        for (const source of effective(policy, kind)) {
+          const scheme = source.toLowerCase();
+          if (LOCAL_SCRIPT_SCHEMES.has(scheme)) {
+            localSchemes.add(scheme);
+          }
+        }
+      }
+    }
     const named = new Set();
     for (const kind of ["script-src-elem", "script-src", "worker-src"]) {
       for (const source of effective(policy, kind)) {
@@ -90,6 +104,7 @@ export function analyzeCsp(manifest) {
   return {
     unsafeEval,
     unsafeInline,
+    localScriptSchemes: [...localSchemes],
     remoteHosts: [...hosts],
     remoteSites: sites,
   };
@@ -239,6 +254,12 @@ function isBase64Value(v) {
 function hasKeyword(sources, keyword) {
   return sources.some((s) => s.toLowerCase() === keyword);
 }
+
+// The schemes a script or worker can be built from at run time, out of a string the add-on
+// holds: a blob: or filesystem: URL made from it. Mozilla's add-on policies allow neither in
+// an extension's CSP (MDN, manifest.json content_security_policy). A data: source is not
+// among them: Firefox refuses it in an extension's CSP, so it can never take effect.
+const LOCAL_SCRIPT_SCHEMES = new Set(["blob:", "filesystem:"]);
 
 // The schemes a script can be fetched over from outside the add-on.
 const NETWORK_SCHEMES = new Set(["http", "https", "ws", "wss", "ftp"]);

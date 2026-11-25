@@ -2066,6 +2066,24 @@ deterministic-phase:
   response: |-
     Dynamic code execution via "content_security_policy 'unsafe-inline'" is not allowed.
 
+# The extension-pages policy lets a script or worker come from a local scheme - blob: or
+# filesystem: - so code built from a string the add-on holds can run, as with eval: a worker
+# made from a Blob of source text. Mozilla's add-on policies allow neither in an extension's
+# CSP, and Manifest V3 refuses them outright. A data: source is not read: Firefox refuses it in
+# an extension's CSP, so it can never take effect. Read off the CSP alone, so no code scan is needed:
+# without the scheme, such a worker or script cannot run. A sandbox policy is not read.
+- title: "CSP allows code from blob: or filesystem: URLs"
+  severity: error
+  check: csp-local-script-source
+  # Raises a finding only on the line of the extension-pages policy in manifest.json, read
+  # exactly by the CSP parser (src/scan/csp.js), so there is nothing for the agent to
+  # judge.
+  llm-verification: false
+  input: xpi
+  response: |-
+    The content_security_policy allows scripts or workers from the following URL scheme(s), which let code built at run time from a string run, as eval does. This is not allowed: remove them, and load every script and worker from a file in the add-on.
+    Read more: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy
+
 
 # Deterministic check: user-facing text hardcoded in a non-English language when
 # the add-on ships no English _locales. franc detects the language over the HTML

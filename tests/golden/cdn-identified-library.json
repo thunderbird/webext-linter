@@ -81,6 +81,7 @@
       "string-timer",
       "csp-unsafe-eval",
       "csp-unsafe-inline",
+      "csp-local-script-source",
       "missing-english-localization",
       "obfuscated-code",
       "strict-min-version-api",

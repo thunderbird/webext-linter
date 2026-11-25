@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "CSP Blob Worker",
+  "version": "1.0.0",
+  "description": "Builds a worker from a string.",
+  "browser_specific_settings": { "gecko": { "id": "csp-blob-worker@example.com", "strict_min_version": "128.0" } },
+  "icons": { "48": "icon.png" },
+  "background": { "scripts": ["background.js"] },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; worker-src 'self' blob:"
+  }
+}

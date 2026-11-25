@@ -42,6 +42,8 @@ import { buildReachability } from "./reachability.js";
  *   run these without a permissive CSP, which csp-unsafe-eval/-inline report.
  * @property {boolean} unsafeEval  The manifest.json CSP allows 'unsafe-eval'.
  * @property {boolean} unsafeInline  The manifest.json CSP allows 'unsafe-inline'.
+ * @property {string[]} localScriptSchemes  The local schemes (blob:, filesystem:, data:) the
+ *   manifest.json CSP lets a script or worker come from.
  */
 
 /**
@@ -81,5 +83,10 @@ async function scan(ctx) {
     }
   }
   const csp = analyzeCsp(ctx.manifest?.json);
-  return { hits, unsafeEval: csp.unsafeEval, unsafeInline: csp.unsafeInline };
+  return {
+    hits,
+    unsafeEval: csp.unsafeEval,
+    unsafeInline: csp.unsafeInline,
+    localScriptSchemes: csp.localScriptSchemes,
+  };
 }

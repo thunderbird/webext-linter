@@ -1,0 +1,11 @@
+{
+  "_comment": "An add-on whose extension_pages policy names blob: in worker-src, so a worker built from a string can run - as background.js does. csp-local-script-source reports blob: at the manifest's content_security_policy line. Mozilla's add-on policies allow no blob: in an extension's CSP, and Manifest V3 refuses it outright; the review reports it all the same. An MV2 add-on may declare it (att-hub 4.10.9 does); the fixture is MV3 because the offline test schema is. Under MV3 the schema refuses such a policy, so unrecognized-manifest-key also reports the key as one Thunderbird ignores.",
+  "expect": {
+    "csp-local-script-source": [
+      "manifest.json:9"
+    ],
+    "unrecognized-manifest-key": [
+      "manifest.json:9"
+    ]
+  }
+}

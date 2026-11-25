@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSP allows code from blob: or filesystem: URLs</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          CSP allows code from blob: or filesystem: URLs
+          <span class="badge error">error</span>
+        </h1>
+        <div class="check-id">csp-local-script-source</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        The manifest's content security policy lets a script or a worker come from a local
+        scheme: <code>blob:</code> or <code>filesystem:</code>. With such a scheme, code built
+        at run time from a string the add-on holds can run, as with eval: a worker made from a
+        Blob of source text. No check reads code held in a string.
+      </p>
+      <p>
+        Mozilla does not allow it. MDN's
+        <a href="https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy">content_security_policy</a>
+        page: "extensions with 'unsafe-eval', remote script, blob, or remote sources in their
+        CSP are not allowed for Firefox extensions per the add-on policies and due to
+        significant security issues." Manifest V3 refuses these schemes outright; Manifest V2
+        accepts <code>blob:</code> and <code>filesystem:</code>. A <code>data:</code> source is
+        not read: Firefox refuses it in an extension's policy, so it never takes effect.
+        Without the scheme such code cannot run, so the check
+        reads the policy and needs no scan of the code.
+      </p>
+      <p>
+        It reads the policy for extension pages: the content_security_policy string (MV2) or
+        its extension_pages (MV3). A sandbox policy is not read: a sandboxed page runs without
+        the extension's privileges. Scripts and workers are each read through the directive
+        that governs them (script-src-elem, script-src and worker-src, with their fallbacks
+        down to default-src), so a scheme allowed only for images or styles does not fire.
+        One finding per scheme, anchored to the policy line in manifest.json.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["The manifest content security policy<br/>for extension pages"] --> B{"Does the directive governing<br/>scripts or workers allow<br/>blob: or filesystem:?"}
+  B -- no --> OK([no finding])
+  B -- yes --> ERR([ERROR: one finding per scheme])
+
+  classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  class ERR err;
+  class OK ok;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The add-on is told that its policy lets code built from a string run, that this is not
+        allowed, and to load every script and worker from a file in the add-on, with the MDN
+        page that states the rule.
+      </div>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/csp-local-script-source.js</code>,
+        <code>src/scan/csp.js</code> and its entry in <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>
