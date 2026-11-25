@@ -7,11 +7,10 @@
 // load, a stylesheet, a window, a navigation) that carries data out is the
 // data-exfiltration check's, so it is not reported here too.
 //
-// Asked of EVERY artifact the review has (`input: all`, via perArtifact), because the
-// objection is the transport and what counts is what ships. Each artifact skips its own
-// non-authored code, and only the review target has a vendor reading - so in a source
-// review a readable vendored library copied into the XPI is scanned there, while the
-// archive exempts it. Minified code is skipped on both sides.
+// It reads the review target (`input: source`): the XPI in an XPI review, the archive in a
+// source review. There the XPI is build output - bundled, minified, transformed - whose files
+// cannot be tied back to the source, so its libraries cannot be told from the developer's own
+// code; the source is where the developer's code is read.
 //
 // Belongs here: turning each overt cleartext remote sink into a finding. Does
 // NOT belong here: the sink scan (-> src/parse/network-sinks.js, aggregated once
@@ -21,12 +20,11 @@
 import { VERDICT } from "../../lib/enum.js";
 import { getOutboundSinks, sinkLabel } from "../../lib/outbound-sinks.js";
 import { finding } from "../../report/finding.js";
-import { perArtifact } from "../each-artifact.js";
 
 /** @typedef {import("../registry.js").RunContext} RunContext */
 
 export default {
-  run: perArtifact(async (ctx) => {
+  async run(ctx) {
     const out = [];
     for (const sink of await getOutboundSinks(ctx)) {
       if (!sink.channel.overt || !sink.destClass.remote) {
@@ -47,5 +45,5 @@ export default {
       ctx.note?.(ctx.artifact.at(sink.file, loc), label, VERDICT.FAIL);
     }
     return { findings: out };
-  }),
+  },
 };

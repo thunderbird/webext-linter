@@ -1,8 +1,10 @@
 // Synchronous XMLHttpRequest: open(method, url, false) - the literal `false`
 // third argument makes the request synchronous, blocking the UI thread.
 //
-// Asked of EVERY artifact the review has (`input: all`, via perArtifact): the request that
-// blocks the UI thread is the one in the shipped code, whichever tree it was written in.
+// It reads the review target (`input: source`): the XPI in an XPI review, the archive in a
+// source review. There the XPI is build output - bundled, minified, transformed - whose files
+// cannot be tied back to the source, so its libraries cannot be told from the developer's own
+// code; the source is where the developer's code is read.
 //
 // Belongs here: skipping non-authored code, then narrating each explicit-async
 // open() site (sync = fail, async = pass) and emitting a finding for the sync ones.
@@ -16,9 +18,8 @@ import { finding } from "../../report/finding.js";
 import { syncXhrOf } from "../extract.js";
 import { nonAuthoredJs } from "../../lib/bundled.js";
 
-import { perArtifact } from "../each-artifact.js";
 export default {
-  run: perArtifact(async (ctx) => {
+  async run(ctx) {
     const out = [];
     const skip = await nonAuthoredJs(ctx); // a library's own sync XHR is not the dev's
     for (const src of await ctx.jsSources()) {
@@ -39,5 +40,5 @@ export default {
       }
     }
     return { findings: out };
-  }),
+  },
 };

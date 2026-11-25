@@ -248,24 +248,18 @@ test("a manifest-reading check names WHY there is no manifest, absent vs unparsa
 // async=true and an omitted third arg (defaults to async) must not flag.
 test("sync-xhr flags open(..., false), not async/omitted", async () => {
   assert.equal(
-    (
-      await syncXhr.run(
-        allOf(withManifest(jsCtx(`x.open("GET", "/u", false);`)))
-      )
-    ).findings.length,
+    (await syncXhr.run(withManifest(jsCtx(`x.open("GET", "/u", false);`))))
+      .findings.length,
     1
   );
   assert.equal(
-    (
-      await syncXhr.run(
-        allOf(withManifest(jsCtx(`x.open("GET", "/u", true);`)))
-      )
-    ).findings.length,
+    (await syncXhr.run(withManifest(jsCtx(`x.open("GET", "/u", true);`))))
+      .findings.length,
     0
   );
   assert.equal(
-    (await syncXhr.run(allOf(withManifest(jsCtx(`x.open("GET", "/u");`)))))
-      .findings.length,
+    (await syncXhr.run(withManifest(jsCtx(`x.open("GET", "/u");`)))).findings
+      .length,
     0
   );
 });
@@ -413,10 +407,7 @@ test("sync-xhr / debugger / async-onmessage skip non-authored code", async () =>
   // A hash-identified library -> non-authored -> all three checks skip it. debugger
   // escalates rather than rejecting, so its silence is measured on the other array.
   const lib = ctxFor("vendor/lib.min.js", true);
-  assert.equal(
-    (await syncXhr.run(allOf(withManifest(lib)))).findings.length,
-    0
-  );
+  assert.equal((await syncXhr.run(withManifest(lib))).findings.length, 0);
   assert.equal(
     (await debuggerStatement.run(allOf(withManifest(lib)))).escalations.length,
     0
@@ -427,10 +418,7 @@ test("sync-xhr / debugger / async-onmessage skip non-authored code", async () =>
   );
   // The same code, not a known library, is still reported by each.
   const app = ctxFor("src/app.js");
-  assert.equal(
-    (await syncXhr.run(allOf(withManifest(app)))).findings.length,
-    1
-  );
+  assert.equal((await syncXhr.run(withManifest(app))).findings.length, 1);
   assert.equal(
     (await debuggerStatement.run(allOf(withManifest(app)))).escalations.length,
     1
@@ -1316,10 +1304,7 @@ test("the checks that sweep their own blind spot are exactly these", async () =>
       // filled in by preSweepOf. A check on `input: all` names its own, and contributes
       // one of these per instruction it authors.
       ["build-modifies-code", "error", null],
-      // The one sweeping check on `input: all`, so the one that names its own trees -
-      // contributing two sweeps, one per tree, adjacent and XPI first.
-      ["cleartext-transmission", "warning", ARTIFACT_XPI],
-      ["cleartext-transmission", "warning", ARTIFACT_SCA],
+      ["cleartext-transmission", "warning", null],
       ["privacy-policy", "hold", null],
       ["data-exfiltration", "error", null],
       ["unacceptable-package-content", "error", null],
@@ -2037,16 +2022,11 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
       .map((c) => c.id)
       .sort(),
     [
-      "cleartext-transmission",
       "core-symbol-in-webext",
       "debugger-statement",
-      "eval-call",
       "obfuscated-code",
-      "remote-eval",
       "sca-xpi-declares-vendoring",
       "sca-xpi-fully-included-in-archive",
-      "string-timer",
-      "sync-xhr",
       "unanalysable-file",
     ]
   );
@@ -6087,7 +6067,7 @@ test("scanNetworkSinks carriesData follows aliases and captured namespaces", asy
 test("cleartext-transmission flags overt http/ws/ftp remote sends only", async () => {
   // On `input: all`, so the body runs once per artifact this review has - one here.
   const run = async (code) =>
-    await cleartextTransmission.run(allOf(withManifest(jsCtx(code))));
+    await cleartextTransmission.run(withManifest(jsCtx(code)));
   const n = async (code) => (await run(code)).findings.length;
   assert.equal(await n('fetch("http://api.example.com/x");'), 1); // GET, no payload
   assert.equal(await n('new WebSocket("ws://x.example.com/feed");'), 1);

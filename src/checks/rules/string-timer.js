@@ -1,10 +1,10 @@
 // A code string passed to setTimeout/setInterval in authored JavaScript - the
 // string is eval'd, so it is dynamic code execution, not allowed.
 //
-// Asked of EVERY artifact the review has (`input: all`, via perArtifact): a code string
-// in a built bundle is still the add-on's dynamic code execution. function-constructor
-// shares the scan but stays `input: source`, because bundlers emit `new Function`
-// themselves.
+// It reads the review target (`input: source`): the XPI in an XPI review, the archive in a
+// source review. There the XPI is build output - bundled, minified, transformed - whose files
+// cannot be tied back to the source, so its libraries cannot be told from the developer's own
+// code; the source is where the developer's code is read.
 //
 // Belongs here: a finding per code-string-timer hit. Does NOT belong here: the
 // scan (-> getEvalScan in src/lib/eval-scan.js, shared with the other
@@ -16,9 +16,8 @@ import { finding } from "../../report/finding.js";
 import { dedupe } from "../../lib/util.js";
 import { getEvalScan } from "../../lib/eval-scan.js";
 
-import { perArtifact } from "../each-artifact.js";
 export default {
-  run: perArtifact(async (ctx) => {
+  async run(ctx) {
     const out = [];
     for (const hit of (await getEvalScan(ctx)).hits) {
       if (hit.type !== "string-timer") {
@@ -33,5 +32,5 @@ export default {
       );
     }
     return { findings: dedupe(out) };
-  }),
+  },
 };
