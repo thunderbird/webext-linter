@@ -54,9 +54,10 @@ import { asArray, isExperiment, isDocFile } from "./util.js";
 import {
   basename,
   extname,
+  fileKind,
+  FILE_KIND,
   JS_EXTENSIONS,
   HTML_EXTENSIONS,
-  RECOGNIZED_EXTS,
 } from "../util/files.js";
 import { pathTokensEndingIn } from "../util/text.js";
 import { ARTIFACT_SCA } from "./artifacts.js";
@@ -103,8 +104,9 @@ const PLAIN_HTML = new Set([".html", ".htm"]);
  *   (general or web-facing) - tells a check whether a referrer is itself live
  *   code, so a reference from a dead file can be discounted.
  * @property {{file: string, referrer: string, line?: number}[]} unrecognizedRefs
- *   Live packaged files referenced by the manifest.json or a <script> tag whose suffix is not
- *   in RECOGNIZED_EXTS - the browser loads them but the tool cannot classify them. `file`
+ *   Live packaged files referenced by the manifest.json that are neither code the review reads
+ *   nor known to be no code (fileKind), or by a <script> tag without a JavaScript suffix - the
+ *   browser loads them but the tool cannot classify them. `file`
  *   is the target, `referrer` is "manifest.json" or the HTML page path (+ `line`). Deduped
  *   by target. Read by the unrecognized-file-type check.
  */
@@ -173,6 +175,7 @@ async function compute(ctx) {
   // (computed once, shared with bundled-files via the per-ctx cache).
   const hostDirs = await scriptHostDirs(ctx);
   const jsSources = await ctx.jsSources();
+  const contentTypes = await ctx.contentTypes();
 
   // Outgoing edges: each file -> the resolved package paths it references.
   const outEdges = new Map();
@@ -189,27 +192,35 @@ async function compute(ctx) {
     set.add(p);
   };
 
-  // A packaged file REFERENCED (by the manifest.json, or a <script src>) whose suffix is not in
-  // `allowed` - the browser loads it but no check reviewed it. Collected here, where each ref
+  // A packaged file REFERENCED (by the manifest.json, or a <script src>) that `allowed` does not
+  // let pass - the browser loads it but no check reviewed it. Collected here, where each ref
   // is already resolved, and filtered to LIVE targets at the return (a reference in dead code
   // never runs). Deduped by target; the first referrer wins. Read by the unrecognized-file-type
   // check via the result's `unrecognizedRefs`.
   //
   // `allowed` differs by role, because the threshold does. The manifest.json walk is role-blind
-  // (it seeds scripts, icons, themes alike), so RECOGNIZED_EXTS - any ordinary file type is
-  // fine. A <script src>, though, loads its target AS CODE whatever the extension, so the bar
-  // is JS_EXTENSIONS: a <script src="x.png"> / "x.txt" executes that file as JavaScript, and a
+  // (it seeds scripts, icons, themes alike), so any file the review reads as code, or knows to
+  // be no code, is fine (fileKind: code or no-code, media told by their magic bytes). A
+  // <script src>, though, loads its target AS CODE whatever the extension, so the bar is
+  // JS_EXTENSIONS: a <script src="x.png"> / "x.txt" executes that file as JavaScript, and a
   // suffix that merely looks like a resource is a lie in that context.
   const unrecognizedRefs = [];
   const seenUnrecognized = new Set();
+  /** @param {string} file */
+  const isJsTarget = (file) => JS_EXTENSIONS.has(extname(file));
+  /** @param {string} file */
+  const isKnownKind = (file) => {
+    const kind = fileKind(file, contentTypes.get(file) ?? null);
+    return kind === FILE_KIND.CODE || kind === FILE_KIND.NO_CODE;
+  };
   /**
    * @param {string|null} file  Resolved target
    * @param {string} referrer
-   * @param {Set<string>} allowed  Suffixes that are NOT flagged (RECOGNIZED_EXTS or JS_EXTENSIONS)
+   * @param {(file: string) => boolean} allowed  Whether the target is NOT flagged
    * @param {number} [line]
    */
   const noteUnrecognized = (file, referrer, allowed, line) => {
-    if (!file || seenUnrecognized.has(file) || allowed.has(extname(file))) {
+    if (!file || seenUnrecognized.has(file) || allowed(file)) {
       return;
     }
     seenUnrecognized.add(file);
@@ -229,7 +240,7 @@ async function compute(ctx) {
           // modulepreload, preload as=script) - so a target that is not JS-parseable
           // (extname not in JS_EXTENSIONS) is executable code no check reviewed.
           if (r.kind.script) {
-            noteUnrecognized(target, file, JS_EXTENSIONS, r.line);
+            noteUnrecognized(target, file, isJsTarget, r.line);
           }
         }
       }
@@ -289,7 +300,7 @@ async function compute(ctx) {
       generalSeeds.add(p);
       // Role-blind, like the walk itself: a packaged file whose type we do not recognize
       // at all is worth a look whatever its role.
-      noteUnrecognized(p, "manifest.json", RECOGNIZED_EXTS);
+      noteUnrecognized(p, "manifest.json", isKnownKind);
     }
   }
   for (const entry of warResourceList(manifest)) {

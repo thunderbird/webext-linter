@@ -4,7 +4,7 @@
 // the review mode makes the target. They all project ONE shared review env: the schema,
 // the shipped manifest.json and experiments, and the mode. Each per-artifact ctx also carries
 // that artifact's DATA getters (ctx.vendor(), ctx.bundled(), ctx.jsSources(),
-// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls()), which compute on first ask
+// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()), which compute on first ask
 // (src/review/products.js).
 //
 // Belongs here: assembling the per-artifact sibling ctxs from the shared review env and the
@@ -68,6 +68,7 @@ function projectCtx(env, { artifact, data }) {
     apiUsages: data.apiUsages,
     buildReview: data.buildReview,
     lockInstalls: data.lockInstalls,
+    contentTypes: data.contentTypes,
     // "xpi" (a built add-on) or "sca" (a source-code archive review, --sca-extracted). Gates checks
     // via modeEligible (the route) and a check's `when:` (the `sca` fact).
     mode: env.mode,
@@ -174,6 +175,7 @@ export function buildAllCtx(env, { xpi, sca = null }) {
       apiUsages: none("The API usage"),
       buildReview: none("The build review"),
       lockInstalls: none("The lock file's install sources"),
+      contentTypes: none("The content types"),
     },
   });
   ctx.xpi = xpi;

@@ -178,6 +178,12 @@ shapes:
       why: >-
         the answers this check's question offers in place of the ones every manual review
         question offers, worded for it, one cleared and one reported
+    ask-hint:
+      kind: gate
+      why: >-
+        where the agent answers a case of this check with `ask` in `settle`, it also writes a
+        hint, which its `instructions-for-llm` say what holds; the hint is added to the
+        case's own, after " - ", so whoever the case is sent on to sees both
     review-downgrade:
       kind: gate
       why: >-
@@ -239,6 +245,7 @@ shapes:
     asked-in: *only-a-check-that-runs
     sent-on-to: *only-a-check-that-runs
     sent-on-instruction: *only-a-check-that-runs
+    ask-hint: *only-a-check-that-runs
     review-downgrade: *only-a-check-that-runs
     review-unbuildable: *only-a-check-that-runs
     llm-verification: *only-a-check-that-runs

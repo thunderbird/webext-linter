@@ -44,15 +44,30 @@
         surface a file the developer&rsquo;s packaging step emitted.
       </p>
 
+      <p style="border-left: 3px solid #d01c1c; padding-left: 0.5rem">
+        <strong>Under review:</strong> a file the manifest references is no longer judged by a
+        list of suffixes (<code>RECOGNIZED_EXTS</code>, removed). It is judged by its kind,
+        from <code>fileKind</code>, the function <code>unreviewed-source</code> asks too. An
+        image, a video, a sound or a font is told by its magic bytes (the npm package
+        <code>file-type</code>), so a <code>.png</code> that is no image is now flagged. A
+        <code>.wasm</code> is unknown until WebAssembly support is added, so one the manifest
+        references (in <code>web_accessible_resources</code>, say) is flagged in the meantime.
+        A <code>&lt;script src&gt;</code> keeps its bar: a JavaScript suffix.
+      </p>
+
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
   A["A packaged file referenced by the manifest<br/>or a &lt;script src&gt;"] --> L{"Is the referrer live<br/>(actually loaded)?"}
   L -- no --> S([skip — dead reference])
-  L -- yes --> R{"Is the suffix a recognized<br/>file type? (RECOGNIZED_EXTS)"}
-  R -- yes --> OK([no finding])
-  R -- no --> ERR([ERROR: the browser loads a file<br/>no check could review])
+  L -- yes --> W{"Referenced by"}
+  W -- "a &lt;script src&gt;" --> J{"A JavaScript suffix?<br/>(JS_EXTENSIONS)"}
+  J -- yes --> OK([no finding])
+  J -- no --> ERR([ERROR: the browser loads a file<br/>no check could review])
+  W -- "the manifest" --> R{"Its kind (fileKind):<br/>its name and its content type"}
+  R -- "code, or no code<br/>(text data, a licence, a readme,<br/>an image, video, sound or font<br/>told by its magic bytes)" --> OK
+  R -- "agent-read source, an archive,<br/>or unknown" --> ERR
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
@@ -60,6 +75,8 @@ flowchart TD
   class ERR err;
   class OK ok;
   class S skip;
+  classDef added stroke:#d01c1c,stroke-width:3px;
+  class R added;
         </pre>
       </div>
 
@@ -74,8 +91,8 @@ flowchart TD
 
       <p class="source-note">
         Source of truth: <code>src/checks/rules/unrecognized-file-type.js</code>
-        (reading <code>RECOGNIZED_EXTS</code> from
-        <code>src/util/files.js</code> and <code>unrecognizedRefs</code> from
+        (reading <span style="text-decoration: underline 2px #d01c1c"><code>fileKind</code> from
+        <code>src/util/files.js</code>, <code>ctx.contentTypes()</code></span> and <code>unrecognizedRefs</code> from
         <code>src/lib/reachability.js</code>) and its entry in
         <code>assets/registry.yaml</code>.
       </p>

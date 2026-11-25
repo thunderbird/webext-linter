@@ -15,7 +15,7 @@
 //
 // libarchive only reads: every file, folder and link is written here, after its entry was
 // judged, so the rules the XPI's extraction holds an archive to (src/addon/load.js) hold here
-// too. A source archive may hold symbolic links, unlike an XPI: each is created as it was
+// too. A dot-folder is written empty, nothing under it (dotFolderAbove). A source archive may hold symbolic links, unlike an XPI: each is created as it was
 // stored and never followed, for the walk to record where it points (sca-invalid-symlink).
 //
 // Belongs here: telling an accepted source archive by its bytes, unpacking its layers, and
@@ -28,7 +28,12 @@ import path from "node:path";
 
 import { ArchiveReader, libarchiveWasm } from "libarchive-wasm";
 
-import { entryKey, isSafeAddonPath, relativeInside } from "./load.js";
+import {
+  dotFolderAbove,
+  entryKey,
+  isSafeAddonPath,
+  relativeInside,
+} from "./load.js";
 import { SOURCE_ARCHIVE_MAX_UNPACKED_BYTES } from "../config.js";
 import { trimEndOf } from "../util/text.js";
 
@@ -228,6 +233,16 @@ function writeEntry(entry, raw, layer) {
       archive,
       `it holds an entry named "${key}", which leaves the archive`
     );
+  }
+  // An entry inside a dot-folder is not written: the folder is kept, empty
+  // (dotFolderAbove).
+  const dotFolder = dotFolderAbove(key);
+  if (dotFolder !== null) {
+    judgeName(dotFolder, "folder", layer);
+    fs.mkdirSync(path.join(destDir, ...dotFolder.split("/")), {
+      recursive: true,
+    });
+    return;
   }
   if (entry.isEncrypted()) {
     throw refused(archive, `its entry "${key}" is encrypted`);

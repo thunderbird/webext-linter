@@ -63,6 +63,7 @@
       "untrusted-minified-library",
       "untrusted-library",
       "unpopular-source-dependency",
+      "unreviewed-source",
       "unparsable-file",
       "unanalysable-file",
       "experiment-schema-invalid",

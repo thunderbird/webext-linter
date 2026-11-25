@@ -853,6 +853,14 @@ export async function populateCtx(opts, work, build) {
         // above the package root is reviewed like the rest. The package root is the place in
         // it the package file and the lock are read at.
         scaArchive = loadSourceArchive(opts.scaFolders.used);
+        // A dot-folder's content is not part of the review (dotFolderAbove), and the
+        // reviewer sees which folders that is.
+        if (scaArchive.dotFolders.length > 0) {
+          progress(
+            `Dot-folders read as empty: ${scaArchive.dotFolders.join(", ")}`,
+            FEED.DETAIL
+          );
+        }
         scaViews(scaArchive, opts.scaFolders);
         // Where the source is a rescued copy, the package files of the package root it was copied
         // from - what the developer submitted - for the check that tells them the review

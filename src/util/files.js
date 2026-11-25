@@ -3,9 +3,12 @@
 // One neutral home (importable from every layer) so the extension sets cannot
 // drift between the source collector, the normalizer, and the checks.
 //
-// Belongs here: pure path/extension string helpers (extname, basename, dirname, globMatch)
-// and the extension sets built on them (JS / CSS / HTML / SFC / CODE / ARCHIVE /
-// RECOGNIZED). No filesystem IO and no dependencies. Does NOT belong here: reading files off
+// Belongs here: pure path/extension string helpers (extname, basename, dirname, globMatch),
+// the extension sets built on them, and fileKind, which reads them. The sets, by who reads
+// them: code the checks parse (JS / CSS / HTML / SFC, their union CODE), source only the agent
+// reads (AGENT_READ), archives (ARCHIVE), and text that is no code (TEXT_DATA, and the
+// NO_CODE_FILE_NAMES). No filesystem IO and no dependencies: a file's content type is read
+// elsewhere (src/lib/content-types.js) and handed in. Does NOT belong here: reading files off
 // disk or out of an archive - that is src/addon/load.js for the add-on and
 // src/schema/load.js for schemas.
 
@@ -45,7 +48,7 @@ export const SFC_EXTENSIONS = new Set([".vue"]);
  *  or extracts sources from. The union is the DEFINITION - consumers spread from it
  *  rather than restating which suffixes count, so a new parser is added to one set and
  *  every consumer follows. Used to decide whether a file has reviewable content at all
- *  (src/lib/bundled.js applyUnverifiedVendor) and as the code half of RECOGNIZED_EXTS.
+ *  (src/lib/bundled.js applyUnverifiedVendor) and by fileKind.
  *  Broader than the JS/CSS pair classifyFiles tests, which answers the narrower
  *  minified/obfuscated question. */
 export const CODE_EXTENSIONS = new Set([
@@ -69,33 +72,29 @@ export const ARCHIVE_EXTENSIONS = new Set([
   ".gz",
 ]);
 
-/** Every file extension the tool RECOGNIZES as a legitimate add-on file - code it reviews
- *  (JS/CSS/HTML/.vue) plus the ordinary web resources an add-on ships. It is the backstop
- *  for the unrecognized-file-type check: a packaged file REFERENCED by the manifest.json or a
- *  <script> tag whose suffix is NOT in here is a file the browser loads but the tool cannot
- *  classify - a silent review gap turned into a loud finding. Kept GENERIC (plain web file
- *  types) on purpose: this carries NO Thunderbird/manifest-key/schema knowledge. Widen it
- *  when a legitimate common type is missing; add a JS suffix to JS_EXTENSIONS instead (so the
- *  file is actually parsed, not merely recognized). */
-export const RECOGNIZED_EXTS = new Set([
-  ...CODE_EXTENSIONS,
-  // Images
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".gif",
-  ".svg",
-  ".webp",
-  ".avif",
-  ".ico",
-  ".bmp",
-  // Fonts
-  ".woff",
-  ".woff2",
-  ".ttf",
-  ".otf",
-  ".eot",
-  // Data / text
+/** Source no check parses, which the agent alone reads, in the sweeps (their reading rule
+ *  has every file read in full, binaries excepted): WebAssembly text, and the C and C++
+ *  sources and headers a release build compiles to WebAssembly with an npm package
+ *  (@yowasp/clang). A language no npm package compiles is not on it: a build that needs a
+ *  native compiler is reported by the build check, so accepting the language would only let
+ *  through files nothing builds. A file of one of these is reviewed source, so
+ *  unreviewed-source does not put it to the reviewer. */
+export const AGENT_READ_EXTENSIONS = new Set([
+  ".wat",
+  ".c",
+  ".h",
+  ".cc",
+  ".cpp",
+  ".cxx",
+  ".hpp",
+  ".hh",
+  ".hxx",
+]);
+
+/** Text that is data, not code: what a file of one of these holds is read as data by
+ *  whatever loads it, never run. Text has no magic bytes, so it is named here; media are
+ *  told by their content instead (fileKind). */
+export const TEXT_DATA_EXTENSIONS = new Set([
   ".json",
   ".txt",
   ".md",
@@ -104,14 +103,106 @@ export const RECOGNIZED_EXTS = new Set([
   ".yaml",
   ".yml",
   ".map",
-  ".wasm",
-  // Media
-  ".mp3",
-  ".mp4",
-  ".ogg",
-  ".wav",
-  ".webm",
+  ".svg",
+  ".toml",
+  ".lock",
+  ".ini",
+  ".mod",
+  ".sum",
 ]);
+
+/** The files every project carries that are no code, by their whole name, lowercased: a
+ *  licence, a readme, and the dotfiles of the common tools. A name with no extension, or
+ *  whose "extension" is the whole name, is matched here before its extension is asked. */
+export const NO_CODE_FILE_NAMES = new Set([
+  "license",
+  "copying",
+  "readme",
+  "changelog",
+  "authors",
+  "notice",
+  ".gitignore",
+  ".gitattributes",
+  ".npmrc",
+  ".npmignore",
+  ".editorconfig",
+  ".nvmrc",
+  ".prettierrc",
+  ".prettierignore",
+  ".eslintrc",
+  ".eslintignore",
+  ".babelrc",
+]);
+
+/** The content types that say a file is media - an image, a video, a sound or a font - or a
+ *  document, as the magic bytes name them (src/lib/content-types.js). An .eot font's own type
+ *  is not under font/, so it is named, and so is a PDF, which ships as a manual. */
+const MEDIA_TYPE_PREFIXES = ["image/", "video/", "audio/", "font/"];
+const MEDIA_TYPES = new Set([
+  "application/vnd.ms-fontobject",
+  "application/pdf",
+]);
+
+/** What a file is, as the review reads it (fileKind). */
+export const FILE_KIND = Object.freeze({
+  /** Code the checks parse: CODE_EXTENSIONS. */
+  CODE: "code",
+  /** Source the agent alone reads: AGENT_READ_EXTENSIONS. */
+  AGENT_READ: "agent-read",
+  /** An archive: ARCHIVE_EXTENSIONS, judged by committed-build-artifact and unused-files. */
+  ARCHIVE: "archive",
+  /** Text that is data, a file every project carries, or media or a PDF told by its
+   *  content. */
+  NO_CODE: "no-code",
+  /** Anything else, a binary of any other content type whatever its name included: nothing
+   *  in the review reads it. */
+  UNKNOWN: "unknown",
+});
+
+/**
+ * What kind of file a file is, from its name and the content type its magic bytes name.
+ * It does the common work and returns the kind; each check that asks decides what the kind
+ * means for it (unreviewed-source, unrecognized-file-type). No list of languages is kept:
+ * what the review does not read is everything this does not name.
+ * @param {string} file  The add-on-relative path.
+ * @param {?string} contentType  Its MIME type from its magic bytes, or null for text.
+ * @returns {string}  One of FILE_KIND.
+ */
+export function fileKind(file, contentType) {
+  const ext = extname(file);
+  // What the bytes say outranks the name, except for text, which has no magic bytes: the few
+  // text formats file-type names (XML, calendar, vCard, WebVTT) are judged by their name.
+  if (
+    contentType &&
+    (MEDIA_TYPES.has(contentType) ||
+      MEDIA_TYPE_PREFIXES.some((prefix) => contentType.startsWith(prefix)))
+  ) {
+    return FILE_KIND.NO_CODE;
+  }
+  if (ARCHIVE_EXTENSIONS.has(ext)) {
+    return FILE_KIND.ARCHIVE;
+  }
+  if (
+    contentType &&
+    !contentType.startsWith("text/") &&
+    contentType !== "application/xml"
+  ) {
+    return FILE_KIND.UNKNOWN;
+  }
+  if (NO_CODE_FILE_NAMES.has(basename(file).toLowerCase())) {
+    return FILE_KIND.NO_CODE;
+  }
+  if (CODE_EXTENSIONS.has(ext)) {
+    return FILE_KIND.CODE;
+  }
+  if (AGENT_READ_EXTENSIONS.has(ext)) {
+    return FILE_KIND.AGENT_READ;
+  }
+  if (TEXT_DATA_EXTENSIONS.has(ext)) {
+    return FILE_KIND.NO_CODE;
+  }
+  return FILE_KIND.UNKNOWN;
+}
 
 /**
  * Lowercased file extension including the dot (e.g. ".html"), or "" when the file

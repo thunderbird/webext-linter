@@ -1038,6 +1038,54 @@ deterministic-phase:
     The following dependencies could not be confirmed as widely used, so they can be neither shipped nor used in the build without being reviewed. Replace each with a widely-used equivalent, remove it if the add-on does not need it, or include its non-minified source in the archive and declare it as a local package ("file:./path/to/it") so it is reviewed as part of the submission. Its own dependencies are checked the same way.
     Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
 
+# A source review (`input: sca`) rests on two things: the source is reviewed, and the submitted
+# XPI is built from it. The build check stands for the second; this check makes sure no file of
+# the source escapes the first. Every file that is neither code the review reads nor known to be
+# no code (src/util/files.js fileKind, which keeps no list of languages) is a case. The agent
+# screens it in `settle`: it clears what needs no person - no code, unused, or read by a build
+# tool, which the build check judges - and sends on (`sent-on-to: read-source`) a file the add-on
+# is built from, which the reviewer reads there. A file rejected there is code nobody can read,
+# so the review ends late, before `ask`.
+- title: File the review does not read
+  severity: error
+  check: unreviewed-source
+  # Raises cases only, never a finding: a case the reviewer rejects is reported with its
+  # answered ref, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: sca
+  # Whether a file can be reviewed is the reviewer's to say, so the agent never reports it.
+  settle-verbs: [cleared, ask]
+  sent-on-to: read-source
+  # The agent's `ask` says how the release build uses the file, which the reviewer reads
+  # on the case's location line, after the file's type.
+  ask-hint: true
+  review-late-exit: unreviewable-code
+  manual-choices:
+    - label: Safe
+      verdict: cleared
+      description: You read the file in full, and nothing in it has to be reported.
+    - label: Not reviewable
+      verdict: reported
+      description: You cannot review the file, or something in it has to be reported. To say why, use "Other" below (max {{maxNote}} characters).
+  instructions-for-llm: |-
+    The file below is in the source archive, in a language or form this
+    review does not count as reviewed. Answer "ask" if the add-on is built
+    from it: the release build compiles it, copies it, or generates a file of
+    the XPI from it. Then the reviewer reads it. Clear it otherwise: it is no
+    code (data, documentation, configuration nothing runs), neither the add-on
+    nor its release build uses it, or it only tells a build tool what to do,
+    as a Makefile, a build script or a build tool's configuration does - the
+    build check judges the build. Do not clear it because it looks harmless,
+    because nothing in the review has read it. When you answer "ask", say in
+    "askHint" how the release build uses the file: which step compiles,
+    copies or generates from it, and what that puts into the XPI.
+  instructions-for-human: |-
+    The webext-linter has no instructions for this type of file. Read it in
+    full and decide whether it is safe.
+  response: |-
+    The following file(s) of the source archive are in a form the review cannot read, so the submission cannot be reviewed. Write that code in JavaScript or TypeScript, or in WebAssembly text, C or C++, or remove it from the archive.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
+
 - title: Unparsable file
   severity: info
   check: unparsable-file
@@ -1540,7 +1588,7 @@ deterministic-phase:
   when: build-judged AND NOT build-safe
   review-late-exit: unreproducible-build
   response: |-
-    The build process of the submitted source is not safe to run: it fetches or runs code from outside the dependencies declared in package.json and the lock file. Please make the build use only those dependencies.
+    The build process of the submitted source is not safe to run: it fetches or runs code from outside the dependencies declared in package.json and the lock file, or runs a tool other than Node.js and its package manager. Please make the build use only Node.js, its package manager and those dependencies.
     Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
 
 # An XPI review restarted from a source review the `restart` prompt offered to restart
@@ -2823,7 +2871,7 @@ llm-sca-review-prompt:
 
         Write it to SCA_BUILD_REPORT, given above, and to nothing else: not to the chat, not to a file of your own choosing. Read and report, and run NOTHING - installing the dependencies or running the build executes the submission's own code, which is the reviewer's decision.
     - text: |-
-        Find everything the release build reaches for outside the declared dependencies, in the files it actually runs or reads, and in no other: a script, target or hook the release build never reaches is not part of it, whatever it holds. What to look for: a download (curl, wget, a raw URL), a git clone that is not pinned, a CDN, an install hook that downloads or runs code from outside the declared dependencies, or a step whose source is not in the tree.
+        Find everything the release build reaches for outside the declared dependencies, in the files it actually runs or reads, and in no other: a script, target or hook the release build never reaches is not part of it, whatever it holds. What to look for: a download (curl, wget, a raw URL), a git clone that is not pinned, a CDN, an install hook that downloads or runs code from outside the declared dependencies, or a step whose source is not in the tree. A release build may use Node.js, its package manager and the dependencies the lock pins (a compiler among them), and nothing else. The shell commands a package.json script runs belong to the package manager. A step that runs any other tool (make, python, a shell script file, a compiler the lock does not install) is an issue too, one issue per such step.
 
         Open ANSWERS, given above. Answer its entry whose "index" is SCA_BUILD_SAFETY_ISSUES with a list holding one entry for each thing you found, and an empty list, [], where you found nothing. An entry names the absolute path of the "file" it is in, inside SCA_SOURCE, the "line" it sits on, left out where it sits on none, and a "hint" of at most {{maxHint}} characters saying what it does. Count it from that file's own first line, reading the file on its own or counting yourself. Do not take it from output that numbers several files in one run, because that count runs on from one file into the next. Nothing else: no verdict, which the linter reads off the list. An entry reads:
 
@@ -3046,6 +3094,8 @@ llm-sca-review-prompt:
 #
 # Placeholders the linter fills: {{review}} the review file, {{command}} the hand-back,
 # {{summary}} the file the summary report is written to, {{xpiRoot}} the extracted XPI,
+# {{scaRoot}} the folder the source is read in, which [SCA] paths are relative to,
+# {{maxHint}} the longest hint an agent writes,
 # {{sweepXpi}} and {{sweepSca}} the sweep request for each tree - one sweep agent's whole
 # brief, so the step
 # that starts it relays nothing else - {{sweepXpiAnswers}} and {{sweepScaAnswers}} the
@@ -3071,7 +3121,7 @@ llm-phases:
   # their request names (src/report/sweep-files.js). The loop's own phases judge the entries
   # they are handed, and the build check's `analyze` reads the build files only.
   reading-rule: |-
-    Read every file in the folder above in full, every line of it, before you answer: every script, page, stylesheet, manifest, locale and data file. Images, fonts and other binary files are the only exception. A search, a grep or a skim does not replace reading: it finds only what you already thought to look for. A file too long to read at once is read in parts, one after the other, to its last line. Never answer with a file, or part of one, left unread.
+    Read every file in the folder above in full, every line of it, before you answer: every script, page, stylesheet, manifest, locale and data file, and source in any other language among them. Images, fonts and other binary files are the only exception. A search, a grep or a skim does not replace reading: it finds only what you already thought to look for. A file too long to read at once is read in parts, one after the other, to its last line. Never answer with a file, or part of one, left unread.
   # Printed above the first prompt only, and not where that prompt is already the closing
   # one: a review with nothing but `close` to do runs no passes, so describing them would
   # only send the reader looking for a file and a command that do not exist.
@@ -3398,11 +3448,31 @@ llm-phases:
       steps:
         - when: NOT aborted
           text: |-
-            Settle each entry yourself, following that entry's "instructions". Answer with the "label" of one of the answers that entry lists under "answers", and with nothing else - each answer's "description" says when it applies, and entries do not all offer the same ones.
+            Settle each entry yourself, following that entry's "instructions". Answer with the "label" of one of the answers that entry lists under "answers", and with nothing else - each answer's "description" says when it applies, and entries do not all offer the same ones. Where an entry has an "askHint" and you answer "ask", replace its null with a short phrase of at most {{maxHint}} characters, as that entry's "instructions" say; leave it null for any other answer.
 
             {{schema}}
 
             Judge every API, permission and method against SCHEMA, never against what you remember: a name the schema does not have is not a name this add-on can use, whatever another version of Thunderbird offers.
+
+    # Puts to the reviewer the files of a source archive the review does not count as reviewed
+    # that the add-on is built from: the unreviewed-source cases the agent sent on from `settle`
+    # (`sent-on-to: read-source`). Issued only while such a case is open, before
+    # `privacy-policy` and `ask`. The reviewer's words, as in `ask`: the check's own two
+    # choices, or words of their own. Not `ends-turn`: it shows no details block.
+    - name: read-source
+      answer: words
+      verbs: []
+      intro: ""
+      steps:
+        - when: NOT aborted
+          text: |-
+            Tell the reviewer, in one sentence, that the review cannot read the files below, and give them the folder each entry's [SCA] path is relative to, on a line of its own:
+
+            {{scaRoot}}
+
+            Then put every entry in the file to the reviewer in the order the file lists them, batched: ask as many at once as your question tool allows in a single call, and wait for each batch to be answered before asking the next. Ask each entry's "message" as the question and its "label" as the question's label. Both are opaque strings: pass them through exactly as they are, read nothing into them, and compose nothing of your own. Offer the answers under that entry's "answers", in the order they are listed, each with the label and description written there and no wording of your own.
+
+            Record what they answered in that entry's "answer", exactly as they gave it: the label they picked, or the words they typed instead. Their words are at most {{maxNote}} characters long, and never empty. Copy those words verbatim, never shortened, summarised, reworded or translated - what they mean is the linter's to work out, and if it refuses them, ask that question again rather than making them fit.
 
     # Judges the cases `settle` sent on to it (`sent-on-to`) against the privacy policy on the
     # add-on's ATN listing, which only the reviewer can reach: they paste it, and the agent

@@ -19,12 +19,13 @@ import { nextPhase, openIn, stepsOf, valuesOf } from "./phases.js";
 import {
   HandbackRefused,
   answersOf,
+  askHintsOf,
   entriesFor,
   productWritten,
   readHandback,
   valueEntry,
 } from "./handback.js";
-import { MAX_NOTE } from "../config.js";
+import { MAX_HINT, MAX_NOTE } from "../config.js";
 import { workPaths } from "../util/dest.js";
 import { shellArg } from "../util/text.js";
 import { rethrowIfFatal } from "../lib/errors.js";
@@ -68,8 +69,10 @@ import { claimNames } from "../util/claims.js";
  * that did not reproduce - and the passes after it are cut short.
  *
  * A late-exit reason (Registry lateExitFor) halts the review only once the phase that
- * would go out without it is `ask` or the close: the phases up to `settle` run as usual,
- * so verify can withdraw the finding first, and the reviewer is then asked nothing.
+ * would go out without it is `ask` or the close: every phase before them runs as usual, so
+ * verify can withdraw the finding first, and the phases a case is sent on to still go out,
+ * so the developer is told everything in one round. Only `ask`, where the reviewer installs
+ * the add-on, is withheld.
  *
  * `unbuildable` says no build can be made from this source by the review's own rules: a
  * finding of a check marked `review-unbuildable` stands (no usable package.json, no single
@@ -115,13 +118,10 @@ function runOf(state, record, settled, registry) {
       state,
       run
     )?.phase;
-    // A phase a case is sent on to halts it as `ask` does: it asks the reviewer for what the
-    // case is judged against, and a review a late exit ends asks nobody anything.
-    run.halted =
-      !next ||
-      next.name === "ask" ||
-      registry.sentOnPhases().has(next.name) ||
-      next.answer === "end";
+    // Only the final `ask` is withheld, where the reviewer installs the add-on: every phase
+    // before it still goes out, the phases a case is sent on to among them, so the
+    // developer is told everything the review found in one round.
+    run.halted = !next || next.name === "ask" || next.answer === "end";
   }
   return run;
 }
@@ -668,6 +668,9 @@ export function loopSlots(review, record, issued, work, registry) {
     readingRule: registry.readingRule(),
     summary: paths.description ?? "",
     xpiRoot: paths.xpiRoot,
+    // The tree the review reads the source in, which the reported [SCA] paths are relative
+    // to: where the reviewer opens a file the review does not read. Empty in an XPI review.
+    scaRoot: review.roots?.used ?? "",
     schema: paths.schema,
     // Named because `ask` can be the FIRST phase issued - a review with nothing to start,
     // verify or settle opens there - and that is a phase that hands the block over.
@@ -679,6 +682,8 @@ export function loopSlots(review, record, issued, work, registry) {
     tally: issued.blocks?.tally ?? "",
     // The longest answer in a reviewer's own words the hand-back takes (checkedNote).
     maxNote: String(MAX_NOTE),
+    // The longest hint an agent writes (askHintsOf, and a sweep's checkedResult).
+    maxHint: String(MAX_HINT),
     // The Build Review Details block: the review's details without the two files the
     // `ask` pass hands over.
     buildDetails: buildDetails(review, record, work, registry) + waiting,
@@ -754,9 +759,14 @@ export function accept(record, work, registry) {
     before,
     runOf(state, accepted, before, registry)
   );
-  const answers = answersOf(entries, asked, phase, (e) =>
-    String(e.index ?? "undefined")
-  );
+  const keyOf = (e) => String(e.index ?? "undefined");
+  const answers = answersOf(entries, asked, phase, keyOf);
+  // The hint an agent's `ask` brings where the case's check asks for one, checked before
+  // anything is recorded.
+  const hints =
+    phase.answer === "verdict"
+      ? askHintsOf(entries, asked, answers, keyOf)
+      : new Map();
   // A person's own words become the note their case is reported with, so they are held to
   // the note's rule here, where the agent can still ask the question again.
   if (phase.answer === "words") {
@@ -786,7 +796,7 @@ export function accept(record, work, registry) {
   } else if (phase.answer === "value") {
     recordValue(state, registry, phase, answers, ordered);
   } else {
-    recordVerdicts(state, answers);
+    recordVerdicts(state, answers, hints);
   }
   let settled;
   try {
@@ -800,11 +810,13 @@ export function accept(record, work, registry) {
 
 /**
  * Record a verdict phase's answers in the review: each under its item's reference, and a case
- * moved on with `ask` marked with the phase it is sent on to instead.
+ * moved on with `ask` marked with the phase it is sent on to instead, and given the hint the
+ * `ask` brought where its check asks for one, after the case's own.
  * @param {object} state  The review, mutated.
  * @param {Map<string, *>} answers
+ * @param {Map<string, string>} [hints]  The hints `ask` answers brought (askHintsOf).
  */
-function recordVerdicts(state, answers) {
+function recordVerdicts(state, answers, hints = new Map()) {
   state.answers ??= {};
   // The stored review, unworded, is what the record keeps: a case moved on with `ask` is
   // marked there, found by its reference.
@@ -818,6 +830,14 @@ function recordVerdicts(state, answers) {
       // to `ask`. One already sent on goes to `ask`, so no phase sends a case back to itself.
       const item = stored.get(ref);
       item.askedIn = (!item.askedIn && item.sentOnTo) || "ask";
+      // The agent's phrase goes after the check's own hint, never in its place: what the
+      // check found about the location (where a module is named, a file's type) still
+      // holds, and the agent adds what it found beyond that.
+      if (hints.has(ref)) {
+        item.hint = item.hint
+          ? `${item.hint} - ${hints.get(ref)}`
+          : hints.get(ref);
+      }
     } else {
       // Written down as text, because the record is JSON. A verb spells itself, and a person's
       // answer is already their own words.

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Source Unreviewed",
+  "version": "1.0.0",
+  "description": "Counts the vowels of the displayed message.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "source-unreviewed@example.com",
+      "strict_min_version": "128.0"
+    }
+  },
+  "icons": {
+    "48": "icon.png"
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Vowels"
+  }
+}

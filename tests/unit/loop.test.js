@@ -367,10 +367,21 @@ function reviewFileOf(work) {
 }
 
 /** Fill every slot the way an obedient agent would, in the review's own file. */
+/** The hint an agent's `ask` brings where the entry asks for one (`askHint`). */
+const ASK_HINT_TEXT = "build.mjs compiles it with clang into vowels.wasm";
+
 function handBack(work, answerFor) {
   const file = reviewFileOf(work);
   const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-  doc.entries = doc.entries.map((e) => ({ ...e, answer: answerFor(e) }));
+  doc.entries = doc.entries.map((e) => {
+    const answer = answerFor(e);
+    return {
+      ...e,
+      answer,
+      // An entry handed out with the slot is filled where it is answered `ask`.
+      ...("askHint" in e && answer === "ask" ? { askHint: ASK_HINT_TEXT } : {}),
+    };
+  });
   fs.writeFileSync(file, JSON.stringify(doc, null, 1));
 }
 
@@ -2086,17 +2097,143 @@ test("a privacy-policy case settled against the policy never reaches ask", () =>
   assert.deepEqual(seen, ["settle"]);
 });
 
-// A review a late exit ends asks the reviewer nothing, and a request for the policy is a
-// question to them: it halts before that phase as before `ask`.
-test("a late-exit finding halts the review before the privacy-policy phase", () => {
+// A late exit skips only the final `ask`, where the reviewer installs the add-on: a phase a
+// case is sent on to still goes out, so the developer gets its verdicts in the same round as
+// every other finding.
+test("a late-exit finding still sends a case on to privacy-policy, and skips ask", () => {
   const made = asPolicyCase(lateReview(tmp()));
   made.state.manual = made.state.manual.filter((m) => m.extended);
   refed(made.state);
   const { seen, closing } = driveLoop(made, (phase) =>
     phase === "verify" ? "reported" : "ask"
   );
-  assert.deepEqual(seen, ["spawn", "verify", "settle"]);
+  assert.deepEqual(seen, ["spawn", "verify", "settle", "privacy-policy"]);
   assert.equal(aborted(closing.settled), true);
+});
+
+// ---- a case the agent sends on to a phase a person answers (`read-source`) ----
+
+/** Add a file the review does not read, as unreviewed-source raises it: a case the agent
+ *  screens in `settle` and sends on to `read-source`, where the reviewer reads it. */
+function withUnreadFile(made) {
+  const id = "unreviewed-source";
+  made.state.manual.push({
+    ruleId: id,
+    title: id,
+    extended: true,
+    section: "code-review",
+    verdict: "error",
+    file: "src/c/vowels.c",
+    loc: null,
+    artifact: "XPI",
+    item: ".c",
+    hint: "text/x-c",
+    instructions: REGISTRY.llmInstructionsFor(id),
+    settleVerbs: REGISTRY.settleVerbsFor(id),
+    sentOnTo: REGISTRY.sentOnTo(id),
+    sentOnInstruction: REGISTRY.sentOnInstruction(id),
+    askHint: REGISTRY.askHint(id),
+  });
+  refed(made.state);
+  return made;
+}
+
+const ACCEPT = "Safe";
+const REJECT = "Not reviewable";
+
+/** The small source review holding the unread file and nothing else to answer. */
+function unreadReview(dir) {
+  const made = withUnreadFile(
+    review(dir, { sweep: false, findings: false, code: false })
+  );
+  made.state.run = { skip: ["llm-skip-summary"], sca: true, sweep: false };
+  // spawn has nothing to start here: marked done so the review opens at settle.
+  made.state.issued = ["spawn"];
+  return made;
+}
+
+// The agent's `ask` says how the release build uses the file, and the reviewer reads that in
+// read-source, on the case's location line, after the check's own hint.
+test("the hint an agent's ask brings is shown in the read-source question", () => {
+  const made = unreadReview(tmp());
+  const settle = pass(made);
+  assert.equal(settle.phase.name, "settle");
+  assert.equal(settle.entries[0].askHint, null);
+  handBack(made.work, () => "ask");
+  take(made);
+  const asked = pass(made);
+  assert.equal(asked.phase.name, "read-source");
+  assert.ok(
+    asked.entries[0].message.includes(` - text/x-c - ${ASK_HINT_TEXT})`),
+    asked.entries[0].message
+  );
+  assert.equal("askHint" in asked.entries[0], false);
+});
+
+// Only an `ask` carries the hint, and it must: an `ask` without one, one too long, or a hint
+// on any other answer is refused, so the agent fixes the file and hands back again.
+test("an ask without its hint, an over-long one, or a hint on another answer is refused", () => {
+  for (const [entryOf, refusal] of [
+    [(e) => ({ ...e, answer: "ask" }), /answers "ask" with no "askHint"/],
+    [
+      (e) => ({ ...e, answer: "ask", askHint: "x".repeat(501) }),
+      /501-character "askHint"/,
+    ],
+    [
+      (e) => ({ ...e, answer: "cleared", askHint: "unused" }),
+      /brings an "askHint" with an answer other than "ask"/,
+    ],
+  ]) {
+    const made = unreadReview(tmp());
+    pass(made);
+    const file = reviewFileOf(made.work);
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    doc.entries = doc.entries.map(entryOf);
+    fs.writeFileSync(file, JSON.stringify(doc, null, 1));
+    assert.throws(() => take(made), refusal);
+  }
+});
+
+// The agent sends the file on from settle. The reviewer's verdict on it belongs in the developer's round
+// like every other finding: a late exit that already stands does not withhold the phase. It
+// still ends the review before `ask`.
+test("read-source goes out where a late exit already stands, and ask does not", () => {
+  const made = withUnreadFile(lateReview(tmp()));
+  const { seen, closing } = driveLoop(made, (phase) =>
+    phase === "verify"
+      ? "reported"
+      : phase === "read-source"
+        ? ACCEPT
+        : phase === "settle"
+          ? "ask"
+          : "cleared"
+  );
+  assert.deepEqual(seen, ["spawn", "verify", "settle", "read-source"]);
+  assert.equal(aborted(closing.settled), true);
+});
+
+// Rejected, the file is code nobody can read: a late exit of its own, so the review ends
+// before `ask`. Accepted, the review goes on to `ask`.
+test("a file rejected in read-source ends the review late; one accepted goes on to ask", () => {
+  for (const [label, expectAborted, last] of [
+    [REJECT, true, "read-source"],
+    [ACCEPT, false, "ask"],
+  ]) {
+    const made = unreadReview(tmp());
+    const { seen, closing } = driveLoop(made, (phase) =>
+      phase === "read-source" ? label : phase === "settle" ? "ask" : "cleared"
+    );
+    assert.equal(seen.at(-1), last, label);
+    assert.ok(seen.includes("read-source"), label);
+    assert.equal(aborted(closing.settled), expectAborted, label);
+    if (expectAborted) {
+      assert.deepEqual(
+        closing.settled.exits.late.reasons.map((r) => r.id),
+        ["unreviewable-code"],
+        label
+      );
+    }
+  }
 });
 
 /** The small review as a source review aborted by one error finding of each check in

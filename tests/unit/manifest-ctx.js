@@ -8,6 +8,7 @@ import { ARTIFACT_XPI } from "../../src/lib/artifacts.js";
 import { collectJsSources } from "../../src/addon/sources.js";
 import { runExtractionPass } from "../../src/checks/extract.js";
 import { classifyBundled } from "../../src/lib/bundled.js";
+import { contentTypesOf } from "../../src/lib/content-types.js";
 import { isExperiment } from "../../src/lib/util.js";
 import { experimentApiNamespaces } from "../../src/lib/experiments.js";
 
@@ -170,7 +171,7 @@ export function withManifest(ctx) {
 /**
  * Give a hand-built ctx the data getters production gives every per-artifact ctx
  * (src/review/products.js): ctx.vendor(), ctx.bundled(), ctx.jsSources(), ctx.apiUsages(),
- * ctx.buildReview(), ctx.lockInstalls(). A test states the data as plain values -
+ * ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes(). A test states the data as plain values -
  * `jsSources` / `apiUsages` on the ctx, `vendor` / `bundled` / `buildReview` /
  * `lockInstalls` on its artifact - and each getter answers
  * the value as it stands when a check asks, so a test that fills a field in after building
@@ -191,6 +192,10 @@ export function withData(ctx) {
   ctx.bundled ??= async () => ctx.artifact?.bundled;
   ctx.buildReview ??= async () => ctx.artifact?.buildReview;
   ctx.lockInstalls ??= async () => ctx.artifact?.lockInstalls ?? [];
+  // Read off the artifact's own bytes, as production does: a test's files are told apart by
+  // what they are, not by a type the test would have to state.
+  ctx.contentTypes ??= async () =>
+    ctx.artifact?.files ? contentTypesOf(ctx.artifact) : new Map();
   return ctx;
 }
 

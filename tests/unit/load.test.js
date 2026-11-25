@@ -186,6 +186,33 @@ test("source-archive load records a symlinked node_modules without following it"
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+// A source's dot-folder is read as empty, wherever it sits: recorded as a folder, not one of
+// its files read. A dotfile is a file like any other. An add-on's dot-folder is content.
+test("source-archive load records a dot-folder without reading it", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-dot-"));
+  for (const [rel, text] of [
+    ["src/main.js", "x;"],
+    [".npmrc", "save-exact=true"],
+    [".git/hooks/pre-commit.sample", "#!/bin/sh"],
+    ["src/.cache/out.js", "y;"],
+  ]) {
+    fs.mkdirSync(path.join(dir, path.dirname(rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), text);
+  }
+
+  const archive = loadSourceArchive(dir);
+  assert.deepEqual([...archive.files.keys()].sort(), [".npmrc", "src/main.js"]);
+  assert.deepEqual(archive.dotFolders.sort(), [".git", "src/.cache"]);
+  assert.ok(archive.directories.includes(".git"));
+  assert.ok(!archive.directories.includes(".git/hooks"));
+
+  const addon = loadAddon(dir, undefined, XPI);
+  assert.ok(addon.files.has(".git/hooks/pre-commit.sample"));
+  assert.deepEqual(addon.dotFolders, []);
+
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 // And a real node_modules DIRECTORY in an add-on is shipped content: walked and keyed like
 // any other folder, because that is what a user receives.
 test("add-on load reviews a node_modules directory like any other folder", () => {
@@ -666,9 +693,10 @@ test("scaViews puts every file in the right part, and the Experiment in only one
 });
 
 // The source view is the archive minus the Experiment source (the Experiment folder) and minus a
-// recorded node_modules. Nothing else is withheld: a build may read anything the archive
-// carries, and where a file sits says nothing about whether a build step reaches it.
-test("the source view holds the archive minus the Experiment and node_modules", () => {
+// recorded node_modules, and the content of a dot-folder, which is read as empty. Nothing else
+// is withheld: a build may read anything else the archive carries, and where a file sits says
+// nothing about whether a build step reaches it.
+test("the source view holds the archive minus the Experiment, node_modules and dot-folders", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-scab-"));
   fs.mkdirSync(path.join(root, "src", "experiment"), { recursive: true });
   fs.mkdirSync(path.join(root, "scripts"));
@@ -678,9 +706,8 @@ test("the source view holds the archive minus the Experiment and node_modules", 
     recursive: true,
   });
   fs.mkdirSync(path.join(root, "src", "node_modules"), { recursive: true });
-  // Dotfolders (.github CI) are excluded; the ROOT .npmrc is KEPT; one in a subfolder and
-  // one buried in a dotfolder are both excluded - neither is a directory this review
-  // installs from.
+  // A dot-folder (.github CI) is read as empty, the .npmrc in it too; a dotfile anywhere
+  // else is a file like any other.
   fs.mkdirSync(path.join(root, ".github", "workflows"), { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), "{}");
   fs.writeFileSync(path.join(root, "package-lock.json"), "{}");
@@ -708,8 +735,6 @@ test("the source view holds the archive minus the Experiment and node_modules", 
     experiments: path.join(root, "src", "experiment"),
   });
   assert.deepEqual([...files.keys()].sort(), [
-    ".github/.npmrc",
-    ".github/workflows/ci.yml",
     ".npmrc",
     "package-lock.json",
     "package.json",
@@ -726,9 +751,10 @@ test("the source view holds the archive minus the Experiment and node_modules", 
   // check's own business - build-registry-redirect asks for the root key and no other -
   // and not something the view decides by hiding the file.
   assert.ok(files.has("scripts/.npmrc"));
-  assert.ok(files.has(".github/workflows/ci.yml"));
-  // The two that stay out, and why they are different: the Experiment is partitioned into
-  // its own view, and a recorded installed tree was never walked, so it has no keys at all.
+  // The three that stay out, and why they are different: the Experiment is partitioned into
+  // its own view, and a recorded installed tree and a dot-folder were never walked, so they
+  // have no keys at all.
+  assert.ok(!files.has(".github/workflows/ci.yml"));
   assert.ok(!files.has("src/experiment/exp.js"));
   assert.ok(!files.has("sub/node_modules/dep/webpack.config.js"));
   // node_modules is never read (no node_modules file among them) but IS reported for

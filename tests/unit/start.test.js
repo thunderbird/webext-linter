@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import AdmZip from "adm-zip";
 
-import { loadTheXpi } from "../../src/review/start.js";
+import { copySource, loadTheXpi } from "../../src/review/start.js";
 import { runPipeline } from "../../src/pipeline.js";
 import { workPaths } from "../../src/util/dest.js";
 import { readRecord } from "../../src/review/record.js";
@@ -88,4 +88,28 @@ test("a review in a work folder without xpi/ is a wiring error", async () => {
     runPipeline({ addonPath: xpi, workFolder: work, ...OFFLINE }),
     /the work folder holds no xpi\//
   );
+});
+
+// The source is copied into the work folder whole, but for the content of its dot-folders:
+// each is kept, empty, so a build that needs what was in one fails. A dotfile is kept.
+test("the source is copied with its dot-folders empty", () => {
+  const extracted = fs.mkdtempSync(path.join(os.tmpdir(), "wl-src-"));
+  for (const [rel, text] of [
+    ["src/main.js", "x;"],
+    [".npmrc", "save-exact=true"],
+    [".git/HEAD", "ref: refs/heads/main"],
+    ["src/.husky/pre-commit", "npm test"],
+  ]) {
+    fs.mkdirSync(path.join(extracted, path.dirname(rel)), { recursive: true });
+    fs.writeFileSync(path.join(extracted, rel), text);
+  }
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), "wl-work-"));
+  const sca = copySource(work, extracted);
+  assert.equal(sca, workPaths(work).sca);
+  assert.ok(fs.existsSync(path.join(sca, "src", "main.js")));
+  assert.ok(fs.existsSync(path.join(sca, ".npmrc")));
+  assert.deepEqual(fs.readdirSync(path.join(sca, ".git")), []);
+  assert.deepEqual(fs.readdirSync(path.join(sca, "src", ".husky")), []);
+  fs.rmSync(extracted, { recursive: true, force: true });
+  fs.rmSync(work, { recursive: true, force: true });
 });

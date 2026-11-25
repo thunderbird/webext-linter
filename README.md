@@ -377,11 +377,12 @@ surrounds it.
 Some findings abort the review. A check declares that it does by naming the reason the
 report gives, under one of two keys in the registry.
 
-**Late** (`review-late-exit:`) is the default, and twenty-one checks use it:
+**Late** (`review-late-exit:`) is the default, and twenty-four checks use it:
 `sca-xpi-fully-included-in-archive` names *source archive contains the built XPI*, the four
 dependency-vulnerability checks name *known security vulnerabilities*, `banned-library`
-names *disallowed library versions*, `minified-code` and `untrusted-minified-library` name
-*code that cannot be reviewed*, and the fourteen that decide a source submission cannot be
+names *disallowed library versions*, `minified-code`, `untrusted-minified-library`,
+`unpopular-source-dependency` and `unreviewed-source` name *code that cannot be reviewed*,
+and the fourteen that decide a source submission cannot be
 built from - `sca-package-file-missing`, `sca-package-file-invalid`,
 `sca-lock-file-missing`, `sca-lock-file-invalid`, `sca-lock-file-multiple`,
 `lock-foreign-source`, `build-registry-redirect`, `build-lifecycle-hook`,
@@ -480,6 +481,7 @@ machine.
 | `native-messaging` | The `nativeMessaging` permission (in `permissions` or `optional_permissions`), which lets the add-on exchange messages with a native application outside Thunderbird - routed to manual review to confirm disclosure (No Surprises). |
 | `non-experiment-strict-max-version` | A non-Experiment that pins `strict_max_version` (warning - it only blocks installs on newer Thunderbird). |
 | `minified-code` | A script or stylesheet (not a recognized library, not obfuscated) shipped minified - by minified line geometry (a very long, dense line) (error, aborts the review late). A script that will not parse or walk counts as minified, since nothing there can be reviewed either. |
+| `unreviewed-source` | Source review only: a file of the source archive the review does not read - neither code its checks parse (JS/TS, CSS, HTML, Vue) or the agent reads (WebAssembly text, C, C++), nor known to hold no code (text data, a licence or readme, the common tool dotfiles, or an image, video, sound or font told by its magic bytes). The agent sends it on in `settle`, to the reviewer in `read-source`, where the add-on is built from it (compiled, copied, or a file of the XPI generated from it), and clears it where it is no code, unused, or only tells a build tool what to do (the build check judges a build that runs any tool besides Node.js, its package manager and the locked dependencies): "Safe" clears it, "Not reviewable" reports it (error, aborts the review late). The agent's `ask` carries a hint on how the release build uses the file, shown to the reviewer. |
 | `obfuscated-code` | A JS file (not a recognized library) shipped obfuscated - recognized by the AST structure of a known obfuscator family via the `obfuscation-detector` library. The families a match is drawn from are pinned, so a family the library gains later decides nothing and a match needs no second opinion. High precision, partial recall - some obfuscators evade it. |
 | `privacy-policy` | Data transmitted by an overt API to a remote host the developer chose (fixed in the add-on, not entered by the user) - one case per transmission site, naming its host. A host the add-on assembles while it runs is reported too, marked rather than named, since dropping it would hide the site the tool can say least about. Routed to manual review to confirm the listing carries a privacy policy disclosing the collection (the policy text is not part of the package). Complements `data-exfiltration` (which judges consent). |
 | `sca-package-file-missing` | A source submission with no `package.json` in its package root, so nothing seeds a build and the shipped add-on cannot be reproduced from the archive (error, aborts the review late). Reported as the bare fact: whether the build files were left out or never existed is not decidable from the archive. An archive holding the whole XPI is reported here and by `sca-xpi-fully-included-in-archive`. |

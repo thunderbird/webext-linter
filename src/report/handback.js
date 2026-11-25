@@ -17,12 +17,17 @@ import { VERB, verbOf } from "./verbs.js";
 import { displayLine } from "../util/text.js";
 import { parseJson } from "../util/json.js";
 import { rethrowIfFatal } from "../lib/errors.js";
+import { MAX_HINT } from "../config.js";
 
 /** Every entry in every phase carries this, and `null` always means unanswered. One slot,
  *  one name, one sentinel - so the handover text is one text and the agent never relearns
  *  the file. What an answer IS - a verb, a reviewer's words - the phase's own step has to
  *  say anyway. */
 export const SLOT = "answer";
+
+/** The second slot an entry may carry: the hint an agent's `ask` brings, where the case's
+ *  check asks for one (`ask-hint`). Null unless the answer is `ask`. */
+export const ASK_HINT = "askHint";
 
 /**
  * The file handed to the agent for one phase: what to fill in.
@@ -400,6 +405,14 @@ export function entriesFor(items, phase, roots) {
     // phase, and offered that phase's answers: its premise was screened in `settle`.
     const sentOn = Boolean(item.sentOnTo) && item.sentOnTo === phase.name;
     const instructions = sentOn ? item.sentOnInstruction : item.instructions;
+    const answers = offeredBy(sentOn ? { settleVerbs: null } : item, phase);
+    // Where the check asks for one, an `ask` carries a hint the case keeps (`ask-hint`):
+    // the slot is handed out only where `ask` is on offer, and never in the phase the case
+    // was already sent on to.
+    const hinted =
+      item.askHint &&
+      !sentOn &&
+      answers.some((a) => a.label === String(VERB.ask));
     return {
       ...base,
       ruleId: item.ruleId,
@@ -409,10 +422,61 @@ export function entriesFor(items, phase, roots) {
       ...(item.item ? { item: item.item } : {}),
       ...(item.hint ? { hint: item.hint } : {}),
       ...(instructions ? { instructions } : {}),
-      answers: offeredBy(sentOn ? { settleVerbs: null } : item, phase),
+      answers,
+      ...(hinted ? { [ASK_HINT]: null } : {}),
       [SLOT]: null,
     };
   });
+}
+
+/**
+ * The hints an agent's `ask` brought, by entry, checked against what was handed out: an
+ * entry that carried the `askHint` slot answered with `ask` must fill it with a short phrase
+ * (at most MAX_HINT characters, as a sweep's hint), and with any other answer must leave it
+ * null. An entry handed out without the slot brings none.
+ * @param {object[]} handed  What came back.
+ * @param {object[]} asked  What was handed out.
+ * @param {Map<string, *>} answers  The checked answers (answersOf), by the same key.
+ * @param {(entry: object) => string} keyOf
+ * @returns {Map<string, string>}  Each hint by its entry's key.
+ */
+export function askHintsOf(handed, asked, answers, keyOf) {
+  const slotted = new Set(
+    asked.filter((e) => ASK_HINT in e).map((e) => keyOf(e))
+  );
+  const hints = new Map();
+  for (const entry of handed) {
+    const key = keyOf(entry);
+    const hint = entry[ASK_HINT];
+    if (!slotted.has(key)) {
+      if (hint !== undefined && hint !== null) {
+        throw new HandbackRefused(
+          `${key} brings an "${ASK_HINT}", which this entry does not ask for`
+        );
+      }
+      continue;
+    }
+    if (answers.get(key) !== VERB.ask) {
+      if (hint !== undefined && hint !== null) {
+        throw new HandbackRefused(
+          `${key} brings an "${ASK_HINT}" with an answer other than "${VERB.ask}" - only an "${VERB.ask}" carries one`
+        );
+      }
+      continue;
+    }
+    if (typeof hint !== "string" || hint.trim() === "") {
+      throw new HandbackRefused(
+        `${key} answers "${VERB.ask}" with no "${ASK_HINT}" (expected a short phrase of at most ${MAX_HINT} characters, as its instructions say)`
+      );
+    }
+    if ([...hint].length > MAX_HINT) {
+      throw new HandbackRefused(
+        `${key} has a ${[...hint].length}-character "${ASK_HINT}" - at most ${MAX_HINT} characters`
+      );
+    }
+    hints.set(key, hint.trim());
+  }
+  return hints;
 }
 
 /**

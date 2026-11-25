@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>File the review does not read</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <!-- An addition under review: the red border marks the whole page as new. -->
+    <main class="page" style="border: 3px solid #d01c1c; border-radius: 6px">
+      <header class="check-header">
+        <h1>File the review does not read <span class="badge error">error</span></h1>
+        <div class="check-id">unreviewed-source</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        A file in a source archive that the review does not read. A source review rests on
+        two things: the source is reviewed, and the submitted XPI is built from it. The build
+        check stands for the second. This check makes sure that nothing in the source escapes
+        the first.
+      </p>
+      <p>
+        The review reads two kinds of code:
+      </p>
+      <ul>
+        <li>
+          <strong>Code its checks parse:</strong> JavaScript and TypeScript, CSS, HTML and
+          Vue.
+        </li>
+        <li>
+          <strong>Code only the agent reads, in the sweeps:</strong> WebAssembly text
+          (<code>.wat</code>), C and C++.
+        </li>
+      </ul>
+      <p>
+        Some files are no code: text that is data (JSON, Markdown, YAML and the like), the
+        files every project carries (a licence, a readme, the dotfiles of the common tools),
+        and media. An image, a video, a sound, a font or a PDF is told by its magic bytes (the
+        npm package <code>file-type</code>), not by its name, so a <code>.png</code> that is no
+        image is not let through, and a binary of any other type is a case whatever it is
+        called. An archive is <code>committed-build-artifact</code>'s.
+      </p>
+      <p>
+        <strong>Every other file is a case.</strong> The agent clears it in
+        <code>settle</code> where it is no code, unused, or only tells a build tool what to do (the build check
+        judges the build), and sends it on to the reviewer where the add-on is built from it:
+        the build compiles it, copies it, or generates a file of the XPI from it.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["A file in the source archive<br/>(not the installed node_modules,<br/>not the Experiment folder)"] --> K{"Its kind (fileKind):<br/>its name and its content type"}
+  K -- "code: JS/TS, CSS, HTML, Vue" --> OK(["no case: the checks parse it"])
+  K -- "agent-read: .wat, C, C++" --> OK2(["no case: the agent reads it"])
+  K -- "no code: text data, a licence,<br/>an image, video, sound or font" --> OK3(["no case"])
+  K -- "an archive" --> S(["committed-build-artifact's"])
+  K -- "unknown" --> G{"settle, the agent:<br/>does anything use it?"}
+  G -- "no code, nothing uses it,<br/>or it only tells a build tool<br/>what to do" --> CL2(["cleared<br/>(a build tool: the build check<br/>judges the build)"])
+  G -- "the add-on is built from it:<br/>compiled, copied, or a file<br/>of the XPI generated from it" --> C(["sent on to read-source,<br/>with a hint on how<br/>the build uses it"])
+  C --> Q{"The reviewer reads the file in full"}
+  Q -- "Safe" --> CL(["cleared"])
+  Q -- "Not reviewable,<br/>or their own words" --> ERR(["ERROR, and the review<br/>ends late: unreviewable code"])
+
+  classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class ERR err;
+  class OK,OK2,OK3,CL,CL2 ok;
+  class S skip;
+  class C manual;
+        </pre>
+      </div>
+
+      <h2>Where it is asked</h2>
+      <p>
+        The files the agent sends on are asked in a phase of their own,
+        <code>read-source</code>, between the agent's <code>settle</code> pass and the
+        privacy-policy phase. The question is short - "The webext-linter has no
+        instructions for this type of file. Read it in full and decide whether it is safe." -
+        and the file's location line carries the agent's hint on how the release build uses
+        it. Its two answers:
+      </p>
+      <ul>
+        <li>
+          <strong>Safe:</strong> the reviewer read the file in full, and nothing in it has to
+          be reported.
+        </li>
+        <li>
+          <strong>Not reviewable:</strong> the reviewer cannot review it, or something in it
+          has to be reported. "Other" lets them say why, in their own words, and that note
+          reaches the developer.
+        </li>
+      </ul>
+      <p>
+        A late exit that already stands does not hold this phase back: the developer gets
+        the verdict on these files in the same round as every other finding. In a review
+        without an agent, every case is listed for the reviewer, under Extended Code Review, with the same
+        judgement written out for them.
+      </p>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is told that the named files are in a form the review cannot read. They
+        are asked to write that code in JavaScript or TypeScript, or in WebAssembly text, C
+        or C++, or to remove it.
+      </div>
+
+      <div class="outcome">
+        <strong>It aborts the review late</strong>
+        A rejected file is code nobody can read, the same reason as
+        <code>minified-code</code>: <code>unreviewable-code</code>. The review still runs to
+        its end and the developer is told everything, but it ends before the reviewer is
+        asked to install the add-on.
+      </div>
+
+      <p>It runs in a source review only (<code>input: sca</code>).</p>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/unreviewed-source.js</code>,
+        <code>fileKind</code> in <code>src/util/files.js</code>, and its entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

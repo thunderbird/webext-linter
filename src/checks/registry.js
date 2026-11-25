@@ -206,6 +206,8 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  * @property {() => Promise<object[]>} lockInstalls  The lock entries that install another
  *   release than they name (src/vendor/locks.js findLockInjections) - the source archive
  *   only.
+ * @property {() => Promise<Map<string, string>>} contentTypes  Each file's MIME type, as
+ *   its magic bytes name it (src/lib/content-types.js) - every artifact.
  * @property {?import("../addon/load.js").WebExtManifestRecord} manifest  The authoritative,
  *   SHIPPED manifest.json (the built XPI's - what Thunderbird loads), read once like `schema`:
  *   `json` the parse, `text` the manifest.json text (locateTokens reads it), `error` why
@@ -1005,6 +1007,17 @@ export class Registry {
   }
 
   /**
+   * Whether the agent's `ask` on a case of this check in `settle` carries a hint
+   * (`ask-hint`), which is added to the case's own hint. assertAskHint guarantees the check offers
+   * `ask` there and its instructions name the slot.
+   * @param {string} ruleId
+   * @returns {boolean}
+   */
+  askHint(ruleId) {
+    return this.checkEntry(ruleId)?.["ask-hint"] === true;
+  }
+
+  /**
    * The wording an agent is handed for a case of this check in the phase it was sent on
    * to (`sent-on-instruction`), or null where the check names no such phase.
    * @param {string} ruleId
@@ -1013,19 +1026,6 @@ export class Registry {
   sentOnInstruction(ruleId) {
     const text = this.checkEntry(ruleId)?.["sent-on-instruction"];
     return typeof text === "string" && text !== "" ? text : null;
-  }
-
-  /**
-   * The phases a check sends a case on to (`sent-on-to`): phases the agent judges in, as it
-   * does in `verify` and `settle`, and that come before `ask`.
-   * @returns {Set<string>}
-   */
-  sentOnPhases() {
-    return new Set(
-      this.allEntries()
-        .map((e) => e["sent-on-to"])
-        .filter((name) => typeof name === "string" && name !== "")
-    );
   }
 
   /**
@@ -2143,17 +2143,23 @@ function assertRegistry(registry, at, { partial = false } = {}) {
   assertEarlyExit(registry, at);
   assertAskedIn(registry, at);
   assertSentOnTo(registry, at);
+  assertAskHint(registry, at);
   assertLlmVerification(registry, at);
 }
 
 /**
- * Assert every `sent-on-to`: it names a `verdict` phase that comes after `settle` and
- * before `ask` and accepts `ask`, the check offers `ask` in `settle` (its `settle-verbs`, or
- * the phase's own where it narrows nothing), and it authors `sent-on-instruction` exactly
- * where it names such a phase. A phase before `settle` would be passed over once the case
- * reached it, one after `ask` would leave a case the agent could not judge with nowhere to
- * go, and one without `ask` would leave the agent no way to hand it to a person. A case
- * sent on with no instruction of its own would be judged by the wording it was screened by.
+ * Assert every `sent-on-to`: it names a phase that comes after `settle` and before `ask`,
+ * and the check offers `ask` in `settle` (its `settle-verbs`, or the phase's own where it
+ * narrows nothing). A phase before `settle` would be passed over once the case reached it,
+ * and one after `ask` would leave a case the agent could not judge with nowhere to go.
+ *
+ * The phase is one of two kinds, and the wording a case is handed there follows from it:
+ * - a phase the agent judges in (`answer: verdict`, accepting `ask` so what it cannot tell
+ *   still reaches a person): the case is judged by its check's `sent-on-instruction`, since
+ *   the wording it was screened by asks a different question;
+ * - a phase a person answers (`answer: words`): the case is put to them in its check's
+ *   wording for a person (`instructions-for-human`), so it authors no `sent-on-instruction`,
+ *   which nobody would read.
  * @param {Registry} registry @param {string} at
  * @returns {void}
  */
@@ -2164,26 +2170,42 @@ export function assertSentOnTo(registry, at) {
     const name = entry["sent-on-to"];
     const instruction = entry["sent-on-instruction"];
     const where = `Registry ${at}: "${stem(entry.check)}"`;
-    if ((name === undefined) !== (instruction === undefined)) {
-      throw new Error(
-        `${where} authors one of \`sent-on-to\` and \`sent-on-instruction\` without the ` +
-          "other - a case sent on is judged by the instruction written for that phase"
-      );
-    }
     if (name === undefined) {
+      if (instruction !== undefined) {
+        throw new Error(
+          `${where} authors \`sent-on-instruction\` without \`sent-on-to\` - no phase ` +
+            "would ever hand that wording out"
+        );
+      }
       continue;
     }
     const at2 = position(name);
     const phase = phases[at2];
+    const judged =
+      phase?.answer === "verdict" && phase.verbs.includes(String(VERB.ask));
+    const answered = phase?.answer === "words";
     if (
-      phase?.answer !== "verdict" ||
-      !phase.verbs.includes(String(VERB.ask)) ||
+      !(judged || answered) ||
       at2 <= position(SETTLE_PHASE) ||
       at2 >= position(ASK_PHASE)
     ) {
       throw new Error(
-        `${where} is sent on to \`${name}\`, which is not a verdict phase between ` +
-          `\`${SETTLE_PHASE}\` and \`${ASK_PHASE}\` that accepts \`ask\``
+        `${where} is sent on to \`${name}\`, which is not a phase between ` +
+          `\`${SETTLE_PHASE}\` and \`${ASK_PHASE}\` that the agent judges in, accepting ` +
+          "`ask`, or that a person answers"
+      );
+    }
+    if (judged && instruction === undefined) {
+      throw new Error(
+        `${where} is sent on to \`${name}\`, where the agent judges it, but authors no ` +
+          "`sent-on-instruction` - a case sent on is judged by the instruction written for " +
+          "that phase"
+      );
+    }
+    if (answered && instruction !== undefined) {
+      throw new Error(
+        `${where} is sent on to \`${name}\`, which a person answers in the check's wording ` +
+          "for a person - its `sent-on-instruction` would be read by nobody"
       );
     }
     const offered =
@@ -2192,6 +2214,36 @@ export function assertSentOnTo(registry, at) {
       throw new Error(
         `${where} is sent on to \`${name}\` but offers no \`ask\` in ` +
           `\`${SETTLE_PHASE}\`, so no case of it is ever sent on`
+      );
+    }
+  }
+}
+
+/**
+ * Assert every `ask-hint`: the check offers `ask` in `settle` (its `settle-verbs`, or the
+ * phase's own where it narrows nothing), since only an `ask` carries the hint, and its
+ * `instructions-for-llm` name "askHint", since they are what says what the hint holds.
+ * @param {Registry} registry @param {string} at
+ * @returns {void}
+ */
+export function assertAskHint(registry, at) {
+  const phases = registry.doc["llm-phases"]?.phases ?? [];
+  const settle = phases.find((p) => p.name === SETTLE_PHASE);
+  for (const entry of registry.allEntries()) {
+    if (entry["ask-hint"] !== true) {
+      continue;
+    }
+    const where = `Registry ${at}: "${stem(entry.check)}" sets \`ask-hint\``;
+    const offered = entry["settle-verbs"] ?? settle?.verbs ?? [];
+    if (!offered.includes(String(VERB.ask))) {
+      throw new Error(
+        `${where} but offers no \`ask\` in \`${SETTLE_PHASE}\`, so no hint is ever written`
+      );
+    }
+    const text = entry["instructions-for-llm"];
+    if (typeof text !== "string" || !text.includes('"askHint"')) {
+      throw new Error(
+        `${where} but its \`instructions-for-llm\` do not say what "askHint" holds`
       );
     }
   }

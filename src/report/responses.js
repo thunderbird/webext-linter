@@ -201,6 +201,9 @@ export function renderManualItems(refs, registry, mode) {
       // entry handed out read the case itself.
       sentOnTo: registry.sentOnTo(ref.ruleId),
       sentOnInstruction: registry.sentOnInstruction(ref.ruleId),
+      // Whether the agent's `ask` on this case carries a hint (`ask-hint`), so the entry
+      // handed out in `settle` reads it off the case.
+      askHint: registry.askHint(ref.ruleId),
       // The slot values behind {{name}} in the texts above. Kept so a REPORTED case
       // can be re-resolved as a finding from the same inputs (src/report/verdicts.js)
       // rather than from the already-rendered prose.

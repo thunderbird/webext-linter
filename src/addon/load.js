@@ -212,6 +212,8 @@ import { assertScaFolders } from "./package-root.js";
  *   a reader asking "is this path a directory in the submission" asks here. A recorded
  *   installed tree is NOT among them: it is not walked, so nothing may resolve into it.
  *   Set by loadAddon only.
+ * @property {string[]} dotFolders  Posix paths of a source archive's dot-folders, each
+ *   read as empty (dotFolderAbove); always empty for an XPI. Set by loadAddon only.
  */
 
 /**
@@ -273,11 +275,8 @@ export function loadAddon(source, copyTo, { recordInstalledTrees, kind } = {}) {
     }
     root = copyTo;
   }
-  const { store, nodeModules, archives, symlinks, directories } = readDir(
-    root,
-    kind,
-    recordInstalledTrees
-  );
+  const { store, nodeModules, archives, symlinks, directories, dotFolders } =
+    readDir(root, kind, recordInstalledTrees);
   // An artifact loaded on its own has nothing to hold back - every file it holds is a file
   // it ships - so its `files` is a view over every key the store has. It says that by
   // HOLDING all of them rather than by being the store: one shape for every artifact, so a
@@ -297,6 +296,7 @@ export function loadAddon(source, copyTo, { recordInstalledTrees, kind } = {}) {
     archives,
     symlinks,
     directories,
+    dotFolders,
   };
 }
 
@@ -843,7 +843,7 @@ function isStoredLink(entry) {
  *   like any other, which is what a shipped add-on's folders are.
  * @returns {{store: FileStore, nodeModules: string[], archives: string[],
  *   symlinks: {path: string, cause: object}[],
- *   directories: string[]}}  The walk's one store, plus the paths it recorded without
+ *   directories: string[], dotFolders: string[]}}  The walk's one store, plus the paths it recorded without
  *   reading. A view over it is the caller's to build (loadAddon, scaViews).
  */
 function readDir(dir, kind, recordInstalledTrees) {
@@ -852,6 +852,7 @@ function readDir(dir, kind, recordInstalledTrees) {
   const archives = [];
   const symlinks = [];
   const directories = [];
+  const dotFolders = [];
   let unpacked = 0;
   // Resolved once, and resolved at all: the classification below compares a link's
   // realpath against this, and relativeInside resolves spellings rather than links. A
@@ -890,6 +891,12 @@ function readDir(dir, kind, recordInstalledTrees) {
         // cap below is what keeps a large one bounded.
         if (recordInstalledTrees && e.name === "node_modules") {
           nodeModules.push(walkedKey(path.relative(dir, full)));
+        } else if (recordInstalledTrees && e.name.startsWith(".")) {
+          // A source's dot-folder is kept but read as empty (dotFolderAbove): recorded as
+          // a folder, and not walked.
+          const rel = walkedKey(path.relative(dir, full));
+          directories.push(rel);
+          dotFolders.push(rel);
         } else {
           // Recorded as well as walked, because the key set cannot say this: it holds
           // files, so a directory exists there only as a prefix of one, and an EMPTY
@@ -930,6 +937,7 @@ function readDir(dir, kind, recordInstalledTrees) {
     archives,
     symlinks,
     directories,
+    dotFolders,
   };
 }
 
@@ -1016,6 +1024,20 @@ function namesCollide(keys) {
  */
 function walkedKey(rel) {
   return rel.split(path.sep).join("/");
+}
+
+/**
+ * The outermost dot-folder (a folder whose name starts with ".", like `.git` or `.vscode`)
+ * a path of the source lies inside, or null. A source keeps such a folder but none of its
+ * content: the extraction and the copy into the work folder leave it empty, and the walk
+ * reads it as empty, so no build and no check depends on what was in it.
+ * @param {string} rel  A posix path relative to the source root.
+ * @returns {?string}  The dot-folder's path, posix.
+ */
+export function dotFolderAbove(rel) {
+  const segments = rel.split("/");
+  const at = segments.slice(0, -1).findIndex((s) => s.startsWith("."));
+  return at === -1 ? null : segments.slice(0, at + 1).join("/");
 }
 
 /**

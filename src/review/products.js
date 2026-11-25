@@ -2,7 +2,7 @@
 // beyond the artifact's own files - its vendor reading and audits, the classification of its
 // bundled code, its parsed sources and their API usage, the build review - sits behind an
 // async getter on the check's context (ctx.vendor(), ctx.bundled(), ctx.jsSources(),
-// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls()). A getter answers from what was already computed, or
+// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()). A getter answers from what was already computed, or
 // computes it first, once per artifact. So a review computes what its checks read and
 // nothing else: a check that never runs - one after an abort, one left out by
 // --checks-only - costs nothing.
@@ -21,7 +21,7 @@
 // Belongs here: the stages, their order and dependencies, memoizing them, and narrating each
 // as it runs. Does NOT belong here: what a stage computes (src/vendor/*, src/lib/bundled.js,
 // src/lib/cdn-lookup.js, src/checks/extract.js, src/build/analyze.js,
-// src/vendor/locks.js), which data stays
+// src/vendor/locks.js, src/lib/content-types.js), which data stays
 // eager (src/pipeline.js: the schema, the Experiment verdict, loading the archive), or how a
 // check reads it (src/checks/context.js).
 
@@ -46,6 +46,7 @@ import { collectJsSources } from "../addon/sources.js";
 import { runExtractionPass, apiUsageOf } from "../checks/extract.js";
 import { analyzeBuild } from "../build/analyze.js";
 import { findLockInjections } from "../vendor/locks.js";
+import { contentTypesOf } from "../lib/content-types.js";
 import { isExperiment } from "../lib/util.js";
 import { experimentApiNamespaces } from "../lib/experiments.js";
 import { ERROR_CLASS } from "../lib/enum.js";
@@ -150,6 +151,8 @@ export function deriveApiUsages(jsSources) {
  * @property {() => Promise<object>} buildReview
  * @property {() => Promise<import("../vendor/locks.js").LockInjection[]>} lockInstalls
  *   The lock entries that install another release than they name.
+ * @property {() => Promise<Map<string, string>>} contentTypes  Each file's MIME type, as its
+ *   magic bytes name it (src/lib/content-types.js).
  */
 
 /**
@@ -162,7 +165,8 @@ export function deriveApiUsages(jsSources) {
  *   unverified answer nothing reads;
  * - the classification and the parse exist on every artifact: what an artifact's bytes ARE
  *   is a fact about it, and the input:xpi checks read the shipped XPI in both modes;
- * - the build review and the check of the lock's install sources exist on the archive only.
+ * - the build review and the check of the lock's install sources exist on the archive only;
+ * - the content types exist on every artifact: what a file IS is a fact about its bytes.
  * A getter for data an artifact never has throws: a check that reads it was routed wrong,
  * and a silent empty answer would read as a clean submission.
  * @param {object} deps
@@ -292,6 +296,7 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
       const usages = stage(null, [], async () =>
         deriveApiUsages(await parsed(artifact))
       );
+      const types = stage(null, [], () => contentTypesOf(artifact));
       sets.set(artifact, {
         vendor: async () => {
           if (artifact !== target) {
@@ -318,6 +323,7 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
           }
           return scaLockInstalls();
         },
+        contentTypes: () => types(),
       });
     }
     return sets.get(artifact);

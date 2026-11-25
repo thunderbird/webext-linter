@@ -10,6 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import AdmZip from "adm-zip";
 
 import {
   extractSourceArchive,
@@ -123,6 +124,33 @@ test("an archive inside the source, beside other files, stays packed", async () 
     fs.readFileSync(path.join(FIXTURES, "source.zip"))
   );
   fs.rmSync(path.dirname(dest), { recursive: true, force: true });
+});
+
+// A dot-folder is kept but written empty, whether the archive names the folder itself or only
+// what is in it; a dotfile is a file and is written.
+test("a dot-folder is extracted empty, and a dotfile is kept", async () => {
+  const zip = new AdmZip();
+  zip.addFile("src/main.js", Buffer.from("x;\n"));
+  zip.addFile(".npmrc", Buffer.from("save-exact=true\n"));
+  zip.addFile(".git/HEAD", Buffer.from("ref: refs/heads/main\n"));
+  zip.addFile(".git/hooks/pre-commit.sample", Buffer.from("#!/bin/sh\n"));
+  zip.addFile("src/.cache/", Buffer.alloc(0));
+  zip.addFile("src/.cache/build.bin", Buffer.from("x"));
+  const archive = path.join(
+    fs.mkdtempSync(path.join(os.tmpdir(), "wl-dot-")),
+    "source.zip"
+  );
+  zip.writeZip(archive);
+  const dest = destination();
+  await extractSourceArchive(archive, dest);
+  assert.deepEqual(Object.keys(filesOf(dest)).sort(), [
+    ".npmrc",
+    "src/main.js",
+  ]);
+  assert.deepEqual(fs.readdirSync(path.join(dest, ".git")), []);
+  assert.deepEqual(fs.readdirSync(path.join(dest, "src", ".cache")), []);
+  fs.rmSync(path.dirname(dest), { recursive: true, force: true });
+  fs.rmSync(path.dirname(archive), { recursive: true, force: true });
 });
 
 // A link is created as stored, pointing in or out, and never followed: the walk records where

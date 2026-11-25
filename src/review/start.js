@@ -17,9 +17,14 @@
 // defaultWorkFolder, asked by the caller), loading itself (src/addon/load.js), the folders
 // named inside the source (src/addon/package-root.js), or the review (src/pipeline.js).
 import fs from "node:fs";
+import path from "node:path";
 
 import { ARTIFACT_XPI } from "../lib/artifacts.js";
-import { loadAddon, readWebExtManifest } from "../addon/load.js";
+import {
+  dotFolderAbove,
+  loadAddon,
+  readWebExtManifest,
+} from "../addon/load.js";
 import { rethrowIfFatal } from "../lib/errors.js";
 import { claimFolder } from "../util/claims.js";
 import { workPaths } from "../util/dest.js";
@@ -73,7 +78,7 @@ export function loadTheXpi(addonPath, work) {
 
 /**
  * Copy the source: the extracted source archive the reviewer named (--sca-extracted), whole
- * and as it is, into the work folder's sca/. Symbolic links are copied as they are written:
+ * and as it is but for the content of its dot-folders, into the work folder's sca/. Symbolic links are copied as they are written:
  * one the submission points out of itself stays pointing out, for the review to report.
  * @param {string} work  The work folder, loaded (loadTheXpi).
  * @param {string} extracted  The folder named, absolute and real.
@@ -83,7 +88,15 @@ export function loadTheXpi(addonPath, work) {
 export function copySource(work, extracted) {
   const { sca } = workPaths(work);
   try {
-    fs.cpSync(extracted, sca, { recursive: true, verbatimSymlinks: true });
+    fs.cpSync(extracted, sca, {
+      recursive: true,
+      verbatimSymlinks: true,
+      // A dot-folder is copied empty (dotFolderAbove).
+      filter: (src) =>
+        dotFolderAbove(
+          path.relative(extracted, src).split(path.sep).join("/")
+        ) === null,
+    });
   } catch (err) {
     rethrowIfFatal(err);
     throw new Error(

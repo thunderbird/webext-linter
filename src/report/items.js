@@ -138,6 +138,7 @@ export function reviewItems({
           settleVerbs: t.settleVerbs ?? null,
           sentOnTo: t.sentOnTo ?? null,
           sentOnInstruction: t.sentOnInstruction ?? null,
+          askHint: t.askHint ?? false,
           message: manualQuestion(t, labelOf),
           // Label and description only: the verdict each answer settles the item
           // with never leaves this process.

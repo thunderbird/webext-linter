@@ -17,6 +17,7 @@ import {
   loadRegistry,
   assertAskedIn,
   assertSentOnTo,
+  assertAskHint,
   assertPhases,
   assertEntries,
   assertRequiredSections,
@@ -399,6 +400,7 @@ test("a phase declares the kind of answer its entries take", () => {
       ["spawn", "hints", 0],
       ["verify", "verdict", 2],
       ["settle", "verdict", 3],
+      ["read-source", "words", 0],
       ["privacy-policy", "verdict", 3],
       ["ask", "words", 0],
       ["close", "end", 0],
@@ -889,21 +891,26 @@ test("asked-in names a phase a person answers, on a question only a person answe
   );
 });
 
-// A case sent on from settle goes to a verdict phase between settle and ask that accepts
-// `ask`: one before settle is passed over once the case reaches it, one after ask leaves what
-// the agent cannot tell nowhere to go, and one without `ask` cannot hand it to a person. Its
-// check offers `ask` in settle, and authors the instruction the case is judged by there.
-test("sent-on-to names a verdict phase between settle and ask, with its own instruction", () => {
-  const entry = (r) =>
-    r.doc["deterministic-phase"].find((e) => e.check === "privacy-policy");
+// A case sent on from settle goes to a phase between settle and ask: one before settle is
+// passed over once the case reaches it, one after ask leaves what the agent cannot tell nowhere
+// to go. The agent judges in it (a verdict phase accepting `ask`, so what it cannot tell still
+// reaches a person), and then the check authors the instruction the case is judged by there;
+// or a person answers it, and then the case is put in its wording for a person and authors no
+// instruction for an agent. Its check offers `ask` in settle.
+test("sent-on-to names a phase between settle and ask, the agent judges in or a person answers", () => {
+  const entryOf = (id) => (r) =>
+    r.doc["deterministic-phase"].find((e) => e.check === id);
+  const entry = entryOf("privacy-policy");
+  const unread = entryOf("unreviewed-source");
   assertSentOnTo(fresh(), "t.yaml");
 
   const notBetween =
-    /is sent on to `[\w-]+`, which is not a verdict phase between `settle` and `ask` that accepts `ask`/;
+    /is sent on to `[\w-]+`, which is not a phase between `settle` and `ask` that the agent judges in, accepting `ask`, or that a person answers/;
   for (const [mutate, refusal] of [
     [(r) => (entry(r)["sent-on-to"] = "nowhere"), /is sent on to `nowhere`/],
     [(r) => (entry(r)["sent-on-to"] = "verify"), notBetween],
     [(r) => (entry(r)["sent-on-to"] = "ask"), notBetween],
+    [(r) => (unread(r)["sent-on-to"] = "ask"), notBetween],
     [
       (r) => (phaseNamed(r, "privacy-policy").verbs = ["reported", "cleared"]),
       notBetween,
@@ -914,16 +921,42 @@ test("sent-on-to names a verdict phase between settle and ask, with its own inst
     ],
     [
       (r) => delete entry(r)["sent-on-instruction"],
-      /authors one of `sent-on-to` and `sent-on-instruction` without the other/,
+      /where the agent judges it, but authors no `sent-on-instruction`/,
     ],
     [
       (r) => delete entry(r)["sent-on-to"],
-      /authors one of `sent-on-to` and `sent-on-instruction` without the other/,
+      /authors `sent-on-instruction` without `sent-on-to`/,
+    ],
+    [
+      (r) => (unread(r)["sent-on-instruction"] = "judge it"),
+      /which a person answers in the check's wording for a person - its `sent-on-instruction` would be read by nobody/,
     ],
   ]) {
     const wrong = fresh();
     mutate(wrong);
     assert.throws(() => assertSentOnTo(wrong, "t.yaml"), refusal);
+  }
+});
+
+// An `ask-hint` asks the agent's `ask` for a hint: the check must offer `ask` in settle, or no
+// hint is ever written, and its instructions must say what the hint holds.
+test("ask-hint needs an ask in settle and instructions that say what the hint holds", () => {
+  const unread = (r) =>
+    r.doc["deterministic-phase"].find((e) => e.check === "unreviewed-source");
+  assertAskHint(fresh(), "t.yaml");
+  for (const [mutate, refusal] of [
+    [
+      (r) => (unread(r)["settle-verbs"] = ["cleared"]),
+      /sets `ask-hint` but offers no `ask` in `settle`/,
+    ],
+    [
+      (r) => (unread(r)["instructions-for-llm"] = "Judge the file."),
+      /sets `ask-hint` but its `instructions-for-llm` do not say what "askHint" holds/,
+    ],
+  ]) {
+    const wrong = fresh();
+    mutate(wrong);
+    assert.throws(() => assertAskHint(wrong, "t.yaml"), refusal);
   }
 });
 

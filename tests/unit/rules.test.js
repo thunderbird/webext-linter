@@ -1129,6 +1129,7 @@ test("every escalating check lands in the section its reader implies", async () 
       "trademark-thunderbird-locale",
       "unacceptable-package-content",
       "unknown-api",
+      "unreviewed-source",
       "unused-files",
       "unused-permission",
     ],
@@ -1235,6 +1236,7 @@ test("every check's severity is pinned to its band", async () => {
       "unpinned-vendor-source",
       "unpopular-source-dependency",
       "unrecognized-file-type",
+      "unreviewed-source",
       "unsupported-dependency",
       "untrusted-minified-library",
       "update-url",
@@ -2138,6 +2140,7 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
     "sca-package-file-invalid",
     "sca-package-file-missing",
     "unpopular-source-dependency",
+    "unreviewed-source",
     "vendor-vulnerable-dev",
     "vendor-vulnerable-indirect",
     "vendor-vulnerable-indirect-dev",
@@ -6481,6 +6484,17 @@ test("background-module flags module syntax without type: module", async () => {
 // not in RECOGNIZED_EXTS (a file the browser loads but no check could classify); the check
 // reports them. input: xpi. A helper builds a routed-to-the-artifact ctx with reachability
 // inputs (files + shipped manifest.json + parsed sources).
+// A real image and a real font, as their magic bytes name them: reachability tells media by
+// what a file IS (src/util/files.js fileKind), so a stand-in string would be no image.
+const PNG_BYTES = fs.readFileSync(
+  path.join(ROOT, "tests", "addons", "experiment-core-code", "icon.png")
+);
+const WOFF2_BYTES = Buffer.concat([
+  Buffer.from("wOF2"),
+  Buffer.from([0, 1, 0, 0]),
+  Buffer.alloc(40),
+]);
+
 const reachCtx = (files, manifest) => {
   const manifestText = JSON.stringify(manifest);
   const addon = {
@@ -6538,12 +6552,13 @@ test("unrecognized-file-type flags a <script src> that is not JS (unknown OR rec
 });
 
 test("unrecognized-file-type does NOT flag recognized resource types", async () => {
+  // Real bytes: an image or a font is told by its magic bytes, not by its name.
   const ctx = reachCtx(
     {
       "bg.js": "globalThis.x = 1;",
-      "icon.png": "PNG",
+      "icon.png": PNG_BYTES,
       "_locales/en/messages.json": "{}",
-      "font.woff2": "FONT",
+      "font.woff2": WOFF2_BYTES,
     },
     {
       manifest_version: 3,
@@ -6771,6 +6786,7 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "unpopular-source-dependency",
       "unrecognized-file-type",
       "unrecognized-manifest-key",
+      "unreviewed-source",
       "unsupported-dependency",
       "untrusted-library",
       "untrusted-minified-library",
