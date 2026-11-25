@@ -80,6 +80,10 @@ test("fileKind names code, agent-read source, archives and text; the rest is unk
     ["LICENSE", FILE_KIND.NO_CODE],
     ["docs/README", FILE_KIND.NO_CODE],
     [".gitignore", FILE_KIND.NO_CODE],
+    // The VENDOR file, by every name it may have.
+    ["VENDOR", FILE_KIND.NO_CODE],
+    ["src/Vendors", FILE_KIND.NO_CODE],
+    ["VENDOR.md", FILE_KIND.NO_CODE],
     // Go and Rust: no npm package compiles them.
     ["cmd/main.go", FILE_KIND.UNKNOWN],
     ["src/lib.rs", FILE_KIND.UNKNOWN],

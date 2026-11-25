@@ -39,16 +39,13 @@
 
 import semver from "semver";
 
-import { basename, dirname } from "../util/files.js";
+import { basename, dirname, VENDOR_FILE_NAMES } from "../util/files.js";
 import { trimEndOf, trimStartOf } from "../util/text.js";
 import { withExperiment } from "../addon/store.js";
 import { rethrowIfFatal } from "../lib/errors.js";
 
 /** @typedef {import("../addon/load.js").Addon} Addon */
 /** @typedef {{path: string, sourceUrl: ?string, kind?: string}} VendorEntry */
-
-// VENDOR filenames developers use (matched case-insensitively).
-const VENDOR_NAMES = new Set(["vendor", "vendor.md", "vendors", "vendors.md"]);
 
 /**
  * Every packaged file whose name says it is the VENDOR file, sorted so the answer
@@ -68,7 +65,7 @@ export function vendorFileNames(addon) {
   }
   const files = withExperiment(addon);
   return [...files.keys()]
-    .filter((f) => VENDOR_NAMES.has(basename(f).toLowerCase()))
+    .filter((f) => VENDOR_FILE_NAMES.has(basename(f).toLowerCase()))
     .sort();
 }
 

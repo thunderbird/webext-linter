@@ -7,7 +7,7 @@
 // the extension sets built on them, and fileKind, which reads them. The sets, by who reads
 // them: code the checks parse (JS / CSS / HTML / SFC, their union CODE), source only the agent
 // reads (AGENT_READ), archives (ARCHIVE), and text that is no code (TEXT_DATA, and the
-// NO_CODE_FILE_NAMES). No filesystem IO and no dependencies: a file's content type is read
+// NO_CODE_FILE_NAMES, the VENDOR_FILE_NAMES among them). No filesystem IO and no dependencies: a file's content type is read
 // elsewhere (src/lib/content-types.js) and handed in. Does NOT belong here: reading files off
 // disk or out of an archive - that is src/addon/load.js for the add-on and
 // src/schema/load.js for schemas.
@@ -111,10 +111,21 @@ export const TEXT_DATA_EXTENSIONS = new Set([
   ".sum",
 ]);
 
+/** The names of the VENDOR file, which declares where an add-on's third-party files come
+ *  from (src/normalize/vendor.js), lowercased: matched case-insensitively. */
+export const VENDOR_FILE_NAMES = new Set([
+  "vendor",
+  "vendor.md",
+  "vendors",
+  "vendors.md",
+]);
+
 /** The files every project carries that are no code, by their whole name, lowercased: a
- *  licence, a readme, and the dotfiles of the common tools. A name with no extension, or
- *  whose "extension" is the whole name, is matched here before its extension is asked. */
+ *  licence, a readme, the VENDOR file, and the dotfiles of the common tools. A name with no
+ *  extension, or whose "extension" is the whole name, is matched here before its extension is
+ *  asked. */
 export const NO_CODE_FILE_NAMES = new Set([
+  ...VENDOR_FILE_NAMES,
   "license",
   "copying",
   "readme",
