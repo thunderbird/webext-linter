@@ -1915,6 +1915,10 @@ deterministic-phase:
     the user addressed themselves, and one that carries nothing of theirs, are neither
     of them this case. Whether the listing discloses any of it is not visible from the
     package and is not what you are being asked.
+    Answer "ask" when both halves hold: that confirms the case, and sends it on to
+    the reviewer, who checks the listing's privacy policy against it. Answer
+    "cleared" when either half does not hold. There is no "reported" here, because
+    only the listing can settle the case.
   instructions-for-human: |-
     This add-on transmits data to one or more remote servers the developer chose -
     fixed in the add-on, not entered by the user. Confirm the ATN listing carries
@@ -3346,7 +3350,7 @@ llm-phases:
   # their request names (src/report/sweep-files.js). The loop's own phases judge the entries
   # they are handed, and the build check's `analyze` reads the build files only.
   reading-rule: |-
-    Read every file in the folder above in full, every line of it, before you answer: every script, page, stylesheet, manifest, locale and data file, and source in any other language among them. Images, fonts and other binary files are the only exception. A search, a grep or a skim does not replace reading: it finds only what you already thought to look for. A file too long to read at once is read in parts, one after the other, to its last line. Never answer with a file, or part of one, left unread.
+    Read every file in the folder above in full, every line of it, before you answer: every script, page, stylesheet, manifest, locale and data file, and source in any other language among them. Binary files are the only exception: do not read a WebAssembly module, a font or any other binary as text or as a hex dump, because the review judges them by other means. Look at an image only where what you are asked is about images: read an SVG as the text it is, and open any other image with the tool you read files with, which shows it as a picture. Start no browser or other program to render an image. A search, a grep or a skim does not replace reading: it finds only what you already thought to look for. A file too long to read at once is read in parts, one after the other, to its last line. Never answer with a file, or part of one, left unread.
   # Printed above the first prompt only, and not where that prompt is already the closing
   # one: a review with nothing but `close` to do runs no passes, so describing them would
   # only send the reader looking for a file and a command that do not exist.
