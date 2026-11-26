@@ -195,6 +195,9 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  *   its accessor in src/lib/*, never read directly, so a check asks a question rather than
  *   a field.
  * @property {import("../schema/index.js").SchemaIndex} schema  Resolved schema.
+ * @property {?import("../addon/listing.js").Listing} listing  What the add-on's ATN listing
+ *   says, from the submission folder of --llm-auto-review (src/addon/listing.js); null in
+ *   every other review. Review-level, the same on every route.
  * @property {() => Promise<object>} vendor  The artifact's vendor reading and every audit of
  *   it, computed on first ask (src/review/products.js) - the review target only.
  * @property {() => Promise<object>} bundled  The artifact's bundled classification, after
@@ -635,6 +638,7 @@ export class Registry {
    * @returns {{preamble: {when: ?object, text: string}[], frame: string, handover: string,
    *   waiting: (name: string, count?: number) => string, refused: string,
    *   saved: (number: string, file: string) => {first: string, last: string},
+   *   reviewLink: (url: string) => string,
    *   buildResults: Record<string, string>,
    *   phases: {name: string, answer: string,
    *   endsTurn: boolean, verbs: string[],
@@ -671,6 +675,8 @@ export class Registry {
           .join(file),
         last: p["saved-last"].split("{{file}}").join(file),
       }),
+      // The line the close ends on, linking the add-on's review page on ATN.
+      reviewLink: (url) => p["review-link"].split("{{url}}").join(url),
       buildResults: { ...p["build-results"] },
       phases: p.phases.map((phase) => loadedPhase(phase, routed)),
       // The restart prompt, issued in place of the close where an aborted source review may
@@ -2553,6 +2559,8 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   with the submitted XPI matched, the `build-reproduced` fact.
  * @param {boolean} [opts.vulnerableBuildSkipped]  The reviewer skipped the build of a vulnerable
  *   lock, the `vulnerable-build-skipped` fact.
+ * @param {boolean} [opts.listingTheme]  The listing says the submission is a theme, the
+ *   `listing-theme` fact.
  *   A check whose condition fails is not loaded (conditionEligible): gated here, before the
  *   import, so code-sanity's eslint dependency is not pulled in when it will not run.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
@@ -2569,6 +2577,7 @@ export async function loadChecks(
     buildAttempted,
     buildReproduced,
     vulnerableBuildSkipped,
+    listingTheme,
   } = {}
 ) {
   const facts = checkFacts({
@@ -2579,6 +2588,7 @@ export async function loadChecks(
     buildAttempted,
     buildReproduced,
     vulnerableBuildSkipped,
+    listingTheme,
   });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
   for (const entry of registry.checkEntries()) {
@@ -2721,7 +2731,7 @@ export function conditionEligible(entry, facts) {
  * The facts a check's condition reads in a run: each of CHECK_FACTS that holds.
  * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
  *   buildAttempted?: boolean, buildReproduced?: boolean,
- *   vulnerableBuildSkipped?: boolean}} run
+ *   vulnerableBuildSkipped?: boolean, listingTheme?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2732,6 +2742,7 @@ export function checkFacts({
   buildAttempted,
   buildReproduced,
   vulnerableBuildSkipped,
+  listingTheme,
 } = {}) {
   return new Set(
     [
@@ -2742,6 +2753,7 @@ export function checkFacts({
       buildAttempted ? "build-attempted" : null,
       buildReproduced ? "build-reproduced" : null,
       vulnerableBuildSkipped ? "vulnerable-build-skipped" : null,
+      listingTheme ? "listing-theme" : null,
     ].filter(Boolean)
   );
 }

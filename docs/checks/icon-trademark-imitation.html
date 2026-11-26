@@ -11,26 +11,35 @@
       <header class="check-header">
         <h1>
           Check the icon for trademark or logo imitation
-          <span class="badge manual">manual</span>
+          <span class="badge error">error</span>
         </h1>
         <div class="check-id">icon-trademark-imitation</div>
       </header>
 
       <h2>What it detects</h2>
       <p class="lead">
-        This is a human-review item with no automated logic behind it, because
-        it is about an image the automated checks cannot see. A reviewer looks
-        at the icon on the add-on's listing page on ATN.
+        Whether the icon on the add-on's ATN listing imitates or incorporates
+        the Thunderbird, Firefox or Mozilla logo. The agent opens the saved
+        icon and judges it as it is shown, at its own size. It reports the icon
+        only where it is confident the icon, or a part of it, is one of the
+        logos, clears one that plainly is not (a resemblance in colour or shape
+        is no imitation), and puts the rest to the reviewer.
       </p>
       <p>
-        The question is whether that icon imitates or incorporates the
-        Thunderbird, Firefox or Mozilla logo. Using those marks on an add-on icon is not
-        allowed under Mozilla's trademark policy.
+        What the listing says comes from the submission folder that
+        <code>--llm-auto-review</code> is given, as the ATN review collector
+        writes it: its <code>info.json</code> and the files saved beside it. A
+        fact the folder does not give is never read as "the listing has none".
+        The agent reads the folder the Review Details name as
+        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
+        collector saved may reach the developer. Where the Review Details name
+        no <code>LISTING_ROOT</code> (every other review), or a file the agent
+        needs was not saved, the case is put to the reviewer. The agent answers
+        with a verdict alone: reported, cleared, or ask, which puts the case to
+        the reviewer.
       </p>
       <p>
-        ATN carries its own icon setting, so the fix here is a listing edit and
-        no new version is needed. The icons the package itself ships are a
-        different image with a different remedy, asked by
+        The icons the package ships are a separate check:
         <a href="shipped-icon-trademark-imitation.html"
           >shipped-icon-trademark-imitation</a
         >.
@@ -40,26 +49,30 @@
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — an aborted review<br/>asks the reviewer nothing])
-  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+  A["Every review that is not aborted"] --> L{"The site showed<br/>no icon of its own?"}
+  L -- yes --> OK([no case])
+  L -- no --> C["one case, no hint"]
+  C --> G{"LISTING_ROOT named,<br/>and the icon saved there?"}
+  G -- no --> N([ask: the reviewer<br/>looks at the listing])
+  G -- yes --> J([the agent judges:<br/>does it imitate a logo?])
 
-  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class S skip;
-  class M manual;
+  class OK ok;
+  class J manual;
+  class N manual;
         </pre>
       </div>
 
       <div class="outcome">
         <strong>When it fires</strong>
-        The developer is told the icon on their ATN listing page imitates or
-        incorporates a Mozilla trademark — the Thunderbird, Firefox or Mozilla logo — which
-        is not allowed, and is asked to update the listing with a distinct icon.
+        The developer is asked to replace the listing's icon with a distinct
+        one, under Mozilla's Trademark Policy.
       </div>
 
       <p class="source-note">
-        Source of truth: the manual-checks entry in
+        Source of truth: <code>src/checks/rules/icon-trademark-imitation.js</code> and its entry in
         <code>assets/registry.yaml</code>.
       </p>
     </main>

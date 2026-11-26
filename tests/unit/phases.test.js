@@ -401,7 +401,6 @@ test("a phase declares the kind of answer its entries take", () => {
       ["verify", "verdict", 2],
       ["settle", "verdict", 3],
       ["read-source", "words", 0],
-      ["privacy-policy", "verdict", 3],
       ["ask", "words", 0],
       ["close", "end", 0],
     ]
@@ -687,7 +686,8 @@ test("a process-value phase declares its values, and conditions read only those"
 test("the closing phase is the one last phase, and carries both hand-over slots", () => {
   for (const slot of ["{{details}}", "{{tally}}"]) {
     const registry = fresh();
-    const body = phaseNamed(registry, "close").steps.at(-1);
+    // The step that hands the review over: the last but the closing link to ATN.
+    const body = phaseNamed(registry, "close").steps.at(-2);
     assert.ok(body.text.includes(slot), `close carries ${slot} as shipped`);
     body.text = body.text.replace(slot, "somewhere");
     assert.throws(
@@ -827,21 +827,26 @@ test("the shipped steps carry the conditions they are printed under", () => {
     [null, null]
   );
   // After `keep`, the close shows nothing `downgrade` already showed.
+  // Where the add-on's review page on ATN is known, the close ends on a link to it.
   assert.deepEqual(when("close"), [
     ["aborted"],
     ["aborted", "first"],
     ["spawned"],
-    ["decided"],
+    ["decided", "review-url"],
+    ["decided", "review-url"],
     ["decided"],
     [],
+    ["review-url"],
   ]);
   assert.deepEqual(calls("close"), [
     [],
     [],
     [],
     [["downgrade", "keep"]],
+    [["downgrade", "keep"]],
     [],
     [["downgrade", "keep"]],
+    [],
   ]);
   // The preamble: the first prompt only, and never above a first-pass close. Its writing rule
   // only where no build check's intro said it already.
@@ -902,6 +907,33 @@ test("sent-on-to names a phase between settle and ask, the agent judges in or a 
     r.doc["deterministic-phase"].find((e) => e.check === id);
   const entry = entryOf("privacy-policy");
   const unread = entryOf("unreviewed-source");
+  // No authored check sends a case on to a phase the agent judges in today, so one is made
+  // here: a verdict phase before `ask`, which privacy-policy sends its `ask` on to.
+  const fresh = () => {
+    const r = loadRegistry();
+    const phases = r.doc["llm-phases"].phases;
+    phases.splice(
+      phases.findIndex((p) => p.name === "ask"),
+      0,
+      {
+        name: "judged",
+        answer: "verdict",
+        verbs: ["reported", "cleared", "ask"],
+        "verb-prose": {
+          reported: { says: "It is reported." },
+          cleared: { says: "It is cleared." },
+          ask: { says: "It cannot be told." },
+        },
+        intro: "",
+        steps: [{ when: "NOT aborted", text: "Judge every entry." }],
+      }
+    );
+    Object.assign(entry(r), {
+      "sent-on-to": "judged",
+      "sent-on-instruction": "Judge it against the policy.",
+    });
+    return r;
+  };
   assertSentOnTo(fresh(), "t.yaml");
 
   const notBetween =
@@ -912,7 +944,7 @@ test("sent-on-to names a phase between settle and ask, the agent judges in or a 
     [(r) => (entry(r)["sent-on-to"] = "ask"), notBetween],
     [(r) => (unread(r)["sent-on-to"] = "ask"), notBetween],
     [
-      (r) => (phaseNamed(r, "privacy-policy").verbs = ["reported", "cleared"]),
+      (r) => (phaseNamed(r, "judged").verbs = ["reported", "cleared"]),
       notBetween,
     ],
     [

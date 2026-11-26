@@ -83,6 +83,11 @@ import scaLockFileInvalid from "../../src/checks/rules/sca-lock-file-invalid.js"
 import scaLockFileMultiple from "../../src/checks/rules/sca-lock-file-multiple.js";
 import cleartextTransmission from "../../src/checks/rules/cleartext-transmission.js";
 import privacyPolicy from "../../src/checks/rules/privacy-policy.js";
+import missingEnglishAtn from "../../src/checks/rules/missing-english-atn-localization.js";
+import missingAtnDescription from "../../src/checks/rules/missing-atn-description.js";
+import missingAtnThemeDescription from "../../src/checks/rules/missing-atn-theme-description.js";
+import missingPayment from "../../src/checks/rules/missing-payment-disclosure.js";
+import iconTrademark from "../../src/checks/rules/icon-trademark-imitation.js";
 import nativeMessaging from "../../src/checks/rules/native-messaging.js";
 import defaultLocaleMissing from "../../src/checks/rules/default-locale-missing.js";
 import defaultLocaleUnused from "../../src/checks/rules/default-locale-unused.js";
@@ -137,6 +142,8 @@ async function everyCheck(registry, opts = {}) {
     { buildJudged: true, buildSafe: true },
     { buildJudged: true, buildSafe: true, buildAttempted: true },
     { buildJudged: true, buildSafe: false },
+    // A listing that says the submission is a theme, which its own description check reads.
+    { listingTheme: true },
   ]) {
     for (const c of allChecks(
       await loadChecks(registry, { ...opts, ...decision })
@@ -931,8 +938,28 @@ test("where a check runs: the route says it, or the condition says what a route 
       "build-reproduces-xpi",
       "build-not-reproduced-confirm",
       "build-unsafe",
+      "missing-atn-description",
+      "missing-atn-theme-description",
     ]
   );
+  // A listing that says the submission is a theme has its description judged by the theme's
+  // own check, which asks for no screenshot; every other listing by missing-atn-description.
+  // Exactly one of the two runs, in either mode.
+  for (const listingTheme of [false, true]) {
+    for (const sca of [false, true]) {
+      assert.deepEqual(
+        ["missing-atn-description", "missing-atn-theme-description"].filter(
+          (id) => conditionEligible(by(id), checkFacts({ sca, listingTheme }))
+        ),
+        [
+          listingTheme
+            ? "missing-atn-theme-description"
+            : "missing-atn-description",
+        ],
+        `theme ${listingTheme}, sca ${sca}`
+      );
+    }
+  }
   assert.deepEqual(runsIn("xpi-lock-file-missing"), XPI_ONLY);
   assert.deepEqual(runsIn("xpi-lock-file-invalid"), XPI_ONLY);
   // The build questions split every source review by the reviewer's build decision in the
@@ -1107,8 +1134,13 @@ test("every escalating check lands in the section its reader implies", async () 
       "data-exfiltration",
       "debugger-statement",
       "experiment-unknown-api",
+      "icon-trademark-imitation",
       "minimize-web-accessible-resources",
+      "missing-atn-description",
+      "missing-atn-theme-description",
+      "missing-english-atn-localization",
       "missing-english-localization",
+      "missing-payment-disclosure",
       "privacy-policy",
       "remote-eval",
       "remote-resources",
@@ -1191,6 +1223,7 @@ test("every check's severity is pinned to its band", async () => {
       "experiment-schema-invalid",
       "experiment-unknown-api",
       "function-constructor",
+      "icon-trademark-imitation",
       "locale-messages-invalid",
       "lock-foreign-source",
       "lockfile-injection",
@@ -1263,6 +1296,7 @@ test("every check's severity is pinned to its band", async () => {
       "deprecated-api",
       "find-lib-on-cdn",
       "minimize-host-permissions",
+      "missing-english-atn-localization",
       "missing-library",
       "sca-dependencies-changed",
       "sca-not-needed",
@@ -1275,7 +1309,13 @@ test("every check's severity is pinned to its band", async () => {
     auto: ["banned-library", "vendor-vulnerable"],
     // Blocks the review without rejecting the add-on - the fix is on the ATN listing,
     // so no rebuild would help. Resolves to error only alongside a real one.
-    "hold-or-error": ["native-messaging", "privacy-policy"],
+    "hold-or-error": [
+      "missing-atn-description",
+      "missing-atn-theme-description",
+      "missing-payment-disclosure",
+      "native-messaging",
+      "privacy-policy",
+    ],
   });
 });
 
@@ -2046,8 +2086,9 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
   // shipped-icon-trademark-imitation, which scan nothing themselves but must be able to
   // reach everything the package ships for what its sweep finds. Also here: the checks that
   // read NO artifact, only the shared records (ctx.manifest, ctx.experiments) - both are the
-  // built XPI's, so the route is inert and xpi is the artifact they judge. Extending this set
-  // is deliberate - update the check AND this pin together.
+  // built XPI's, so the route is inert and xpi is the artifact they judge. The listing
+  // checks read the ATN listing (ctx.listing) and the payment check the shipped code with it.
+  // Extending this set is deliberate - update the check AND this pin together.
   assert.deepEqual(xpi, [
     "addon-icon-missing",
     "background-module",
@@ -2064,6 +2105,7 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
     "experiment-not-allowed",
     "experiment-overrides-api",
     "experiment-schema-invalid",
+    "icon-trademark-imitation",
     "locale-messages-invalid",
     "manifest-invalid-json",
     "manifest-missing",
@@ -2072,7 +2114,11 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
     "manifest-version-mismatch",
     "minimize-host-permissions",
     "minimize-web-accessible-resources",
+    "missing-atn-description",
+    "missing-atn-theme-description",
+    "missing-english-atn-localization",
     "missing-english-localization",
+    "missing-payment-disclosure",
     "mistyped-manifest-value",
     "native-messaging",
     "non-experiment-strict-max-version",
@@ -2861,7 +2907,7 @@ test("manual checks have unique, doc-backed check ids distinct from rule ids", a
   const manualIds = reg.manualCheckIds();
   const manualTitles = reg.manualChecks();
   // One id per manual-checks entry.
-  assert.equal(manualIds.length, 10);
+  assert.equal(manualIds.length, 6);
   assert.equal(new Set(manualIds).size, manualIds.length, "ids are unique");
   // Manual ids are NOT in the runnable check namespace (no rule module).
   const runnable = new Set(reg.checkIds());
@@ -6168,6 +6214,100 @@ test("privacy-policy escalates one case per transmission site", async () => {
   assert.equal(beside[1].hint, undefined, "only the unnamed one is marked");
 });
 
+// Nothing the ATN review collector saved reaches a case: the agent reads the policy in the
+// folder the Review Details name, so the hint is the same with a listing or without one.
+test("privacy-policy names nothing of the listing on its cases", async () => {
+  const hint = async (listing) =>
+    (
+      await privacyPolicy.run({
+        ...withManifest(jsCtx('fetch("https://api.example.com/x");')),
+        listing,
+      })
+    ).escalations[0].hint;
+  assert.equal(await hint({ folder: "/s", requiresPayment: false }), undefined);
+  assert.equal(await hint(null), undefined);
+});
+
+// ---- the listing checks ----
+// A fact of the listing that alone decides the case settles it in the rule: a finding, or no
+// case. Otherwise one case for the agent, with no hint: it reads the listing in the folder
+// the Review Details name, and puts the case to the reviewer where they name none.
+test("the listing checks settle a fact and leave the rest to the agent", () => {
+  const listing = (over) => ({
+    folder: "/s",
+    theme: false,
+    englishListing: true,
+    screenshotCount: 2,
+    requiresPayment: false,
+    noIcon: false,
+    ...over,
+  });
+  const run = (rule, l) => {
+    const out = rule.run({ listing: l });
+    return {
+      findings: out.findings.map((f) => [f.file, f.artifact, f.hint]),
+      cases: out.escalations.map((e) => [e.file, e.artifact, e.hint]),
+    };
+  };
+  const reported = { findings: [[null, "NONE", null]], cases: [] };
+  const judged = { findings: [], cases: [[null, "NONE", undefined]] };
+  const none = { findings: [], cases: [] };
+
+  assert.deepEqual(
+    run(missingEnglishAtn, listing({ englishListing: false })),
+    reported
+  );
+  assert.deepEqual(run(missingEnglishAtn, listing()), judged);
+  assert.deepEqual(
+    run(missingEnglishAtn, listing({ englishListing: null })),
+    judged
+  );
+
+  assert.deepEqual(
+    run(missingAtnDescription, listing({ screenshotCount: 0 })),
+    reported
+  );
+  assert.deepEqual(run(missingAtnDescription, listing()), judged);
+  assert.deepEqual(
+    run(missingAtnDescription, listing({ screenshotCount: null })),
+    judged
+  );
+  // A theme's description is judged from the English listing alone, never for screenshots:
+  // its listing cannot have any.
+  assert.deepEqual(
+    run(
+      missingAtnThemeDescription,
+      listing({ theme: true, screenshotCount: 0 })
+    ),
+    judged
+  );
+
+  assert.deepEqual(
+    run(missingPayment, listing({ requiresPayment: true })),
+    none
+  );
+  assert.deepEqual(run(missingPayment, listing()), judged);
+  assert.deepEqual(
+    run(missingPayment, listing({ requiresPayment: null })),
+    judged
+  );
+
+  // A listing the site showed to have no icon of its own has nothing to imitate.
+  assert.deepEqual(run(iconTrademark, listing({ noIcon: true })), none);
+  assert.deepEqual(run(iconTrademark, listing()), judged);
+
+  // No listing at all: every one of them is a case, which the agent puts to the reviewer.
+  for (const rule of [
+    missingEnglishAtn,
+    missingAtnDescription,
+    missingAtnThemeDescription,
+    missingPayment,
+    iconTrademark,
+  ]) {
+    assert.deepEqual(run(rule, null), judged);
+  }
+});
+
 // ---- native-messaging ----
 // Keyed purely on the declared permission (required or optional); no JS scan.
 test("native-messaging escalates on the declared permission", async () => {
@@ -6740,6 +6880,7 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "experiment-schema-invalid",
       "experiment-unknown-api",
       "find-lib-on-cdn",
+      "icon-trademark-imitation",
       "locale-messages-invalid",
       "lock-foreign-source",
       "lockfile-injection",
@@ -6749,7 +6890,11 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "manifest-unknown-permission",
       "manifest-version-mismatch",
       "minimize-host-permissions",
+      "missing-atn-description",
+      "missing-atn-theme-description",
+      "missing-english-atn-localization",
       "missing-library",
+      "missing-payment-disclosure",
       "missing-vendor-file",
       "mistyped-manifest-value",
       "multiple-vendor-files",

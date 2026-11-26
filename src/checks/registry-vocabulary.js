@@ -204,7 +204,10 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *  - `build-reproduced`: the agent built it, and the linter's comparison of what it built
  *    with the submitted XPI matched (src/build-check/steps.js xpiMatch);
  *  - `vulnerable-build-skipped`: the reviewer skipped the build of a lock the audit found
- *    vulnerable (`skip-vulnerable`), so nobody built it.
+ *    vulnerable (`skip-vulnerable`), so nobody built it;
+ *  - `listing-theme`: the submission folder's listing (src/addon/listing.js) says the
+ *    submission is a theme. Only a listing read and saying so sets it: one not given, or not
+ *    telling the type, leaves it false.
  *
  *  Never a loop fact or a --llm-skip-* flag: those shape what the loop hands out, and a
  *  check's findings do not depend on them. */
@@ -216,6 +219,7 @@ export const CHECK_FACTS = [
   "build-attempted",
   "build-reproduced",
   "vulnerable-build-skipped",
+  "listing-theme",
 ];
 
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and
@@ -256,6 +260,7 @@ export const REVIEW_PROMPT_FACTS = [
   "first",
   "spawned",
   "decided",
+  "review-url",
   "closing",
   "unbuildable",
   ...BUILD_RESULT_FACTS,
@@ -271,6 +276,7 @@ export const PHASE_TEXTS = {
   refused: "{{problem}}",
   "saved-first": "{{file}}",
   "saved-last": "{{file}}",
+  "review-link": "{{url}}",
 };
 
 /** What the closing phase (`answer: end`) hands the reviewer, whether the review settled or

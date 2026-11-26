@@ -113,10 +113,15 @@ agent names the Experiment folder where the add-on declares Experiments (the
 review itself.
 
 The agent audits each finding, settles what the scans could not, and puts the rest to a
-reviewer - the linter decides what is asked and what an answer may say. Where the add-on
-sends data to a service the developer chose, the reviewer is asked to paste the privacy
-policy from the add-on's ATN listing, and the agent judges each case against it before
-anything else is put to the reviewer. The whole round
+reviewer - the linter decides what is asked and what an answer may say. A submission folder
+written by the ATN review collector also carries what the add-on's ATN listing says: an
+`info.json` (`formatVersion` 1) with the submission's type, the listing's languages, screenshot count, payment flag
+and whether it has a privacy policy, and the English listing pages, the icon and the privacy
+policy saved beside it. `--llm-auto-review` reads them (shown as `LISTING_ROOT`): a fact that
+alone decides a listing check settles it, and the agent judges the rest from the saved files,
+the privacy-policy cases among them. No case names those files, so nothing the collector saved
+reaches the developer. What the listing does not give is put to the reviewer.
+The whole round
 trip, the phases, the answer vocabulary and what the reviewer is handed are specified in
 **[docs/spec.html](docs/spec.html#agent-handed)**, section 5 "What the agent is handed".
 
@@ -486,7 +491,7 @@ machine.
 | `unreviewed-source` | Source review only: a file of the source archive the review does not read - neither code its checks parse (JS/TS, CSS, HTML, Vue) or the agent reads (WebAssembly text, C, C++), nor known to hold no code (text data, a licence or readme, the VENDOR file, the common tool dotfiles, or an image, video, sound or font told by its magic bytes). The agent sends it on in `settle`, to the reviewer in `read-source`, where the add-on is built from it (compiled, copied, or a file of the XPI generated from it), and clears it where it is no code, unused, or only tells a build tool what to do (the build check judges a build that runs any tool besides Node.js, its package manager and the locked dependencies): "Safe" clears it, "Not reviewable" reports it (error, aborts the review late). The agent's `ask` carries a hint on how the release build uses the file, shown to the reviewer. |
 | `wasm-source-unreadable` | Source review only: each WebAssembly text file (`.wat`), one case for the agent, who reads it in `settle` and reports it where it reads as a disassembly of a compiled module rather than source written to be read. The linter keeps no rule of its own. Error, aborts the review late. |
 | `obfuscated-code` | A JS file (not a recognized library) shipped obfuscated - recognized by the AST structure of a known obfuscator family via the `obfuscation-detector` library. The families a match is drawn from are pinned, so a family the library gains later decides nothing and a match needs no second opinion. High precision, partial recall - some obfuscators evade it. |
-| `privacy-policy` | Data transmitted by an overt API to a remote host the developer chose (fixed in the add-on, not entered by the user) - one case per transmission site, naming its host. A host the add-on assembles while it runs is reported too, marked rather than named, since dropping it would hide the site the tool can say least about. Routed to manual review to confirm the listing carries a privacy policy disclosing the collection (the policy text is not part of the package). Complements `data-exfiltration` (which judges consent). |
+| `privacy-policy` | Data transmitted by an overt API to a remote host the developer chose (fixed in the add-on, not entered by the user) - one case per transmission site, naming its host. A host the add-on assembles while it runs is reported too, marked rather than named, since dropping it would hide the site the tool can say least about. The agent judges each case against the privacy policy the submission folder holds (see "The listing checks"), and puts it to the reviewer where the listing was not given. Complements `data-exfiltration` (which judges consent). |
 | `sca-package-file-missing` | A source submission with no `package.json` in its package root, so nothing seeds a build and the shipped add-on cannot be reproduced from the archive (error, aborts the review late). Reported as the bare fact: whether the build files were left out or never existed is not decidable from the archive. An archive holding the whole XPI is reported here and by `sca-xpi-fully-included-in-archive`. |
 | `sca-package-file-invalid` | A `package.json` that is present but unusable - it does not parse, or it parses to something other than a JSON object - so the build it defines cannot be run (error, aborts the review late). Presence is decided by name and usability by reading, so exactly one of this and the check above ever speaks. |
 | `sca-lock-file-multiple` | A source submission that commits more than one lock file in its package root (any two of `npm-shrinkwrap.json`, `package-lock.json`, `pnpm-lock.yaml`) (error, aborts the review late). Every check reads one lock, while the build picks its package manager by the lock it finds, so with two the tree audited need not be the tree installed. The build check neither audits nor rescues such a source. |
@@ -579,6 +584,25 @@ result into the owning check - described in
 | `unacceptable-package-content` | Content the add-on ships - its name and description, an icon, or bundled text, images or media - that is spam, inappropriate, misleading or low-effort, or breaches Mozilla's Acceptable Use Policy. |
 | `shipped-icon-trademark-imitation` | An icon the add-on ships that imitates or incorporates the Thunderbird, Firefox or Mozilla logo. Acceptability is the row above, this row is the trademark. |
 
+### The listing checks
+
+The ATN listing is not in the package. `--llm-auto-review` reads it from a submission folder
+the ATN review collector wrote (`info.json`, the English listing pages, the icon). Each check
+settles a case where a fact of the listing alone decides it, and otherwise raises one case
+the agent settles from the saved files, in the folder the Review Details name as
+`LISTING_ROOT`, with a verdict and nothing else. No case names that folder or its files, so
+nothing the collector saved reaches the developer. Where the Review Details name no
+`LISTING_ROOT` - in every other review - or a file the agent needs was not saved, the agent
+puts the case to the reviewer.
+
+| Check id (`check:`) | Settled by the listing | Judged by the agent |
+| --- | --- | --- |
+| `missing-english-atn-localization` | No language of the listing is English: reported. | Whether the English listing is written in English, all of it. |
+| `missing-atn-description` | The listing has no screenshot: reported. Not run where the listing says the submission is a theme. | Whether the English listing has some substance about what the add-on does and how it is used (a feature list is enough; its accuracy is not checked). |
+| `missing-atn-theme-description` | Runs only where the listing says the submission is a theme, whose listing cannot have screenshots. | Whether the English listing describes the theme. |
+| `missing-payment-disclosure` | The "requires payment" flag is set: no case. | With the flag off, whether the add-on or the service it relies on requires payment, from the code and the English listing. |
+| `icon-trademark-imitation` | The site showed the listing has no icon of its own: no case. | Whether the listing's icon, judged as it is shown at its own size, is or includes the Thunderbird, Firefox or Mozilla logo: reported only where the agent is confident, put to the reviewer where it is unsure. The icons the package ships are a separate check. |
+
 ### Manual checks
 
 Some review steps can't be automated - they need hands-on testing or a human's
@@ -590,13 +614,9 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 | --- | --- |
 | `suitability-for-listing` | Whether the add-on targets a limited or non-public audience (better self-hosted than listed). |
 | `unacceptable-listing-content` | The ATN listing page - its summary, description and screenshots - for spam, inappropriate or misleading content, and against Mozilla's Acceptable Use Policy. Every fix here is a listing edit, so no new version is needed. |
-| `missing-atn-description` | The ATN listing page has usage instructions, entry points, and screenshots. |
-| `missing-english-atn-localization` | The ATN listing page also has an English version. |
-| `icon-trademark-imitation` | The icon on the ATN listing page, for imitation of the Thunderbird, Firefox or Mozilla logo (an image the automated checks can't inspect). The icons the package ships are a separate check. |
 | `add-on-functionality` | The add-on running in a test profile: whether it acts as its ATN listing describes, generally works, reaches the described functionality with the developer's credentials, and makes clear what it sends to any remote server. |
 | `testing-information` | Whether the review needs anything the submission does not carry - credentials for a service the add-on signs in to, a test account, or instructions for reaching a feature. Asked after the test above, because that is where the need shows itself. |
 | `no-surprises-policy` | The code diff for behavior not documented on the ATN listing that could surprise the user. |
-| `missing-payment-disclosure` | Whether the add-on requires payment but the "needs payment" flag is not set on ATN. |
 | `forked-add-on` | A forked add-on is clearly distinguished from the original and offers a significant difference in functionality and/or code. |
 
 

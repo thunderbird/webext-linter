@@ -865,7 +865,8 @@ async function run(argv, registry) {
         { ...asked, "llm-review": true },
         submission.xpi,
         registry,
-        "text"
+        "text",
+        submission.folder
       );
     }
     return autoReview(values, submission, registry);
@@ -1079,13 +1080,17 @@ function reviewOpts(values, work, addonPath, registry, extra = {}) {
  * @param {string} addonPath  The add-on, absolute.
  * @param {"xpi"|"sca"} kind
  * @param {Record<string, string|boolean>} flags  As given or recorded (forwardedFlags).
+ * @param {?string} [listing]  The submission folder of --llm-auto-review, absolute.
  * @returns {object}  The record as written.
  */
-function addGiven(loaded, addonPath, kind, flags) {
+function addGiven(loaded, addonPath, kind, flags, listing = null) {
   return addToRecord(loaded.work, loaded.record, {
     submission: {
       xpi: addonPath,
       experiments: isExperiment(loaded.manifest.json),
+      // The submission folder --llm-auto-review was given, where the ATN review collector
+      // keeps what the listing says (src/addon/listing.js). No other review has one.
+      ...(listing ? { listing } : {}),
     },
     kind,
     flags,
@@ -1100,12 +1105,19 @@ function addGiven(loaded, addonPath, kind, flags) {
  * @param {string} addonPath  The add-on, absolute.
  * @param {import("./checks/registry.js").Registry} registry
  * @param {string} format  The report's format.
+ * @param {?string} [listing]  The submission folder of --llm-auto-review, absolute.
  * @returns {Promise<number>}
  */
-async function reviewXpi(values, addonPath, registry, format) {
+async function reviewXpi(values, addonPath, registry, format, listing = null) {
   clearCachesAsked(values);
   const loaded = loadTheXpi(addonPath, defaultWorkFolder(addonPath, "xpi"));
-  const record = addGiven(loaded, addonPath, "xpi", forwardedFlags(values));
+  const record = addGiven(
+    loaded,
+    addonPath,
+    "xpi",
+    forwardedFlags(values),
+    listing
+  );
   const { code } = await reviewLoadedSubmission({
     opts: reviewOpts(values, loaded.work, addonPath, registry),
     llm: Boolean(values["llm-review"]),
@@ -1223,7 +1235,13 @@ async function autoReview(values, submission, registry) {
     submission.xpi,
     defaultWorkFolder(submission.xpi, "sca")
   );
-  const given = addGiven(loaded, submission.xpi, "sca", forwardedFlags(values));
+  const given = addGiven(
+    loaded,
+    submission.xpi,
+    "sca",
+    forwardedFlags(values),
+    submission.folder
+  );
   await extractSourceArchive(submission.source, workPaths(loaded.work).sca);
   if (!given.submission.experiments) {
     return startSourceReview(loaded.work, given, registry, undefined);
@@ -1503,7 +1521,12 @@ async function buildCheckCase(work, record, registry) {
     scaFolders: done.build.roots,
     verification: done.verification ?? null,
   });
-  const ctx = await populateCtx(opts, workPaths(work), done.build);
+  const ctx = await populateCtx(
+    opts,
+    workPaths(work),
+    done.build,
+    done.submission.listing ?? null
+  );
   const { code } = await runTheNormalChecks(ctx, {
     opts,
     llm: true,
@@ -1572,7 +1595,8 @@ async function downgradeCase(work, record, base) {
       loaded,
       addonPath,
       "xpi",
-      forwardedFlags(values)
+      forwardedFlags(values),
+      record.submission.listing ?? null
     );
     const { code } = await reviewLoadedSubmission({
       opts: reviewOpts(values, loaded.work, addonPath, base, {

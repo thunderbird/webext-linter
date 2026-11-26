@@ -630,6 +630,7 @@ sections:
       handover: *loop-text
       saved-first: *loop-text
       saved-last: *loop-text
+      review-link: *loop-text
       prose-style:
         kind: text
         required: true

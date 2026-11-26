@@ -103,6 +103,8 @@ function runOf(state, record, settled, registry) {
     first: !state.phase,
     spawned: spawnIssued(state),
     decided: issued.includes("verify") || issued.includes("settle"),
+    // Whether the add-on's review page on ATN is known, which the close ends on.
+    "review-url": Boolean(state.report?.meta?.reviewUrl),
     // The process values returned so far, which value(phase, id) reads.
     values: state.values ?? {},
     unbuildable:
@@ -682,6 +684,11 @@ export function loopSlots(review, record, issued, work, registry) {
       (issued.blocks?.details ??
         reviewDetails(review, record, work, registry)) + waiting,
     tally: issued.blocks?.tally ?? "",
+    // The line linking the add-on's review page on ATN, which the close ends on where it is
+    // known.
+    reviewLink: review.report?.meta?.reviewUrl
+      ? registry.llmPhases().reviewLink(review.report.meta.reviewUrl)
+      : "",
     // The longest answer in a reviewer's own words the hand-back takes (checkedNote).
     maxNote: String(MAX_NOTE),
     // The longest hint an agent writes (askHintsOf, and a sweep's checkedResult).

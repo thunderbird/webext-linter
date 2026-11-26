@@ -11,36 +11,50 @@
       <header class="check-header">
         <h1>
           Check for a missing payment disclosure
-          <span class="badge manual">manual</span>
+          <span class="badge hold-or-error">hold-or-error</span>
         </h1>
         <div class="check-id">missing-payment-disclosure</div>
       </header>
 
       <h2>What it detects</h2>
       <p class="lead">
-        This is a human-review item with no automated logic behind it. A
-        reviewer determines whether the add-on requires a subscription or other
-        form of payment in order to function.
+        Whether the add-on, or the service it relies on, requires payment while
+        the listing's "requires payment" flag is off. A listing whose flag is
+        set raises no case: nothing is undisclosed. Where the flag is off, the
+        agent judges from the add-on's code and the saved English listing pages
+        whether payment is required.
       </p>
       <p>
-        If a payment is in fact required, the reviewer then checks whether the
-        "needs payment" flag on the add-on's ATN listing page is enabled. A
-        payment requirement that is not disclosed through that flag is the
-        problem this item catches.
+        What the listing says comes from the submission folder that
+        <code>--llm-auto-review</code> is given, as the ATN review collector
+        writes it: its <code>info.json</code> and the files saved beside it. A
+        fact the folder does not give is never read as "the listing has none".
+        The agent reads the folder the Review Details name as
+        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
+        collector saved may reach the developer. Where the Review Details name
+        no <code>LISTING_ROOT</code> (every other review), or a file the agent
+        needs was not saved, the case is put to the reviewer. The agent answers
+        with a verdict alone: reported, cleared, or ask, which puts the case to
+        the reviewer.
       </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — an aborted review<br/>asks the reviewer nothing])
-  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+  A["Every review that is not aborted"] --> E{"The payment<br/>flag set?"}
+  E -- yes --> OK([no case])
+  E -- "no, or not known" --> C["one case, no hint"]
+  C --> G{"LISTING_ROOT named,<br/>and an English page,<br/>and the flag known saved there?"}
+  G -- no --> N([ask: the reviewer<br/>looks at the listing])
+  G -- yes --> J([the agent judges:<br/>does it require payment?])
 
-  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class S skip;
-  class M manual;
+  class OK ok;
+  class J manual;
+  class N manual;
         </pre>
       </div>
 
@@ -51,7 +65,7 @@ flowchart TD
       </div>
 
       <p class="source-note">
-        Source of truth: the manual-checks entry in
+        Source of truth: <code>src/checks/rules/missing-payment-disclosure.js</code> and its entry in
         <code>assets/registry.yaml</code>.
       </p>
     </main>

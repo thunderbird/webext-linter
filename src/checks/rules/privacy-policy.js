@@ -2,8 +2,11 @@
 // server THE DEVELOPER CHOSE - fixed in the add-on, not entered by the user - a reviewer
 // must confirm the ATN listing carries a privacy policy that discloses the collection.
 // The trigger is deterministic, but the policy lives in the ATN listing field rather than
-// in the package, so it cannot be verified automatically - hence a manual-review
-// escalation rather than a finding.
+// in the package, so it cannot be verified from the code - hence a case rather than a
+// finding. The agent judges it against the listing in the folder the Review Details name
+// (LISTING_ROOT), and puts it to the reviewer where they name none. The hint never names
+// that folder or anything in it: nothing the ATN review collector saved may reach the
+// developer.
 //
 // Overt transmissions, whether or not the host can be read. A destination assembled at
 // run time may be built from the developer's own constants, which is still their choice,
@@ -70,8 +73,6 @@ export default {
         continue;
       }
       seen.add(key);
-      // manualReview: the privacy policy lives in the ATN listing field, not the
-      // package, so reading the code cannot settle this - a person must look it up.
       escalations.push({
         ...ctx.artifact.at(sink.file, { line: sink.line, column: sink.column }),
         item: host,

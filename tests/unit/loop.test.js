@@ -2092,7 +2092,7 @@ test("a late-exit finding verify withdrew aborts nothing", () => {
   assert.equal(aborted(closing.settled), false);
 });
 
-// ---- a case sent on to a phase of its own (`sent-on-to`) ----
+// ---- a privacy-policy case, judged against what the listing gives ----
 
 /** Make the fixture's code-review case a privacy-policy case, as its check renders it. */
 function asPolicyCase(made) {
@@ -2102,6 +2102,8 @@ function asPolicyCase(made) {
     {
       ruleId: id,
       item: "api.example.com",
+      hint: "privacy policy: /s/privacy-policy.html",
+      instructions: REGISTRY.llmInstructionsFor(id),
       settleVerbs: REGISTRY.settleVerbsFor(id),
       sentOnTo: REGISTRY.sentOnTo(id),
       sentOnInstruction: REGISTRY.sentOnInstruction(id),
@@ -2120,33 +2122,15 @@ function policyReview(dir) {
   return asPolicyCase(made);
 }
 
-// A privacy-policy case the agent sends on from settle is judged next against the policy the
-// reviewer pastes: it carries the instruction written for that phase, and is offered that
-// phase's answers, not the ones settle narrowed it to. What the policy does not let the agent
-// tell goes on to `ask`, and the reviewer answers it there.
-test("a privacy-policy case sent on from settle is judged against the pasted policy, then asked", () => {
+// A privacy-policy case is settled in one step, against the policy its hint names: settle
+// offers all three answers, and what the policy does not let the agent tell goes straight
+// on to `ask`, where the reviewer reads the listing.
+test("a privacy-policy case is settled against the listing, and its ask goes to the reviewer", () => {
   const made = policyReview(tmp());
   const settle = pass(made);
   assert.equal(settle.phase.name, "settle");
   assert.deepEqual(
     settle.entries[0].answers.map((a) => a.label),
-    ["cleared", "ask"]
-  );
-  handBack(made.work, () => "ask");
-  take(made);
-
-  const policy = pass(made);
-  assert.equal(policy.phase.name, "privacy-policy");
-  assert.equal(policy.entries.length, 1);
-  const [entry] = policy.entries;
-  assert.equal(entry.index, settle.entries[0].index);
-  assert.equal(entry.item, "api.example.com");
-  assert.equal(
-    entry.instructions,
-    REGISTRY.sentOnInstruction("privacy-policy")
-  );
-  assert.deepEqual(
-    entry.answers.map((a) => a.label),
     ["reported", "cleared", "ask"]
   );
   handBack(made.work, () => "ask");
@@ -2156,21 +2140,18 @@ test("a privacy-policy case sent on from settle is judged against the pasted pol
   assert.equal(ask.phase.name, "ask");
   assert.deepEqual(
     ask.entries.map((e) => e.index),
-    [entry.index]
+    [settle.entries[0].index]
   );
 });
 
-// What the agent settles against the policy is settled: `ask` puts nothing of it to anyone,
-// and a review whose cases settle cleared is never asked for the policy at all.
-test("a privacy-policy case settled against the policy never reaches ask", () => {
+// What the agent settles is settled: nothing of it is put to anyone.
+test("a privacy-policy case settled in settle never reaches ask", () => {
   for (const [verdict, reported] of [
     ["reported", true],
     ["cleared", false],
   ]) {
-    const { seen, settled } = driveLoop(policyReview(tmp()), (phase) =>
-      phase === "settle" ? "ask" : verdict
-    );
-    assert.deepEqual(seen, ["settle", "privacy-policy"], verdict);
+    const { seen, settled } = driveLoop(policyReview(tmp()), () => verdict);
+    assert.deepEqual(seen, ["settle"], verdict);
     assert.equal(
       settled.findings.some((f) => f.ruleId === "privacy-policy"),
       reported,
@@ -2178,22 +2159,6 @@ test("a privacy-policy case settled against the policy never reaches ask", () =>
     );
     assert.deepEqual(settled.manual, [], verdict);
   }
-  const { seen } = driveLoop(policyReview(tmp()), () => "cleared");
-  assert.deepEqual(seen, ["settle"]);
-});
-
-// A late exit skips only the final `ask`, where the reviewer installs the add-on: a phase a
-// case is sent on to still goes out, so the developer gets its verdicts in the same round as
-// every other finding.
-test("a late-exit finding still sends a case on to privacy-policy, and skips ask", () => {
-  const made = asPolicyCase(lateReview(tmp()));
-  made.state.manual = made.state.manual.filter((m) => m.extended);
-  refed(made.state);
-  const { seen, closing } = driveLoop(made, (phase) =>
-    phase === "verify" ? "reported" : "ask"
-  );
-  assert.deepEqual(seen, ["spawn", "verify", "settle", "privacy-policy"]);
-  assert.equal(aborted(closing.settled), true);
 });
 
 // ---- a case the agent sends on to a phase a person answers (`read-source`) ----

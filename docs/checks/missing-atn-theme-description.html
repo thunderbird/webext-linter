@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Missing ATN theme description</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          Missing ATN theme description
+          <span class="badge hold-or-error">hold-or-error</span>
+        </h1>
+        <div class="check-id">missing-atn-theme-description</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        Whether a theme's listing on ATN describes the theme: what it changes
+        and how it looks. It runs only where the listing says the submission is
+        a theme. A theme's listing cannot have screenshots, so it never asks for
+        any: the agent reads the saved English listing pages and judges their
+        description alone.
+      </p>
+      <p>
+        What the listing says comes from the submission folder that
+        <code>--llm-auto-review</code> is given, as the ATN review collector
+        writes it: its <code>info.json</code> and the files saved beside it. A
+        fact the folder does not give is never read as "the listing has none".
+        The agent reads the folder the Review Details name as
+        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
+        collector saved may reach the developer. Where the Review Details name
+        no <code>LISTING_ROOT</code> (every other review), or a file the agent
+        needs was not saved, the case is put to the reviewer. The agent answers
+        with a verdict alone: reported, cleared, or ask, which puts the case to
+        the reviewer.
+      </p>
+      <p>
+        Every other listing is judged by
+        <a href="missing-atn-description.html">missing-atn-description</a>,
+        which asks for usage instructions and screenshots too.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["Every review that is not aborted, where<br/>the listing says it is a theme"] --> C["one case, no hint"]
+  C --> G{"LISTING_ROOT named,<br/>and an English page saved there?"}
+  G -- no --> N([ask: the reviewer<br/>looks at the listing])
+  G -- yes --> J([the agent judges:<br/>does it describe the theme?])
+
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class J manual;
+  class N manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is asked to add a description of the theme to the
+        listing.
+      </div>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/missing-atn-theme-description.js</code> and its entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

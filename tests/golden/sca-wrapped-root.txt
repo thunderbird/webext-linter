@@ -15,6 +15,35 @@ The review was not completed and the report is incomplete due to the following i
 You can run an automated review yourself before submitting:
 https://github.com/thunderbird/webext-linter
 
+── Extended Code Review ──
+
+Continue manual review for the following checks:
+
+1) Missing English ATN localization: Verify that the ATN listing page also has
+   an English version.
+Suggested verdict: info
+Suggested response: The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
+
+2) Missing ATN description or details: Verify that the add-on listing page on
+   ATN includes detailed instructions on how to use the add-on and where to find
+   its entry points. It should also include screenshots to help users quickly
+   understand how the add-on works.
+Suggested verdict: hold
+Suggested response: The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
+
+3) Check for a missing payment disclosure: Test the add-on’s functionality in a
+   test profile. Verify whether the add-on requires a subscription or other form
+   of payment to function but the "needs payment" flag on the add-on’s ATN
+   listing page is not enabled.
+Suggested verdict: hold
+Suggested response: It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
+
+4) Check the icon for trademark or logo imitation: Inspect the add-on’s icon as
+   it is shown on the add-on listing page on ATN. Decide whether it imitates or
+   incorporates the Thunderbird, Firefox or Mozilla logo.
+Suggested verdict: error
+Suggested response: The icon on this add-on’s listing page on ATN (addons.thunderbird.net) imitates or incorporates a Mozilla trademark (the Thunderbird, Firefox or Mozilla logo), which is not allowed under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). Please update the listing with a distinct icon.
+
 ── Standard Code Review ──
 
 Continue manual review for the following checks:
@@ -92,5 +121,5 @@ Suggested response: An icon shipped inside this add-on imitates or incorporates 
 ── Summary ──
 
 1 error(s), 0 hold, 0 warning(s), 0 info,
-0 extended code review item(s), 0 extended manual review item(s),
+4 extended code review item(s), 0 extended manual review item(s),
 6 standard code review item(s), 0 standard manual review item(s)

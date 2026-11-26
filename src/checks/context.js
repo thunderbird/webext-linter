@@ -30,6 +30,8 @@ import { wiringError } from "../lib/errors.js";
  * @property {object} mode  The REVIEW_MODE enum member (XPI/SCA); read as `mode?.sca`.
  * @property {?import("../addon/load.js").WebExtManifestRecord} manifest
  * @property {?object} experiments
+ * @property {?import("../addon/listing.js").Listing} [listing]  What the add-on's ATN listing
+ *   says, from the submission folder of --llm-auto-review; null in every other review.
  */
 
 /**
@@ -80,6 +82,10 @@ function projectCtx(env, { artifact, data }) {
     // splitting one answer is how its parts drift apart.
     manifest: env.manifest,
     experiments: env.experiments,
+    // What the add-on's ATN listing says, review-level like the manifest.json: read once from
+    // the submission folder of --llm-auto-review (src/addon/listing.js), null in every other
+    // review. The listing checks read it.
+    listing: env.listing ?? null,
   };
   if (artifact !== undefined) {
     // The loaded artifact ITSELF, by reference - not a copy of some of its fields. A reader

@@ -386,6 +386,7 @@ test("populating the context writes nothing into the work folder", async () => {
   );
   assert.deepEqual(listing(), before);
   assert.deepEqual(Object.keys(ctx).sort(), [
+    "listing",
     "manifest",
     "meta",
     "mode",

@@ -79,6 +79,9 @@ const SEV_COLOR = {
  *   package file and the lock are read, and the Experiment implementation folder where the
  *   add-on declares Experiments. Its files are privileged code and are excluded from the
  *   WebExtension checks, so naming it is how a reader sees that anything was.
+ * @property {string} [listingRoot]  The submission folder the ATN listing was read from
+ *   (src/addon/listing.js), where --llm-auto-review was given one that records it.
+ * @property {string} [reviewUrl]  The add-on's review page on ATN, from the same folder.
  * @property {boolean} reviewed
  * @property {string} [schemaBranch]
  * @property {string} [schemaSource]
@@ -271,6 +274,7 @@ const BLOCK_VALUES = new Set([
   "details",
   "buildDetails",
   "tally",
+  "reviewLink",
   "command",
   "review",
 ]);
@@ -651,6 +655,7 @@ export function headerLines(meta) {
   const values = [
     ["XPI_FILE", meta.xpiFile],
     ["XPI_ROOT", meta.xpiRoot],
+    ...(meta.listingRoot ? [["LISTING_ROOT", meta.listingRoot]] : []),
   ];
   // The source copies (sourceRows), and the Experiment folder where there is one, whose files
   // were excluded from the WebExtension code checks - which nothing else in the report says.
@@ -776,6 +781,9 @@ export function detailRows(meta) {
   }
   if (meta.xpiRoot) {
     rows.push(["XPI_ROOT", "extracted addon", meta.xpiRoot]);
+  }
+  if (meta.listingRoot) {
+    rows.push(["LISTING_ROOT", "ATN listing", meta.listingRoot]);
   }
   const folders = meta.scaFolders;
   if (folders) {

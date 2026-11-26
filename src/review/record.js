@@ -303,6 +303,7 @@ export function writeRecord(work, record) {
 function relativeFolders(record) {
   const named = [
     ["submission.xpi", record.submission?.xpi],
+    ["submission.listing", record.submission?.listing],
     ...Object.entries(record.current?.roots ?? {}).map(([key, value]) => [
       `current.roots.${key}`,
       value,

@@ -96,6 +96,7 @@ import { DEFAULT_CACHE, SOURCES_CACHE } from "./config.js";
 import { fileKind, FILE_KIND } from "./util/files.js";
 import { rethrowIfFatal, wiringError } from "./lib/errors.js";
 import { reviewData } from "./review/products.js";
+import { readListing } from "./addon/listing.js";
 import { LOCK_AUDIT_LISTS, vulnerabilityCounts } from "./build-check/audit.js";
 
 /** @typedef {import("./report/finding.js").Finding} Finding */
@@ -239,6 +240,8 @@ export const SETUP_STEPS = Object.freeze([
  * contexts each check is routed to (routeCtx).
  * @typedef {object} ReviewContext
  * @property {import("./checks/registry.js").Registry} registry
+ * @property {?import("./addon/listing.js").Listing} listing  What the add-on's ATN listing
+ *   says, where the run was given a submission folder that records it.
  * @property {import("./addon/load.js").WebExtManifestRecord} manifest
  * @property {?import("./experiments/verify.js").ExperimentVerification} verification
  * @property {?import("./addon/load.js").Addon} scaArchive
@@ -314,6 +317,8 @@ export function selectionOf(opts, ctx, build) {
     // The reviewer skipped the build of a vulnerable lock: nobody built it, so no build
     // question is raised, and the vulnerabilities end the review.
     vulnerableBuildSkipped: build?.vulnerableBuildSkipped === true,
+    // The listing says the submission is a theme: only a listing read and saying so.
+    listingTheme: ctx.listing?.theme === true,
   };
 }
 
@@ -350,7 +355,12 @@ export async function reviewLoadedSubmission({
   record: given,
 }) {
   const build = given.build ?? null;
-  const ctx = await populateCtx(opts, workPaths(opts.workFolder), build);
+  const ctx = await populateCtx(
+    opts,
+    workPaths(opts.workFolder),
+    build,
+    given.submission?.listing ?? null
+  );
   const { registry } = ctx;
   const early = await runChecks(
     registry,
@@ -625,9 +635,11 @@ export function reportReview(settled, preSweep, format, registry) {
  * @param {ReturnType<typeof workPaths>} work  The work folder's names.
  * @param {?object} build  The build results a done build check added to the record
  *   (src/build-check/state.js buildResults), where the review starts in such a folder.
+ * @param {?string} [listingFolder]  The submission folder --llm-auto-review was given, where
+ *   the ATN review collector keeps what the add-on's listing says (src/addon/listing.js).
  * @returns {Promise<ReviewContext>}
  */
-export async function populateCtx(opts, work, build) {
+export async function populateCtx(opts, work, build, listingFolder = null) {
   const { addonPath } = opts;
   // `addonPath` IS the shipped add-on's path, absolute, and the single value the run has
   // for "which add-on": what the report names, and where the work folder and its files go. An Addon carries no path of its own
@@ -695,6 +707,13 @@ export async function populateCtx(opts, work, build) {
   // (ExperimentVerification) rather than for the artifact, because there is only ever one.
   let experimentVerification = null;
   const xpiRoot = `${work.xpi}${path.sep}`;
+  // What the add-on's ATN listing says, where the run was given a submission folder that
+  // records it: null in every other review. Held to the version the shipped manifest.json
+  // declares, so a folder's info.json about another version answers nothing.
+  const listing = readListing(
+    listingFolder,
+    webExtManifestRecord?.json?.version ?? null
+  );
   const isExp = isExperiment(webExtManifestRecord?.json);
 
   // The facts each step's `when` is asked of, from what the fast .xpi read already gives
@@ -918,6 +937,12 @@ export async function populateCtx(opts, work, build) {
         // from the WebExtension checks, which a reader of the report or of the JSON must be
         // able to see.
         ...(scaArchive ? { scaFolders: opts.scaFolders } : {}),
+        // The submission folder the listing was read from, where the review read one, so
+        // the reviewer can see what the listing checks were answered from.
+        ...(listing ? { listingRoot: `${listing.folder}${path.sep}` } : {}),
+        // The add-on's review page on ATN, where the reviewer goes on with the review once
+        // the agent hands it over: the closing prompt ends on it.
+        ...(listing?.reviewUrl ? { reviewUrl: listing.reviewUrl } : {}),
         reviewed: true,
       };
     },
@@ -990,6 +1015,7 @@ export async function populateCtx(opts, work, build) {
     mode,
     manifest: webExtManifestRecord,
     experiments: experimentVerification ?? null,
+    listing,
   };
 
   // Each artifact's data, computed when a check first asks for it. OSV and the popularity
@@ -1039,6 +1065,7 @@ export async function populateCtx(opts, work, build) {
   progress(""); // close the Setup section before runChecks prints "── Activity ──"
   return {
     registry,
+    listing,
     manifest: webExtManifestRecord,
     verification: experimentVerification,
     scaArchive,

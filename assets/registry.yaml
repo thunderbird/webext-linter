@@ -1892,33 +1892,30 @@ deterministic-phase:
     Please add a privacy policy to this add-on, or extend the existing one, so that it details which user data is being sent and to what services. The critical things to describe in the policy are how your extension collects, uses, stores, shares or discloses information about people. If your add-on makes it apparent to websites that it is installed, this must also be mentioned. The policy should be about the extension only, not a copy of the website’s privacy policy. It should also be the actual text, as opposed to a link to a privacy policy on a website. The privacy policy can be added in the add-on settings under "Manage Authors & License" on addons.thunderbird.net. For more information, please check our Review Policies [1], and Mozilla’s own privacy policy [2] as an example.
     [1]: https://thunderbird.github.io/atn-review-policy/#data-disclosure-collection-and-management
     [2]: https://www.mozilla.org/en-US/privacy/
-  # The agent screens the premise; it cannot reach the listing, so it cannot settle the
-  # case - which is why it is offered no way to report one. A case it sends on with `ask`
-  # goes to `privacy-policy`, where the reviewer pastes the listing's policy and the agent
-  # judges the case against it (`sent-on-instruction`).
-  settle-verbs: [cleared, ask]
-  sent-on-to: privacy-policy
-  sent-on-instruction: |-
-    The location below sends data to the remote host named in "item", which you
-    confirmed when you screened this case. Judge it only against the privacy policy
-    the reviewer pasted. Clear it only if that policy names this service, or one
-    plainly the same, and says what about the user is sent there. Report it if the
-    listing has no privacy policy, or if the policy leaves out this service or what
-    is sent to it. Ask only if the policy speaks of it in terms you cannot match to
-    this location. Do not clear it because the policy promises in general terms to
-    protect the user's data, because that discloses nothing about this service.
+  # The agent screens the premise, then judges the case against the listing in the folder the
+  # Review Details name (LISTING_ROOT, src/addon/listing.js), and puts it to the reviewer
+  # where they name none. No hint names that folder or its files: nothing the ATN review
+  # collector saved may reach the developer.
+  settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    The location below sends data to a remote host this add-on names itself. Confirm
+    The location below sends data to a remote host this add-on names itself. First confirm
     both halves of that against the package: that the destination is fixed in the
     shipped code or manifest.json rather than read from something the user entered, and
     that anything about the user or their use of the add-on travels to it. A request
     the user addressed themselves, and one that carries nothing of theirs, are neither
-    of them this case. Whether the listing discloses any of it is not visible from the
-    package and is not what you are being asked.
-    Answer "ask" when both halves hold: that confirms the case, and sends it on to
-    the reviewer, who checks the listing's privacy policy against it. Answer
-    "cleared" when either half does not hold. There is no "reported" here, because
-    only the listing can settle the case.
+    of them this case. Answer "cleared" when either half does not hold.
+    When both hold, judge the case against the add-on's listing on addons.thunderbird.net,
+    saved in the folder the Review Details name as LISTING_ROOT:
+    - Where "privacyPolicy" in LISTING_ROOT/info.json is false, the listing has no privacy
+      policy: answer "reported".
+    - Otherwise read the saved policy, LISTING_ROOT/privacy-policy.html. Answer "cleared"
+      only if it names this service, or one plainly the same, and says what about the user
+      is sent there. Answer "reported" if it leaves out this service or what is sent to it.
+      Answer "ask" only if it speaks of it in terms you cannot match to this location. Do
+      not clear it because the policy promises in general terms to protect the user's data,
+      because that discloses nothing about this service.
+    - Where the Review Details name no LISTING_ROOT, or the policy is not saved there,
+      answer "ask", because only the reviewer can then read the listing's policy.
   instructions-for-human: |-
     This add-on transmits data to one or more remote servers the developer chose -
     fixed in the add-on, not entered by the user. Confirm the ATN listing carries
@@ -1942,6 +1939,101 @@ deterministic-phase:
     This add-on requests the "nativeMessaging" permission. Confirm the add-on
     listing page on ATN discloses what information is exchanged with the local
     app and that it complies with the No Surprises policy.
+
+# The ATN LISTING. Nothing here is in the package, so every fix is an edit on
+# addons.thunderbird.net and no new version is needed. What the listing says comes from the
+# submission folder --llm-auto-review is given, as the ATN review collector writes it
+# (src/addon/listing.js, ctx.listing): a fact that alone decides a case settles it in the
+# rule, and the agent judges the rest from the saved files, in the folder the Review Details
+# name (LISTING_ROOT). No case names that folder or its files, in a hint or anywhere else:
+# nothing the collector saved may reach the developer. Where the Review Details name no
+# LISTING_ROOT - every other review - the agent puts each case to the reviewer. Findings are
+# facts read off the listing, so there is nothing for the agent to verify. No ask-hint and no
+# default-note: the agent answers with a verdict alone.
+
+# The listing should have an English version: no English language among the listing's is
+# reported; otherwise the agent judges it.
+- title: Missing English ATN localization
+  check: missing-english-atn-localization
+  severity: info
+  llm-verification: false
+  input: xpi
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This case is about the add-on's listing on addons.thunderbird.net. Read the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether the listing's own texts - its name, summary and description - are written in English. Answer "cleared" only if they are, all of them. Answer "reported" if any of them is in another language. Where the Review Details name no LISTING_ROOT, answer "ask", because only the reviewer can then look at the listing. Answer "ask" also where no English listing page is saved there.
+  instructions-for-human: |-
+    Verify that the ATN listing page also has an English version.
+  response: |-
+    The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
+
+# The listing should explain how to use the add-on, with screenshots: a listing without
+# screenshots is reported; otherwise the agent judges its text. A theme's listing
+# cannot have screenshots, so a listing that says it is a theme is the next check's.
+- title: Missing ATN description or details
+  check: missing-atn-description
+  when: NOT listing-theme
+  severity: hold-or-error
+  llm-verification: false
+  input: xpi
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Where the Review Details name no LISTING_ROOT, answer "ask", because only the reviewer can then look at the listing. Answer "ask" also where no English listing page is saved there, or where "screenshotCount" in LISTING_ROOT/info.json is not a number, because the listing must also have screenshots.
+  instructions-for-human: |-
+    Verify that the add-on listing page on ATN includes detailed instructions on
+    how to use the add-on and where to find its entry points. It should also
+    include screenshots to help users quickly understand how the add-on works.
+  response: |-
+    The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
+
+# A theme's listing should describe the theme. It cannot have screenshots, and a theme has no
+# use to explain, so only its description is judged. Runs only where the listing says the
+# submission is a theme.
+- title: Missing ATN theme description
+  check: missing-atn-theme-description
+  when: listing-theme
+  severity: hold-or-error
+  llm-verification: false
+  input: xpi
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This case is about the listing of a theme on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they describe the theme: what it changes and how it looks. Answer "cleared" only if they do. Answer "reported" if they are missing, empty, or say nothing about the theme. Do not report it for having no screenshots, because a theme's listing cannot have any. Where the Review Details name no LISTING_ROOT, answer "ask", because only the reviewer can then look at the listing. Answer "ask" also where no English listing page is saved there.
+  instructions-for-human: |-
+    Verify that the theme's listing page on ATN includes a description of the theme.
+  response: |-
+    The theme's listing page on ATN (addons.thunderbird.net) should include a description of the theme, so users know what it changes and how it looks. Please update the listing.
+
+# A listing whose "requires payment" flag is set raises no case; otherwise the agent
+# judges it.
+- title: Check for a missing payment disclosure
+  check: missing-payment-disclosure
+  severity: hold-or-error
+  llm-verification: false
+  input: xpi
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This case is about the "requires payment" flag of the add-on's listing on addons.thunderbird.net. Where "requiresPayment" in LISTING_ROOT/info.json is false, the flag is off: judge from the saved English listing pages, LISTING_ROOT/listings/en-*.html, and from the add-on's code, whether the add-on, or the service it relies on, requires a subscription or another payment to work, upfront, after a trial or with paid software. Answer "reported" only if it does, since the flag then hides it. Answer "cleared" if it does not. Answer "ask" where the Review Details name no LISTING_ROOT, or where "requiresPayment" is not false, because only the reviewer can then look at the flag.
+  instructions-for-human: |-
+    Test the add-on’s functionality in a test profile. Verify whether the
+    add-on requires a subscription or other form of payment to function but the
+    "needs payment" flag on the add-on’s ATN listing page is not enabled.
+  response: |-
+    It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
+
+# The icon on the listing, an image no scan can judge. A listing the site showed to have no
+# icon of its own raises no case. The icons the package ships are
+# shipped-icon-trademark-imitation's.
+- title: Check the icon for trademark or logo imitation
+  check: icon-trademark-imitation
+  severity: error
+  llm-verification: false
+  input: xpi
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This case is about the icon on the add-on's listing on addons.thunderbird.net, saved as LISTING_ROOT/listings/icon.* (LISTING_ROOT is named in the Review Details). Open it with the tool you read files with, which shows it as a picture, and judge it as it is shown, at the size it was saved. Answer "reported" only if you are confident that the icon, or a part of it, is the Thunderbird, Firefox or Mozilla logo or a copy of it, recognisable as that logo at the icon's own size, because a report tells the developer they broke Mozilla's Trademark Policy. Answer "cleared" if it plainly is not: a swirl, a bird, a fox, a globe, or a colour or shape that only reminds you of one of the logos is no imitation. Answer "ask" where you are not sure either way, where the Review Details name no LISTING_ROOT, and where no icon is saved there: the reviewer then looks at the icon. Do not enlarge, sharpen or otherwise process the image: judge what it shows at its own size.
+  instructions-for-human: |-
+    Inspect the add-on’s icon as it is shown on the add-on listing page on ATN. Decide whether it imitates or incorporates the Thunderbird, Firefox or Mozilla logo.
+  response: |-
+    The icon on this add-on’s listing page on ATN (addons.thunderbird.net) imitates or incorporates a Mozilla trademark (the Thunderbird, Firefox or Mozilla logo), which is not allowed under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). Please update the listing with a distinct icon.
 
 # Deterministic: a _locales directory without a messages.json Thunderbird can read (missing,
 # not UTF-8 or UTF-16 text, not JSON with only `//` comments allowed, or not messages data -
@@ -2638,11 +2730,13 @@ deterministic-phase:
 
 # The icon half of the brief above, asked separately because it is a different question with
 # a different answer: not whether the image is acceptable, but whether it imitates a mark
-# nobody else may use. The ATN listing icon is asked the same thing by a manual check
-# (icon-trademark-imitation); this one is about the icons the package SHIPS, which is why
+# nobody else may use. The ATN listing icon is asked the same thing by
+# icon-trademark-imitation; this one is about the icons the package SHIPS, which is why
 # its answer is a new version rather than a listing edit. Like the check above it scans
 # nothing - whether an image imitates a logo is not decidable from the bytes - so its whole
-# contribution is the brief a reviewer or an agent sweeps for.
+# contribution is the brief a reviewer or an agent sweeps for. Both icon checks judge by
+# one rule: the agent reports only where it is confident the icon is the logo, clears what
+# plainly is not, and puts the rest to the reviewer.
 - title: Check the shipped icons for trademark or logo imitation
   severity: error
   check: shipped-icon-trademark-imitation
@@ -2653,13 +2747,20 @@ deterministic-phase:
     it if the file is not an icon the package ships, or if it plainly imitates
     none of those logos.
   input: xpi
-  settle-verbs: [cleared, ask]
+  settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    The location below was returned as an icon that may imitate or incorporate
-    the Thunderbird, Firefox or Mozilla logo. Read the icon it names as it ships.
-    Clear it where it plainly imitates neither, and hand it to the reviewer where
-    it may imitate either. Whether an icon imitates a mark is the reviewer's to
-    decide, not yours.
+    The location below was returned as an icon the package ships that may
+    imitate or incorporate the Thunderbird, Firefox or Mozilla logo. Read the
+    icon it names as it ships: an SVG as the text it is, any other image with
+    the tool you read files with, which shows it as a picture. Answer "reported"
+    only if you are confident that the icon, or a part of it, is the
+    Thunderbird, Firefox or Mozilla logo or a copy of it, recognisable as that
+    logo at the icon's own size, because a report tells the developer they broke
+    Mozilla's Trademark Policy. Answer "cleared" if it plainly is not: a swirl,
+    a bird, a fox, a globe, or a colour or shape that only reminds you of one of
+    the logos is no imitation. Answer "ask" where you are not sure either way:
+    the reviewer then looks at the icon. Do not enlarge, sharpen or otherwise
+    process the image, and start no browser or other program to render it.
   instructions-for-human: |-
     Look at the icon at the location below as it ships, and decide whether it
     imitates or incorporates the Thunderbird, Firefox or Mozilla logo. Only the icons
@@ -2818,38 +2919,6 @@ manual-checks:
   response: |-
     The add-on listing page on ATN (addons.thunderbird.net) does not meet our content requirements. Its summary, description and screenshots must not be spam, inappropriate, or misleading, and they must comply with Mozilla's Acceptable Use Policy (https://www.mozilla.org/about/legal/acceptable-use/). Please update the listing.
 
-# Manual: the ATN listing page lacks usage details/entry points or screenshots.
-- title: Missing ATN description or details
-  check: missing-atn-description
-  input: none
-  severity: hold-or-error
-  instructions: |-
-    Verify that the add-on listing page on ATN includes detailed instructions on
-    how to use the add-on and where to find its entry points. It should also
-    include screenshots to help users quickly understand how the add-on works.
-  response: |-
-    The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
-
-# Manual: the ATN listing page should have an English version.
-- title: Missing English ATN localization
-  check: missing-english-atn-localization
-  input: none
-  severity: info
-  instructions: |-
-    Verify that the ATN listing page also has an English version.
-  response: |-
-    The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
-
-# Manual: icon imitating the Thunderbird/Firefox/Mozilla logo (an image checks can’t see).
-- title: Check the icon for trademark or logo imitation
-  check: icon-trademark-imitation
-  input: none
-  severity: error
-  instructions: |-
-    Inspect the add-on’s icon as it is shown on the add-on listing page on ATN. Decide whether it imitates or incorporates the Thunderbird, Firefox or Mozilla logo.
-  response: |-
-    The icon on this add-on’s listing page on ATN (addons.thunderbird.net) imitates or incorporates a Mozilla trademark (the Thunderbird, Firefox or Mozilla logo), which is not allowed under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). Please update the listing with a distinct icon.
-
 # Manual: run the add-on and see whether it does what its listing says. The questions are
 # the reviewer guide's (addons-reviewer-guide.thunderbird.net); the time budget is ours,
 # and shorter than the cap it names.
@@ -2908,18 +2977,6 @@ manual-checks:
     - ...
   response: |-
     Your add-on includes a feature that is not related to its primary function and is not mentioned in the description of your add-on listing page on ATN (addons.thunderbird.net). Such a feature must be strictly opt-in. The following need to be addressed:
-
-# Manual: payment is required but the ATN "needs payment" flag is off.
-- title: Check for a missing payment disclosure
-  check: missing-payment-disclosure
-  input: none
-  severity: hold-or-error
-  instructions: |-
-    Test the add-on’s functionality in a test profile. Verify whether the
-    add-on requires a subscription or other form of payment to function but the
-    "needs payment" flag on the add-on’s ATN listing page is not enabled.
-  response: |-
-    It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 
 # Manual: is this a fork of an existing add-on that must be distinguished from the
 # original?
@@ -3416,6 +3473,14 @@ llm-phases:
     This is prompt {{number}} of this review, also saved in {{file}}. Read it in full, to its last line, and never cut this output short; if you did, read that file.
   saved-last: |-
     This prompt is saved in {{file}}; the earlier ones are beside it, numbered in order.
+  # The lines the closing prompt ends on where the submission folder named the add-on's review
+  # page on ATN (src/addon/listing.js): where the reviewer goes on with the review - approve,
+  # reject - once it is handed over, as a link their client opens, on a line of its own.
+  # {{url}} is that page. Laid out as it stands, never wrapped, so the link reaches the
+  # reviewer whole.
+  review-link: |-
+    Continue the review on addons.thunderbird.net:
+    [{{url}}]({{url}})
   refused: |-
     The hand-back was refused: {{problem}}. You still have the prompt you were following. Read it again carefully, redo that pass, and run its command exactly as written. If it fails a second time, abort the review and say why.
   # The RESTART prompt, issued in place of the closing prompt where the review would close
@@ -3694,8 +3759,8 @@ llm-phases:
 
     # Puts to the reviewer the files of a source archive the review does not count as reviewed
     # that the add-on is built from: the unreviewed-source cases the agent sent on from `settle`
-    # (`sent-on-to: read-source`). Issued only while such a case is open, before
-    # `privacy-policy` and `ask`. The reviewer's words, as in `ask`: the check's own two
+    # (`sent-on-to: read-source`). Issued only while such a case is open, before `ask`. The
+    # reviewer's words, as in `ask`: the check's own two
     # choices, or words of their own. Not `ends-turn`: it shows no details block.
     - name: read-source
       answer: words
@@ -3711,32 +3776,6 @@ llm-phases:
             Then put every entry in the file to the reviewer in the order the file lists them, batched: ask as many at once as your question tool allows in a single call, and wait for each batch to be answered before asking the next. Ask each entry's "message" as the question and its "label" as the question's label. Both are opaque strings: pass them through exactly as they are, read nothing into them, and compose nothing of your own. Offer the answers under that entry's "answers", in the order they are listed, each with the label and description written there and no wording of your own.
 
             Record what they answered in that entry's "answer", exactly as they gave it: the label they picked, or the words they typed instead. Their words are at most {{maxNote}} characters long, and never empty. Copy those words verbatim, never shortened, summarised, reworded or translated - what they mean is the linter's to work out, and if it refuses them, ask that question again rather than making them fit.
-
-    # Judges the cases `settle` sent on to it (`sent-on-to`) against the privacy policy on the
-    # add-on's ATN listing, which only the reviewer can reach: they paste it, and the agent
-    # judges each case against what they pasted. Issued only while such a case is open, so a
-    # review whose cases were all cleared is never asked for the policy. Not `ends-turn`: it
-    # shows no details block, and the reviewer's reply is the policy itself. The paste stays
-    # with the agent, and only the verdicts come back. What the policy does not let the agent
-    # tell goes on to `ask`.
-    - name: privacy-policy
-      answer: verdict
-      verbs: [reported, cleared, ask]
-      verb-prose:
-        reported:
-          says: The listing has no privacy policy, or it does not disclose this.
-        cleared:
-          says: The privacy policy discloses this.
-        ask:
-          says: The privacy policy does not let you tell.
-      intro: ""
-      steps:
-        - when: NOT aborted
-          text: |-
-            Ask the reviewer to paste the privacy policy shown on this add-on's listing on addons.thunderbird.net, or to reply that the listing has none. Write this as plain text, as the last thing you write this turn, and use no question tool: the policy is long text. Then end your turn, and go on with the next step only once the reviewer has replied.
-        - when: NOT aborted
-          text: |-
-            Judge every entry in the file against what the reviewer pasted, following that entry's "instructions". Answer with the "label" of one of the answers that entry lists under "answers", and with nothing else - each answer's "description" says when it applies. Where the reviewer replied that the listing has none, every entry is answered with "reported".
 
     # Puts what only a person can answer to a person. Its first steps hand the reviewer the
     # Review Details block before the questions: what this review is, and where to read it
@@ -3797,9 +3836,12 @@ llm-phases:
             Wait for every agent you spawned to come back.
         # After `keep`, the restart prompt already showed the Summary and the Final Review
         # Details, so the close shows them no second time.
-        - when: decided OR NOT value(downgrade, keep)
+        - when: (decided OR NOT value(downgrade, keep)) AND NOT review-url
           text: |-
             Give the reviewer what follows, each part under a heading of its own and in this order. Print nothing between the parts and nothing after them.
+        - when: (decided OR NOT value(downgrade, keep)) AND review-url
+          text: |-
+            Give the reviewer what follows, each part under a heading of its own and in this order. Print nothing between the parts, and after them only the closing line the last step gives.
         # Only where the agent judged anything - a review with no finding to audit and no case
         # to settle leaves it nothing to account for.
         - when: decided
@@ -3814,3 +3856,11 @@ llm-phases:
             Under "Final Review Details", this, as it is written here - every path this review named, the report among them, and nothing of what is in any of them:
 
             {{details}}
+        # Where the submission folder named the add-on's review page on ATN
+        # (src/addon/listing.js), the reviewer goes on there - approving, rejecting - once the
+        # review is handed over: the close ends on it, as a link their client opens.
+        - when: review-url
+          text: |-
+            End with these two lines, as they are written here, after everything else:
+
+            {{reviewLink}}

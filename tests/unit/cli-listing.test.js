@@ -1,0 +1,179 @@
+// --llm-auto-review of a submission folder the ATN review collector wrote: what its
+// `info.json` says about the listing settles the listing checks where a fact alone decides
+// them. The agent judges the rest from the saved files, in the folder the Review Details name
+// (LISTING_ROOT): no case names that folder or its files, so nothing the collector saved
+// reaches the developer (src/addon/listing.js, the listing checks in assets/registry.yaml).
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import AdmZip from "adm-zip";
+import {
+  ROOT,
+  OFFLINE_FLAGS,
+  run,
+  reviewFile,
+  workOfReviewFile,
+} from "../cli-run.js";
+
+/**
+ * A submission folder: the clean fixture packed as its .xpi, with the collector's files.
+ * @param {object} info  Merged into a complete `info.json` about version 1.0.
+ * @returns {string}
+ */
+function submission(info) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wxl-listing-cli-"));
+  const zip = new AdmZip();
+  zip.addLocalFolder(path.join(ROOT, "tests", "addons", "clean"));
+  zip.writeZip(path.join(dir, "clean-1.0-tb.xpi"));
+  fs.writeFileSync(
+    path.join(dir, "info.json"),
+    JSON.stringify({
+      formatVersion: 1,
+      complete: true,
+      slug: "clean",
+      reviewUrl: "https://addons.thunderbird.net/en-US/reviewers/review/clean",
+      version: "1.0",
+      requiresPayment: true,
+      privacyPolicy: false,
+      listingLanguages: ["de"],
+      screenshotCount: 2,
+      files: {
+        icon: "saved",
+        privacyPolicy: "none",
+        listings: { "en-us": "saved" },
+      },
+      ...info,
+    })
+  );
+  fs.mkdirSync(path.join(dir, "listings"));
+  fs.writeFileSync(path.join(dir, "listings", "en-us.html"), "<p>Clean</p>");
+  fs.copyFileSync(
+    path.join(ROOT, "tests", "addons", "clean", "icon.png"),
+    path.join(dir, "listings", "icon.png")
+  );
+  return dir;
+}
+
+/**
+ * Drive the review to its close, answering every entry: `ask` where it is offered, the
+ * claim upheld in verify, "Clear" for a question.
+ * @param {string} dir
+ * @returns {{entries: object[], closing: string}}  Every entry handed out, and the closing
+ *   prompt.
+ */
+function drive(dir) {
+  let out = run([
+    "--llm-auto-review",
+    dir,
+    "--llm-skip-summary",
+    "--llm-skip-sweep",
+    ...OFFLINE_FLAGS,
+  ]);
+  assert.equal(out.code, 0, out.stderr);
+  const file = reviewFile(out.stdout);
+  const entries = [];
+  while (/^\s+webext-linter --llm-handback /m.test(out.stdout)) {
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    entries.push(...doc.entries);
+    doc.entries = doc.entries.map((e) => {
+      const labels = (e.answers ?? []).map((a) => a.label);
+      return {
+        ...e,
+        answer: labels.includes("ask")
+          ? "ask"
+          : labels.includes("reported")
+            ? "reported"
+            : "Clear",
+      };
+    });
+    fs.writeFileSync(file, JSON.stringify(doc, null, 1));
+    out = run(["--llm-handback", workOfReviewFile(file)]);
+    assert.equal(out.code === 2, false, out.stdout);
+  }
+  return { entries, closing: out.stdout, work: workOfReviewFile(file) };
+}
+
+test("the collector's listing settles a fact and leaves the rest to the agent, naming nothing", () => {
+  const dir = submission({});
+  const { entries, closing, work } = drive(dir);
+  const cases = (id) => entries.filter((e) => e.ruleId === id);
+
+  // Facts: no English language is reported, the payment flag is on - neither is asked.
+  assert.deepEqual(cases("missing-english-atn-localization"), []);
+  assert.deepEqual(cases("missing-payment-disclosure"), []);
+  // Judged by the agent from the folder the Review Details name, which no case names.
+  for (const id of ["missing-atn-description", "icon-trademark-imitation"]) {
+    assert.ok(cases(id).length > 0, id);
+  }
+  for (const entry of entries) {
+    assert.equal(JSON.stringify(entry).includes(dir), false, entry.ruleId);
+  }
+
+  // The report says where the listing was read from, and reports the fact.
+  assert.match(closing, /LISTING_ROOT/);
+  // The close ends on the add-on's review page, where the reviewer goes on.
+  assert.match(
+    closing,
+    /Continue the review on addons\.thunderbird\.net:\n\s*\[https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\]\(https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\)\n/
+  );
+  // review.md is the text the developer is sent: the finding, and nothing of what the
+  // collector saved.
+  const sent = fs.readFileSync(path.join(work, "review.md"), "utf8");
+  assert.match(sent, /should also have an English localization/);
+  assert.equal(sent.includes(dir), false);
+  assert.doesNotMatch(sent, /LISTING_ROOT|listing was not given|info\.json/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// A listing the site showed to have no icon of its own has nothing to imitate.
+test("a listing with no icon of its own raises no icon case", () => {
+  const dir = submission({
+    files: { icon: "none", privacyPolicy: "none", listings: {} },
+  });
+  const { entries } = drive(dir);
+  assert.equal(
+    entries.some((e) => e.ruleId === "icon-trademark-imitation"),
+    false
+  );
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// An info.json about another version answers nothing: every listing check raises its case,
+// as in a review given no listing at all, and the Review Details name no LISTING_ROOT, so the
+// agent puts each to the reviewer.
+test("an info.json about another version is not read", () => {
+  const dir = submission({ version: "2.0" });
+  const { entries, closing } = drive(dir);
+  for (const id of [
+    "missing-english-atn-localization",
+    "missing-atn-description",
+    "missing-payment-disclosure",
+    "icon-trademark-imitation",
+  ]) {
+    assert.ok(
+      entries.some((e) => e.ruleId === id),
+      id
+    );
+  }
+  assert.doesNotMatch(closing, /LISTING_ROOT/);
+  assert.doesNotMatch(closing, /Continue the review on/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// A listing that says the submission is a theme has its description judged by the theme's
+// own check, which never asks for screenshots: a theme's listing cannot have any.
+test("a theme's description is judged by its own check, never for screenshots", () => {
+  const dir = submission({ type: "Theme", screenshotCount: 0 });
+  const { entries, work } = drive(dir);
+  assert.ok(entries.some((e) => e.ruleId === "missing-atn-theme-description"));
+  assert.equal(
+    entries.some((e) => e.ruleId === "missing-atn-description"),
+    false
+  );
+  const report = fs.readFileSync(path.join(work, "review.md"), "utf8");
+  assert.doesNotMatch(report, /should also include screenshots/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -190,7 +190,7 @@ test("a result goes where its check's own cases go", () => {
   );
   assert.match(screened.instructions, /privacy policy/i);
   assert.match(screened.llmInstructions, /fixed in the\s+shipped code/);
-  assert.deepEqual(screened.settleVerbs, ["cleared", "ask"]);
+  assert.deepEqual(screened.settleVerbs, ["reported", "cleared", "ask"]);
 
   // This one escalates to code review, so a swept case asks the SAME question a detected
   // one asks - the check's own `instructions`, never the text the sweep agent was sent.

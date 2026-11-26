@@ -11,46 +11,67 @@
       <header class="check-header">
         <h1>
           Missing ATN description or details
-          <span class="badge manual">manual</span>
+          <span class="badge hold-or-error">hold-or-error</span>
         </h1>
         <div class="check-id">missing-atn-description</div>
       </header>
 
       <h2>What it detects</h2>
       <p class="lead">
-        This is a human-review item with no automated logic behind it. A
-        reviewer reads the add-on's ATN listing page to judge how well it
-        explains the add-on to users.
+        Whether the add-on's listing on ATN explains how to use the add-on and
+        where to find its entry points, with screenshots. A listing with no
+        screenshot is reported. Where it has some, the agent reads the saved
+        English listing pages and judges whether their text has some substance
+        about what the add-on does and how it is used. A feature list is
+        enough, and the description's accuracy is not checked. Where the listing says the
+        submission is a theme, whose listing cannot have screenshots,
+        <a href="missing-atn-theme-description.html"
+          >missing-atn-theme-description</a
+        >
+        runs instead.
       </p>
       <p>
-        A good listing includes detailed usage instructions, points out where
-        the add-on's entry points are, and provides screenshots. The item
-        catches listings that leave these out.
+        What the listing says comes from the submission folder that
+        <code>--llm-auto-review</code> is given, as the ATN review collector
+        writes it: its <code>info.json</code> and the files saved beside it. A
+        fact the folder does not give is never read as "the listing has none".
+        The agent reads the folder the Review Details name as
+        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
+        collector saved may reach the developer. Where the Review Details name
+        no <code>LISTING_ROOT</code> (every other review), or a file the agent
+        needs was not saved, the case is put to the reviewer. The agent answers
+        with a verdict alone: reported, cleared, or ask, which puts the case to
+        the reviewer.
       </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — an aborted review<br/>asks the reviewer nothing])
-  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+  A["Every review that is not aborted, where<br/>the listing does not say it is a theme"] --> E{"No<br/>screenshot?"}
+  E -- yes --> R([reported])
+  E -- "no, or not known" --> C["one case, no hint"]
+  C --> G{"LISTING_ROOT named,<br/>and an English page,<br/>and the screenshot count known saved there?"}
+  G -- no --> N([ask: the reviewer<br/>looks at the listing])
+  G -- yes --> J([the agent judges:<br/>does it say anything<br/>of substance?])
 
-  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class S skip;
-  class M manual;
+  class R bad;
+  class J manual;
+  class N manual;
         </pre>
       </div>
 
       <div class="outcome">
         <strong>When it fires</strong>
-        The developer is told the ATN listing should include detailed usage
-        instructions, entry points, and screenshots.
+        The developer is asked to add usage instructions, entry points and
+        screenshots to the listing.
       </div>
 
       <p class="source-note">
-        Source of truth: the manual-checks entry in
+        Source of truth: <code>src/checks/rules/missing-atn-description.js</code> and its entry in
         <code>assets/registry.yaml</code>.
       </p>
     </main>

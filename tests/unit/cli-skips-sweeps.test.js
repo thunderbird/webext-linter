@@ -309,7 +309,11 @@ test("a swept case becomes an item of its check and settles like any other", () 
   // Every prompt but the closing one ends on the command that hands it back.
   while (/^\s+webext-linter --llm-handback /m.test(out.stdout)) {
     const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-    doc.entries = doc.entries.map((e) => ({ ...e, answer: "Clear" }));
+    // The listing cases are settled first, with no listing given: sent on to the reviewer.
+    doc.entries = doc.entries.map((e) => ({
+      ...e,
+      answer: e.answers?.some((a) => a.label === "ask") ? "ask" : "Clear",
+    }));
     fs.writeFileSync(file, JSON.stringify(doc, null, 1));
     out = run(["--llm-handback", workOfReviewFile(file)]);
   }
@@ -375,7 +379,11 @@ test("a swept case of a check that files findings is verified like one", () => {
   // Every prompt but the closing one ends on the command that hands it back.
   while (/^\s+webext-linter --llm-handback /m.test(out.stdout)) {
     const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-    doc.entries = doc.entries.map((e) => ({ ...e, answer: "Clear" }));
+    // The listing cases are settled first, with no listing given: sent on to the reviewer.
+    doc.entries = doc.entries.map((e) => ({
+      ...e,
+      answer: e.answers?.some((a) => a.label === "ask") ? "ask" : "Clear",
+    }));
     fs.writeFileSync(file, JSON.stringify(doc, null, 1));
     out = run(["--llm-handback", workOfReviewFile(file)]);
   }

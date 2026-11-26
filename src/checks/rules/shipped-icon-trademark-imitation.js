@@ -4,7 +4,9 @@
 // check is its registry entry: a `sweep-instruction` the report prints under Standard Code
 // Review for a reviewer covering the blind spot by hand, and which an agent sweeps for when
 // one is reviewing. What a sweep finds comes back as a case OF this check and is routed by
-// this check's own instructions (src/report/sweep.js).
+// this check's own instructions (src/report/sweep.js): the agent reports it only where it
+// is confident the icon is the logo, clears it where it plainly is not, and otherwise puts
+// it to the reviewer - the rule icon-trademark-imitation judges the listing icon by.
 //
 // unacceptable-package-content briefs the same reader on the same package, and the two do not
 // overlap: that one asks whether shipped content is acceptable - an icon included - this one

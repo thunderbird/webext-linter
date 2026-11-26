@@ -46,6 +46,18 @@
         their line. Every site remains its own item, so each carries its own
         verdict.
       </p>
+      <p>
+        With <code>--llm-auto-review</code> of a folder the ATN review collector
+        wrote, the agent screens the case, then judges it against the add-on's
+        ATN listing, in the folder the Review Details name as
+        <code>LISTING_ROOT</code>: reported where the listing has no privacy
+        policy, cleared where the saved policy names this service and what is
+        sent there, reported where it leaves either out. The case names nothing
+        of that folder: nothing the collector saved may reach the developer. A
+        case the policy does not let it tell, and every case where the Review
+        Details name no <code>LISTING_ROOT</code> or the policy was not saved,
+        goes to the reviewer.
+      </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
@@ -71,8 +83,9 @@ flowchart TD
 
       <div class="outcome">
         <strong>When it fires</strong>
-        A reviewer is asked to confirm the listing carries a privacy policy that
-        details which user data is sent and to which services. The developer
+        The developer is asked for a privacy policy that details which user
+        data is sent and to which services, where the listing has none or the
+        policy leaves this service out. The developer
         guidance explains that the policy must be the actual text pasted into the
         add-on site field — not a link to a remotely hosted policy — and that it
         must describe how the extension collects, uses, stores, shares or
