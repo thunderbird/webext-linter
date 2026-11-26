@@ -592,9 +592,9 @@ test("JS scan flags remote script HTML and re-exports through every API", async 
   }
 });
 
-// A script element's src set through setAttribute is judged like an assigned one, an
-// inline data: payload is reported embedded, and streamed wasm counts by either API.
-test("JS scan flags setAttribute src, embedded script src and compileStreaming", async () => {
+// A script element's src set through setAttribute is judged like an assigned one, and an
+// inline data: payload is reported embedded.
+test("JS scan flags setAttribute src and embedded script src", async () => {
   const el = `const s = document.createElement("script");`;
   assert.ok(
     types(
@@ -606,11 +606,86 @@ test("JS scan flags setAttribute src, embedded script src and compileStreaming",
       "embedded-script-src"
     )
   );
-  assert.ok(
-    types(
-      `WebAssembly.compileStreaming(fetch("https://cdn.example.com/m.wasm"));`
-    ).includes("remote-wasm")
+});
+
+// WebAssembly bytes: a literal remote URL is a finding in either form the WebAssembly scan
+// follows, and bytes it cannot place are a case for a reader to trace. The CSP does not stop
+// remote bytes. Bytes written into the code are no remote-code question.
+test("remote-resources reports remote WebAssembly bytes and escalates unplaced ones", async () => {
+  const ctx = fakeCtx(
+    {
+      "bg.js": [
+        'WebAssembly.compileStreaming(fetch("https://cdn.example.com/m.wasm"));',
+        'const r = await fetch("https://cdn.example.com/n.wasm");',
+        "WebAssembly.instantiate(await r.arrayBuffer(), {});",
+        'WebAssembly.instantiate(await (await fetch(["https://cdn", "example", "com"].join(".") + "/o.wasm")).arrayBuffer(), {});',
+        "WebAssembly.instantiate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]), {});",
+      ].join("\n"),
+    },
+    { manifest_version: 3, name: "x", version: "1" }
   );
+  const { findings, escalations } = await remoteScript.run(withManifest(ctx));
+  assert.deepEqual(
+    findings.map((f) => [f.loc.line, f.item]),
+    [
+      [1, "https://cdn.example.com/m.wasm"],
+      [3, "https://cdn.example.com/n.wasm"],
+    ]
+  );
+  assert.deepEqual(
+    escalations.map((e) => e.loc.line),
+    [4]
+  );
+});
+
+// Experiment code is read as any other code: a remote module fetched there is a finding too.
+test("remote-resources reports remote WebAssembly bytes in Experiment code", async () => {
+  const ctx = fakeCtx(
+    {
+      "bg.js": "browser.tally.count();",
+      "api/impl.js":
+        'WebAssembly.compileStreaming(fetch("https://cdn.example.com/m.wasm"));',
+      "api/schema.json": "[]",
+    },
+    {
+      manifest_version: 2,
+      name: "x",
+      version: "1",
+      background: { scripts: ["bg.js"] },
+      experiment_apis: {
+        tally: {
+          schema: "api/schema.json",
+          parent: {
+            scopes: ["addon_parent"],
+            paths: [["tally"]],
+            script: "api/impl.js",
+          },
+        },
+      },
+    }
+  );
+  const { findings } = await remoteScript.run(withManifest(ctx));
+  assert.deepEqual(
+    findings.map((f) => [f.file, f.item]),
+    [["api/impl.js", "https://cdn.example.com/m.wasm"]]
+  );
+});
+
+// A trusted library's own code is skipped, as the JS lane skips it.
+test("remote-resources skips WebAssembly in a trusted library's own code", async () => {
+  const ctx = fakeCtx(
+    {
+      "lib/glue.js": [
+        'WebAssembly.compileStreaming(fetch("https://cdn.example.com/m.wasm"));',
+        "WebAssembly.instantiate(bytes, {});",
+      ].join("\n"),
+    },
+    { manifest_version: 3, name: "x", version: "1" },
+    undefined,
+    { nonAuthored: new Set(["lib/glue.js"]), untrusted: [], wasm: [] }
+  );
+  const { findings, escalations } = await remoteScript.run(withManifest(ctx));
+  assert.deepEqual([findings, escalations], [[], []]);
 });
 
 // rel is parsed as space-separated tokens: "alternate stylesheet" matches via

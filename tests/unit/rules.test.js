@@ -1120,6 +1120,9 @@ test("every escalating check lands in the section its reader implies", async () 
       "unreviewed-source",
       "unused-files",
       "unused-permission",
+      "wasm-module",
+      "wasm-runtime-code",
+      "wasm-source-unreadable",
     ],
     "manual-review": [
       "build-not-reproduced-confirm",
@@ -1236,6 +1239,9 @@ test("every check's severity is pinned to its band", async () => {
       "vendor-vulnerable-indirect",
       "vendor-vulnerable-indirect-dev",
       "vendored-remote-resources",
+      "wasm-module",
+      "wasm-runtime-code",
+      "wasm-source-unreadable",
       "xpi-lock-file-invalid",
       "xpi-lock-file-missing",
     ],
@@ -2126,6 +2132,7 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
     "vendor-vulnerable-dev",
     "vendor-vulnerable-indirect",
     "vendor-vulnerable-indirect-dev",
+    "wasm-source-unreadable",
   ]);
 });
 
@@ -6783,6 +6790,9 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "vendor-vulnerable-indirect",
       "vendor-vulnerable-indirect-dev",
       "vendored-remote-resources",
+      "wasm-module",
+      "wasm-runtime-code",
+      "wasm-source-unreadable",
       "xpi-lock-file-invalid",
       "xpi-lock-file-missing",
     ]

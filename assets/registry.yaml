@@ -973,6 +973,37 @@ deterministic-phase:
     The following script(s) or stylesheet(s) cannot be reviewed in this form: they are minified, machine-generated, or not parsable. Dependencies should come in through the build process, from package.json and node_modules. Your own code belongs in the archive readable - the build may still minify what the XPI ships. If a file is not code at all - data carrying a .js or .css name - give it an extension that matches its content.
     Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
 
+# SCA only: each WebAssembly text file (.wat) of the source archive, one case per file
+# (src/checks/rules/wasm-source-unreadable.js). WebAssembly text is source the agent reads in
+# the sweeps, and the module the release build compiles from it is the build check's, so the
+# text must be source written to be read, not a disassembly of a compiled module printed back
+# as text. The agent decides by reading it; the linter keeps no rule of its own. A reported
+# file is code nobody can review, so the review ends late, as for minified code.
+- title: WebAssembly text cannot be reviewed
+  severity: error
+  check: wasm-source-unreadable
+  # Raises cases only, never a finding. A case reported in settle or ask keeps its
+  # answered ref, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: sca
+  settle-verbs: [reported, cleared]
+  review-late-exit: unreviewable-code
+  instructions-for-llm: |-
+    The file below is WebAssembly text in the source archive. Read it in full.
+    Clear it only if it is source written to be read: a person can follow what
+    the code does from the text itself, because its functions and values carry
+    meaningful names and comments say what the code does. Report it if it reads
+    as a disassembly of a compiled module: functions known by number or by
+    names alone, with no comment saying what they do, as a disassembler prints
+    a module. Do not clear it because it is valid WebAssembly text, because a
+    disassembly is valid text too.
+  instructions-for-human: |-
+    Read the WebAssembly text file below in full. Report it if it reads as a
+    disassembly of a compiled module rather than source written to be read.
+  response: |-
+    The following WebAssembly text file(s) cannot be reviewed in this form: they read as a disassembly of a compiled module, not as source written to be read. WebAssembly text in the source archive is reviewed as the source its module is built from, so it must be the readable source the module is written in. Ship that source, or remove the module.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
+
 # Flags a bundled file the tool could not confirm as a known dependency AND which
 # is minified/obfuscated - untrusted and unreviewable, so a readable build is
 # required. Four routes reach it (see applyUnverifiedVendor / cdn-lookup): the bytes
@@ -2244,10 +2275,12 @@ deterministic-phase:
 
 # remote resources - <script>/<link>/<iframe>/media in HTML,
 # @import/url() in CSS, import()/importScripts()/module imports, runtime <script>
-# injection, remote WASM, and a CSP that permits a remote source, a sandbox policy
-# included: remote code is allowed nowhere. The definite
-# remote loads are flagged deterministically; only the statically-undecidable
-# sources are escalated.
+# injection, a WebAssembly module fetched from a remote URL, and a CSP that permits a
+# remote source, a sandbox policy included: remote code is allowed nowhere. The CSP does
+# not stop remote WebAssembly bytes ('wasm-unsafe-eval' allows any), so every WebAssembly
+# place of authored WebExtension code whose bytes the scan cannot place escalates here too,
+# for the agent to trace (src/lib/remote-refs.js). The definite remote loads are flagged
+# deterministically; only the statically-undecidable sources are escalated.
 - title: Remote resources
   severity: error
   check: remote-resources
@@ -2271,14 +2304,19 @@ deterministic-phase:
     bundled libraries. Clear it only if you can name the packaged file it
     resolves to; report it if it reaches a remote host, or if you cannot
     tell where it points.
+    Where the location compiles or instantiates WebAssembly, follow its bytes
+    the same way. Report it if they come from a remote host, or if you cannot
+    tell where they come from. Clear it if they are written into the code,
+    made at run time by the add-on's own code, or read from a packaged file.
   instructions-for-human: |-
     Check by hand where this location loads its resource from: a script,
-    style, frame or media reference the scan could not resolve. Every
-    resource must be bundled with the add-on so it can be reviewed, and
-    anything fetched from a remote host is not allowed. Report it unless you
-    can point at the bundled file it loads.
+    style, frame or media reference the scan could not resolve, or the bytes
+    of a WebAssembly module. Every resource must be bundled with the add-on
+    so it can be reviewed, and anything fetched from a remote host is not
+    allowed. Report it unless you can point at the bundled file it loads, or
+    at the add-on code that makes the bytes.
   response: |-
-    A resource is loaded from a remote source. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
+    A resource is loaded from a remote source. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
 
 # The same scan's other question (src/lib/remote-refs.js, shared with remote-resources
 # above): a remote load inside a file whose CONTENT matched a published upstream release.
@@ -2302,7 +2340,7 @@ deterministic-phase:
     needs this file, or that no build of the library avoids the remote load.
     Decide whether shipping it as published is acceptable here.
   response: |-
-    A bundled third-party file loads a resource from a remote source as published upstream. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Please ship a build of the library that does not load anything remotely, or remove the dependency.
+    A bundled third-party file loads a resource from a remote source as published upstream. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Please ship a build of the library that does not load anything remotely, or remove the dependency.
 
 # the statically-undecidable fetch().then(eval) case - is the executed
 # code remote? The definite eval/Function/timer/CSP cases are deterministic
@@ -2329,6 +2367,178 @@ deterministic-phase:
     package.
   response: |-
     Remotely fetched code is executed at the following location(s). Remote code execution is not allowed - bundle all code with the add-on so it can be reviewed.
+
+# Each WebAssembly module file of the reviewed artifact that no trusted release vouches for, one
+# case per file, judged where it is run (src/checks/rules/wasm-module.js). A trusted release
+# (the known-library list, a popular jsDelivr hit, or a verified VENDOR source) raises no case:
+# its module and its published glue are trusted, as a recognised JavaScript library is. A module
+# is a binary nobody reads: it can act only through what the code hands it, and matters only
+# through what it returns. Every other module is a black box, judged by the black-box rules: no
+# full access, only harmless things in, its output into the page only as text, never as a URL,
+# never off the machine, never deciding an action. Output in a message leaving the machine or on
+# the clipboard could still carry hidden content, so the agent sends that on to the reviewer
+# (`ask`), with a hint on where it goes. A module committed to a source archive is judged the
+# same way. Raises cases only: a reported case is the error finding, and it ends the review
+# late, as minified code does.
+- title: WebAssembly module
+  severity: error
+  check: wasm-module
+  # Raises cases only, never a finding. A case reported in settle or ask keeps its
+  # answered ref, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: source
+  settle-verbs: [reported, cleared, ask]
+  # The agent's `ask` says where the module's output goes, which the reviewer reads on the
+  # case's location line, after the places that name the module.
+  ask-hint: true
+  review-late-exit: unreviewable-code
+  instructions-for-llm: |-
+    The file below is a WebAssembly module of the add-on, from no trusted
+    release, so it is a black box. "hint" names the places that name its file.
+    Find every place the add-on runs this module, also where it loads the
+    bytes another way, and judge the module there, from the code around it.
+    Clear it if nothing runs it.
+
+    Judge it by these rules. Clear it only if all of them hold, and report it
+    in every other case.
+    0. No full access. Nothing handed to it, in the import object or later as
+    an argument to its exports, reaches a global or an API by a name the
+    module passes (such as `globalThis[name](arg)`, Go's syscall/js or
+    Emscripten's emval). Through such a function a module can do anything
+    the add-on can.
+    1. Only harmless things go in. The import object, and every argument
+    later passed to its exports, holds only the memory it runs on, numbers,
+    and functions that compute a value or log an error and are harmless
+    whatever argument the module passes. A function that runs code from a
+    string (`eval`, `new Function`, a code-string timer) is not harmless,
+    even where the CSP would stop it at run time.
+    2. Into the page or the add-on's UI only as text. What it returns, and
+    what the code reads back from its memory, reaches a page only through
+    elements the code creates one by one, `textContent`, or `setHTML()` with
+    a configuration that keeps no element or attribute carrying a URL, and
+    the add-on's UI (a badge, a title, a notification) only as plain text.
+    Every route counts, a fallback included.
+    3. Never a URL. Its output is never used as a URL or in one, in CSS
+    neither.
+    4. Never off the machine. Its output never goes to another add-on, to a
+    native application or into a download. Storing it, locally or synced,
+    is fine, but what is read back from storage is held to these same rules.
+    5. Never a decision. Its output never decides an action of the add-on,
+    nor whether or when something is sent.
+
+    Where its output goes into a message that leaves the machine, written by
+    the user or composed and sent by the add-on (body, subject, recipients,
+    headers, attachments), or onto the clipboard, and every rule above holds
+    otherwise, answer "ask": text can carry content the user does not see,
+    so a reviewer looks at it. Replace "askHint" with where the output goes
+    and whether the user sees it before it is sent.
+    Do not read or disassemble the module's bytes, because a module is judged
+    by what it is given and what is done with what it returns.
+  instructions-for-human: |-
+    The file below is a WebAssembly module. Find where the add-on runs it.
+    Report it if anything handed to it reaches a global or an API by a name
+    the module passes, or is anything but its memory, numbers and harmless
+    functions. Report it also if what it returns reaches the page or the UI other than
+    as text, is used as a URL, goes to another add-on, a native application
+    or a download, or decides an action. Where it puts its output into a
+    message or onto the clipboard, run the add-on and look at that text,
+    invisible characters included, and report it if it carries anything the
+    user would not expect.
+  response-for-xpi: |-
+    The following WebAssembly module(s) cannot be accepted. A module that is no published release of a widely used package is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. A module that does more than compute must be a published release of a widely used package, declared in your VENDOR file.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/vendoring.html
+  response-for-sca: |-
+    The following WebAssembly module(s) cannot be accepted. A module that is no published release of a widely used package is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. Do not commit a module to the source archive: commit its source, in WebAssembly text, C or C++, and have the release build compile it with the npm packages wabt or @yowasp/clang. A module built that way is reviewed through its source. Or take it from a published release of a widely used package, as a dependency the lock file pins.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
+
+# Each place the reviewed artifact's code runs a WebAssembly module that is no module file of
+# it, one case per place (src/checks/rules/wasm-runtime-code.js): bytes written into the code,
+# or bytes the scan cannot place, such as bytes made at run time. The extension CSP does not
+# stop them: 'wasm-unsafe-eval' allows such bytes as it allows a file. Such a module is a black
+# box, judged by wasm-module's black-box rules, whatever made the bytes. A module the release
+# build makes raises no case: its source is reviewed. A place in a trusted library's own code
+# raises no case either. Bytes fetched from a remote server are remote code, remote-resources'
+# question: a literal remote URL raises no case here, and bytes the scan cannot place are a
+# remote-resources case as well. Raises cases only, and a reported case ends the review late.
+- title: WebAssembly that is no module file
+  severity: error
+  check: wasm-runtime-code
+  # Raises cases only, never a finding. A case reported in settle or ask keeps its
+  # answered ref, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: source
+  settle-verbs: [reported, cleared, ask]
+  # The agent's `ask` says where the module's output goes, which the reviewer reads on the
+  # case's location line, after where its bytes come
+  # from and what it is given.
+  ask-hint: true
+  review-late-exit: unreviewable-code
+  instructions-for-llm: |-
+    The location below runs a WebAssembly module that is no module file of
+    the add-on, as "hint" says: bytes written into the code, or bytes the
+    scan cannot place. Judge it from the code around it, never from its
+    bytes.
+
+    Where "hint" says the scan cannot place the bytes, first trace them. Clear
+    it if they are one of the module files "hint" names, because that file is
+    judged on its own, or, in a source review, a module the release build
+    makes, because its source is reviewed. Clear it also if they come from a
+    remote host: that is remote code, which the remote-code check judges at
+    the same location. Where the module is compiled here
+    and instantiated elsewhere, follow it to every place it is instantiated,
+    and judge the import object there.
+
+    Every other module is a black box. Judge it by these rules. Clear it only
+    if all of them hold, and report it in every other case.
+    0. No full access. Nothing handed to it, in the import object or later as
+    an argument to its exports, reaches a global or an API by a name the
+    module passes (such as `globalThis[name](arg)`, Go's syscall/js or
+    Emscripten's emval). Through such a function a module can do anything
+    the add-on can.
+    1. Only harmless things go in. The import object, and every argument
+    later passed to its exports, holds only the memory it runs on, numbers,
+    and functions that compute a value or log an error and are harmless
+    whatever argument the module passes. A function that runs code from a
+    string (`eval`, `new Function`, a code-string timer) is not harmless,
+    even where the CSP would stop it at run time.
+    2. Into the page or the add-on's UI only as text. What it returns, and
+    what the code reads back from its memory, reaches a page only through
+    elements the code creates one by one, `textContent`, or `setHTML()` with
+    a configuration that keeps no element or attribute carrying a URL, and
+    the add-on's UI (a badge, a title, a notification) only as plain text.
+    Every route counts, a fallback included.
+    3. Never a URL. Its output is never used as a URL or in one, in CSS
+    neither.
+    4. Never off the machine. Its output never goes to another add-on, to a
+    native application or into a download. Storing it, locally or synced,
+    is fine, but what is read back from storage is held to these same rules.
+    5. Never a decision. Its output never decides an action of the add-on,
+    nor whether or when something is sent.
+
+    Where its output goes into a message that leaves the machine, written by
+    the user or composed and sent by the add-on (body, subject, recipients,
+    headers, attachments), or onto the clipboard, and every rule above holds
+    otherwise, answer "ask": text can carry content the user does not see,
+    so a reviewer looks at it. Replace "askHint" with where the output goes
+    and whether the user sees it before it is sent.
+    Do not clear it because the bytes look harmless, because a module is
+    judged by what it is given and what is done with what it returns.
+  instructions-for-human: |-
+    The location below runs WebAssembly that is no module file of the add-on.
+    Report it if anything handed to the module reaches a global or an API by
+    a name the module passes, or is anything but its memory, numbers and
+    harmless functions. Report it also if what it returns reaches the page or the UI
+    other than as text, is used as a URL, goes to another add-on, a native
+    application or a download, or decides an action. Where it puts its
+    output into a message or onto the clipboard, run the add-on and look at
+    that text, invisible characters included, and report it if it carries
+    anything the user would not expect.
+  response-for-xpi: |-
+    The following location(s) run WebAssembly that is no file of the add-on - bytes written into the code or made at run time - in a way that cannot be accepted. Such a module is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. A module that does more than compute must be a published release of a widely used package, shipped as a file and declared in your VENDOR file.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/vendoring.html
+  response-for-sca: |-
+    The following location(s) run WebAssembly that is no file of the source archive - bytes written into the code or made at run time - in a way that cannot be accepted. Such a module is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. Have the release build compile a module from its source in the archive, in WebAssembly text, C or C++, with the npm packages wabt or @yowasp/clang: a module built that way is reviewed through its source. Or take it from a published release of a widely used package, as a dependency the lock file pins.
+    Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
 
 # User data leaving the user's machine where the user would not expect it, by any route: a
 # network request, the URL of a resource, stylesheet, window or navigation, or mail the

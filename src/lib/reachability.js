@@ -200,7 +200,8 @@ async function compute(ctx) {
   //
   // `allowed` differs by role, because the threshold does. The manifest.json walk is role-blind
   // (it seeds scripts, icons, themes alike), so any file the review reads as code, or knows to
-  // be no code, is fine (fileKind: code or no-code, media told by their magic bytes). A
+  // be no code, is fine (fileKind: code or no-code, media told by their magic bytes), and so is
+  // a WebAssembly module (fileKind: wasm), which wasm-module judges where it runs. A
   // <script src>, though, loads its target AS CODE whatever the extension, so the bar is
   // JS_EXTENSIONS: a <script src="x.png"> / "x.txt" executes that file as JavaScript, and a
   // suffix that merely looks like a resource is a lie in that context.
@@ -211,7 +212,12 @@ async function compute(ctx) {
   /** @param {string} file */
   const isKnownKind = (file) => {
     const kind = fileKind(file, contentTypes.get(file) ?? null);
-    return kind === FILE_KIND.CODE || kind === FILE_KIND.NO_CODE;
+    // A WebAssembly module is no file the review leaves unread: wasm-module judges it.
+    return (
+      kind === FILE_KIND.CODE ||
+      kind === FILE_KIND.NO_CODE ||
+      kind === FILE_KIND.WASM
+    );
   };
   /**
    * @param {string|null} file  Resolved target

@@ -1,0 +1,4 @@
+{
+  "_comment": "A WebAssembly module whose bytes are written into the background script: no module file ships. wasm-runtime-code raises a case at the instantiate call (bytes written into the code), and wasm-module raises none. Cases only, so nothing is expected here; the golden pins the case.",
+  "expect": {}
+}

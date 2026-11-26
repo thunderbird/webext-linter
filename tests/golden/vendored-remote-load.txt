@@ -29,7 +29,7 @@ Continue manual review for the following checks:
    the library avoids the remote load. Decide whether shipping it as published
    is acceptable here.
 Suggested verdict: error
-Suggested response: A bundled third-party file loads a resource from a remote source as published upstream. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Please ship a build of the library that does not load anything remotely, or remove the dependency.
+Suggested response: A bundled third-party file loads a resource from a remote source as published upstream. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Please ship a build of the library that does not load anything remotely, or remove the dependency.
  - lib/theme.css:1 - https://fonts.example/inter.css - https://unpkg.com/theme@2.1.0/dist/theme.css
 
 ── Standard Code Review ──

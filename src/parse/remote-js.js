@@ -7,8 +7,8 @@
 // Belongs here: pattern detection for dynamic/remote code execution - eval, the
 // Function constructor, code-string timers, remote imports/importScripts, a
 // script element's remote src, a remote <script> injected as an HTML string
-// (innerHTML/outerHTML, document.write(ln), insertAdjacentHTML), and fetch ->
-// eval/wasm - each tagged with a `type`.
+// (innerHTML/outerHTML, document.write(ln), insertAdjacentHTML), and fetch -> eval - each
+// tagged with a `type`. WebAssembly is the WebAssembly scan's (src/parse/wasm-sites.js).
 //
 // Does NOT belong here: the verdict, severity, and any review escalation - those
 // live in the eval checks (via src/lib/eval-scan.js) and remote-resources (via
@@ -206,21 +206,8 @@ export function scanRemoteJs(code, lineOffset = 0, parsed) {
         pushSrc(args[1], path.node, push, bases, urlVars);
         return;
       }
-      // WebAssembly.instantiateStreaming/compileStreaming(fetch("REMOTE"))
-      if (
-        isMemberLike(callee) &&
-        isIdent(callee.object, "WebAssembly") &&
-        isMemberProp(callee, "instantiateStreaming", "compileStreaming")
-      ) {
-        const fetchArg = args[0];
-        if (isCallLike(fetchArg) && isIdent(fetchArg.callee, "fetch")) {
-          const url = literalString(fetchArg.arguments[0]);
-          if (url && classifyUrl(url).remote) {
-            push("remote-wasm", path.node, url);
-          }
-        }
-        return;
-      }
+      // WebAssembly is not read here: where a module's bytes come from is the WebAssembly
+      // scan's (src/parse/wasm-sites.js), which src/lib/remote-refs.js reads.
       // promise.then(eval) / .then(Function) - dynamic code from a
       // (possibly remote) fetch.
       if (isMemberProp(callee, "then")) {

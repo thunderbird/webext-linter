@@ -106,10 +106,12 @@ test("fileKind names code, agent-read source, archives and text; the rest is unk
   assert.equal(fileKind("tool", "application/x-elf"), FILE_KIND.UNKNOWN);
   // What the bytes say outranks the name: a binary named as text, a licence or code is
   // unknown.
+  // A WebAssembly module is one under any name, judged where it runs.
   assert.equal(
     fileKind("vendor/core.json", "application/wasm"),
-    FILE_KIND.UNKNOWN
+    FILE_KIND.WASM
   );
+  assert.equal(fileKind("words.wasm", "application/wasm"), FILE_KIND.WASM);
   assert.equal(fileKind("LICENSE", "application/x-elf"), FILE_KIND.UNKNOWN);
   assert.equal(fileKind("lib.js", "application/x-elf"), FILE_KIND.UNKNOWN);
   // Text has no magic bytes: the text formats file-type names are judged by their name.
@@ -126,8 +128,15 @@ test("unreviewed-source asks about every file of the source the review does not 
     "src/wasm/words.wat": "(module)",
     "src/lib.rs": "fn main() {}",
     "src/c/vowels.c": "int count_vowels(void) { return 0; }",
-    // A WebAssembly module named as text.
-    "notes.txt": Buffer.from([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]),
+    // An executable named as text.
+    "notes.txt": Buffer.from([
+      0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+      0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x3e, 0x00, 0x01, 0x00, 0x00, 0x00,
+    ]),
+    // A WebAssembly module, under any name, is wasm-module's.
+    "lib/core.bin": Buffer.from([
+      0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+    ]),
     Makefile: "all:\n\ttrue\n",
     "package.json": "{}",
     LICENSE: "MIT",

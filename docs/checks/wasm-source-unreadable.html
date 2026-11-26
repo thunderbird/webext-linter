@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAssembly text cannot be reviewed</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <!-- An addition under review: the red border marks the whole page as new. -->
+    <main class="page" style="border: 3px solid #d01c1c; border-radius: 6px">
+      <header class="check-header">
+        <h1>
+          WebAssembly text cannot be reviewed
+          <span class="badge error">error</span>
+        </h1>
+        <div class="check-id">wasm-source-unreadable</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        Each WebAssembly text file (<code>.wat</code>) in a source archive, one case per file.
+        A module the release build compiles from text is reviewed through that text, so the
+        text has to be the source the module is written in, not a disassembly of a compiled
+        module printed back as text.
+      </p>
+      <p>
+        Whether it is, the agent decides by reading it, in <code>settle</code>. The linter
+        keeps no rule of its own for what reads as written source: a disassembler prints
+        names where the module carries them, so neither names nor syntax tell a disassembly
+        from source written to be read. Comments saying what the code does, and names that
+        mean something, do.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A[".wat in the source archive"] --> C(["one case at the file"])
+  C --> S{"settle, the agent reads it:<br/>source written to be read?"}
+  S -- yes --> OK(["cleared"])
+  S -- "no: a disassembly" --> L(["reported: the review<br/>aborts late, unreviewable code"])
+
+  classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class L err;
+  class OK ok;
+  class C manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is told that the named WebAssembly text reads as a disassembly of a
+        compiled module, not as source written to be read. They are asked to ship the readable
+        source the module is written in, or to remove the module.
+      </div>
+
+      <div class="outcome">
+        <strong>It aborts the review late</strong>
+        This is code nobody can read, with the same reason as <code>minified-code</code>:
+        <code>unreviewable-code</code>. Every other check still runs; a reported case ends the
+        review before the reviewer is asked to install the add-on.
+      </div>
+
+      <p>
+        It runs in a source review only (<code>input: sca</code>), since only a source
+        archive has a build that compiles text. A readable <code>.wat</code> is read by the
+        agent in the sweeps, as any source is, and the module the build makes from it is the
+        build check's.
+      </p>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/wasm-source-unreadable.js</code> and its
+        entry in <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

@@ -11,17 +11,18 @@
 // (-> src/util/files.js fileKind, and the checks that ask it).
 
 import { fileTypeFromBuffer } from "file-type";
+import { withExperiment } from "../addon/store.js";
 
 /**
  * Each file of the artifact with the MIME type its magic bytes name. A file they name nothing
  * for - every text file among them - is left out, so a lookup answers undefined for it.
- * @param {{files: Iterable<[string, Buffer]>}} artifact  Its files: every file of an XPI, the
- *   source view of an archive.
+ * @param {object} artifact  Every file of an XPI, or of an archive: its source view and its
+ *   Experiment folder (withExperiment), so a binary there has its type too.
  * @returns {Promise<Map<string, string>>}
  */
 export async function contentTypesOf(artifact) {
   const types = new Map();
-  for (const [file, buf] of artifact.files) {
+  for (const [file, buf] of withExperiment(artifact)) {
     const found = await fileTypeFromBuffer(buf);
     if (found) {
       types.set(file, found.mime);

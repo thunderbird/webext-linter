@@ -40,7 +40,7 @@
         and media. An image, a video, a sound, a font or a PDF is told by its magic bytes (the
         npm package <code>file-type</code>), not by its name, so a <code>.png</code> that is no
         image is not let through, and a binary of any other type is a case whatever it is
-        called. An archive is <code>committed-build-artifact</code>'s.
+        called. An archive is <code>committed-build-artifact</code>'s<span style="text-decoration: underline 2px #d01c1c">, a WebAssembly module (told by its content type) <code>wasm-module</code>'s</span>.
       </p>
       <p>
         <strong>Every other file is a case.</strong> The agent clears it in
@@ -58,6 +58,7 @@ flowchart TD
   K -- "agent-read: .wat, C, C++" --> OK2(["no case: the agent reads it"])
   K -- "no code: text data, a licence,<br/>an image, video, sound or font" --> OK3(["no case"])
   K -- "an archive" --> S(["committed-build-artifact's"])
+  K -- "a WebAssembly module" --> S2(["wasm-module's"])
   K -- "unknown" --> G{"settle, the agent:<br/>does anything use it?"}
   G -- "no code, nothing uses it,<br/>or it only tells a build tool<br/>what to do" --> CL2(["cleared<br/>(a build tool: the build check<br/>judges the build)"])
   G -- "the add-on is built from it:<br/>compiled, copied, or a file<br/>of the XPI generated from it" --> C(["sent on to read-source,<br/>with a hint on how<br/>the build uses it"])
@@ -71,7 +72,9 @@ flowchart TD
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
   class ERR err;
   class OK,OK2,OK3,CL,CL2 ok;
-  class S skip;
+  class S,S2 skip;
+  classDef added stroke:#d01c1c,stroke-width:3px;
+  class S2 added;
   class C manual;
         </pre>
       </div>

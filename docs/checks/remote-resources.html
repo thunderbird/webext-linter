@@ -28,8 +28,9 @@
         <em>&lt;script&gt;</em>/<em>&lt;link&gt;</em>/<em>&lt;iframe&gt;</em>
         and media in HTML, remote <em>@import</em>/<em>url()</em> in CSS, remote
         <em>import()</em>/<em>importScripts()</em> and module imports, runtime
-        <em>&lt;script&gt;</em> injection, remote WASM, and a content security
-        policy that permits a remote script source. Every policy of the manifest
+        <em>&lt;script&gt;</em> injection, a WebAssembly module fetched from a
+        literal remote URL, and a content security policy that permits a remote
+        script source. Every policy of the manifest
         counts, a sandbox policy included (the MV3 <em>sandbox</em> key, or
         <em>sandbox.content_security_policy</em> in MV2): remote code is allowed
         nowhere, and the finding sits on the line of the policy that names the
@@ -38,6 +39,20 @@
         — a non-literal URL, or an inline <em>data:</em>/<em>blob:</em> script
         source — escalate with the offending file, so the reviewer judges whether the
         loaded code is remote.
+      </p>
+      <p>
+        WebAssembly needs its own lane: the extension CSP does not stop remote
+        module bytes, since <em>'wasm-unsafe-eval'</em> allows any bytes. Where a
+        module's bytes come from is read by the WebAssembly scan
+        (<em>src/parse/wasm-sites.js</em>), which also follows
+        <em>(await fetch(url)).arrayBuffer()</em> handed to
+        <em>instantiate</em>, <em>compile</em> or <em>new WebAssembly.Module</em>.
+        A literal remote URL is a finding. Every place in authored code, Experiment
+        code included, whose bytes the scan cannot place — a URL built at run time, bytes
+        passed through other functions — escalates, and the agent traces them:
+        bytes from a remote host are reported, bytes written into the code, made
+        at run time or read from a packaged file are cleared. Whether such a module
+        is harmless is <em>wasm-runtime-code</em>'s question, at the same place.
       </p>
       <p>
         One kind of remote load is not this check's: one inside an HTML or CSS file whose content matches a published
@@ -66,13 +81,14 @@
 flowchart TD
   A["A reference in HTML, CSS,<br/>JS, or the manifest CSP"] --> B{"Authored code in scope?<br/>non-authored JS skipped"}
   B -- "skipped JS<br/>(includes every vendored .js)" --> S([skip])
-  B -- yes --> C{"Definite remote load?<br/>remote script/link/iframe/media,<br/>@import/url, import/importScripts,<br/>script injection, WASM, or CSP host"}
+  B -- yes --> C{"Definite remote load?<br/>remote script/link/iframe/media,<br/>@import/url, import/importScripts,<br/>script injection, WebAssembly from<br/>a literal remote URL, or CSP host"}
   C -- yes --> V{"HTML/CSS file whose content<br/>matches a published<br/>upstream release?"}
   V -- yes --> DEC([left to vendored-remote-resources:<br/>ship the release as published?])
   V -- no --> ERR([ERROR: remote code loaded])
   C -- no --> D{"Statically resolvable<br/>to a bundled file?"}
   D -- yes --> OK([no finding — bundled load])
   D -- "no, undecidable URL or<br/>inline data:/blob: source" --> V2{"HTML file whose content<br/>matches a published<br/>upstream release?"}
+  D -- "no, WebAssembly bytes<br/>the scan cannot place" --> M
   V2 -- yes --> DEC
   V2 -- no --> M(["escalate — the reviewer decides whether<br/>the source is remote or packaged"])
 

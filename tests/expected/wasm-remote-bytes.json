@@ -1,0 +1,6 @@
+{
+  "_comment": "WebAssembly bytes fetched from a remote server, which the CSP does not stop ('wasm-unsafe-eval' allows any bytes). The literal remote URL in loadLiteral is a remote-resources finding, and wasm-runtime-code raises no case there. The URL loadBuilt joins from parts cannot be placed: remote-resources escalates it for the agent to trace, and wasm-runtime-code raises its black-box case at the same place. The golden pins both cases.",
+  "expect": {
+    "remote-resources": ["background.js:7"]
+  }
+}

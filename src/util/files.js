@@ -162,6 +162,9 @@ export const FILE_KIND = Object.freeze({
   AGENT_READ: "agent-read",
   /** An archive: ARCHIVE_EXTENSIONS, judged by committed-build-artifact and unused-files. */
   ARCHIVE: "archive",
+  /** A WebAssembly module, told by its content type, whatever its name: a binary nobody
+   *  reads, judged where it is run (src/checks/rules/wasm-module.js). */
+  WASM: "wasm",
   /** Text that is data, a file every project carries, or media or a PDF told by its
    *  content. */
   NO_CODE: "no-code",
@@ -183,6 +186,9 @@ export function fileKind(file, contentType) {
   const ext = extname(file);
   // What the bytes say outranks the name, except for text, which has no magic bytes: the few
   // text formats file-type names (XML, calendar, vCard, WebVTT) are judged by their name.
+  if (contentType === "application/wasm") {
+    return FILE_KIND.WASM;
+  }
   if (
     contentType &&
     (MEDIA_TYPES.has(contentType) ||

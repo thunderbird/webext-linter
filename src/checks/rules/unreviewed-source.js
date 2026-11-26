@@ -5,8 +5,8 @@
 // agent in the sweeps) nor known to be no code (text data, the files every project carries,
 // media told by their magic bytes) is a case. No list of languages is kept - what the review
 // does not read is everything src/util/files.js fileKind does not name - so a Go file, a shell
-// or Python script, a Makefile and a .wasm are all cases, whether the build runs them or not.
-// An archive is left to committed-build-artifact.
+// or Python script and a Makefile are all cases, whether the build runs them or not. An
+// archive is left to committed-build-artifact, a WebAssembly module to wasm-module.
 //
 // The agent screens each case in `settle` (`settle-verbs: [cleared, ask]`): it clears one that
 // is no code, unused, or only tells a build tool what to do, and sends on one the add-on is

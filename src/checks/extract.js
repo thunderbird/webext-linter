@@ -38,6 +38,7 @@ import { scanNetworkSinks } from "../parse/network-sinks.js";
 import { scanUnsafeHtml } from "../parse/unsafe-html.js";
 import { scanCoreSymbols } from "../parse/core-symbols.js";
 import { scanSyncXhr } from "../parse/sync-xhr.js";
+import { scanWasmSites } from "../parse/wasm-sites.js";
 import { scanDebugger } from "../parse/debugger-statement.js";
 import { scanAsyncOnMessage } from "../parse/async-onmessage.js";
 import { scanWebApiCalls, webApiSignatures } from "../parse/web-api-calls.js";
@@ -197,6 +198,7 @@ function extractSource(
   extracted.unsafeHtml = scanUnsafeHtml(src.code, src.lineOffset, parsed);
   extracted.coreSymbols = scanCoreSymbols(src.code, src.lineOffset, parsed);
   extracted.syncXhr = scanSyncXhr(src.code, src.lineOffset, parsed);
+  extracted.wasmSites = scanWasmSites(src.code, src.lineOffset, parsed);
   extracted.debuggerStmt = scanDebugger(src.code, src.lineOffset, parsed);
   extracted.asyncOnMessage = scanAsyncOnMessage(
     src.code,
@@ -248,6 +250,8 @@ export const unsafeHtmlOf = (src) => resultsOf(src).unsafeHtml;
 export const coreSymbolsOf = (src) => resultsOf(src).coreSymbols;
 /** @param {JsSource} src */
 export const syncXhrOf = (src) => resultsOf(src).syncXhr;
+/** @param {JsSource} src */
+export const wasmSitesOf = (src) => resultsOf(src).wasmSites;
 /** @param {JsSource} src */
 export const debuggerStmtOf = (src) => resultsOf(src).debuggerStmt;
 /** @param {JsSource} src */

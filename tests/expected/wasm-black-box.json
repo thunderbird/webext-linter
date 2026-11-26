@@ -1,0 +1,4 @@
+{
+  "_comment": "A WebAssembly module file with no source and no trusted release (tally.wasm), run by the background script with only its memory, its count only logged: wasm-module raises one case at tally.wasm (no trusted release), naming the place that loads it, and wasm-runtime-code raises none, since that place names the file. Cases only, so nothing is expected here; the golden pins the case.",
+  "expect": {}
+}

@@ -801,6 +801,9 @@ export async function auditIdentifiedLibraries(
   if (!vendor || !classified) {
     return;
   }
+  // A WebAssembly module identified as a release is a library like any other, so its
+  // release is audited too.
+  const identified = [...classified, ...addon.bundled.wasm];
   // Skip a release already recorded - as a declared dep / VENDOR entry
   // (vulnerabilities), or as a policy hit (blocked, which a BANNED library never adds
   // to vulnerabilities) - and collapse the same library bundled in several files to
@@ -811,7 +814,7 @@ export async function auditIdentifiedLibraries(
       (v) => `${v.name}@${v.version}`
     )
   );
-  for (const tag of classified) {
+  for (const tag of identified) {
     if (!tag.libraryId) {
       continue;
     }

@@ -1264,6 +1264,7 @@ test("verifyVendor: the OSV audit records a vulnerable pinned package", async ()
 test("auditIdentifiedLibraries: an undeclared identified library is OSV-audited", async () => {
   const addon = addonWith({ "vendor/lib.min.js": "LIBBYTES" }, store());
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "vendor/lib.min.js",
@@ -1310,6 +1311,58 @@ test("auditIdentifiedLibraries: an undeclared identified library is OSV-audited"
   ]);
 });
 
+// A WebAssembly module identified as a release is a library like any other: its release is
+// audited, anchored at the module file.
+test("auditIdentifiedLibraries: an identified WebAssembly module is OSV-audited", async () => {
+  const addon = addonWith({ "lib/sql-wasm.wasm": "\0asm" }, store());
+  addon.bundled = {
+    classified: [],
+    wasm: [
+      {
+        file: "lib/sql-wasm.wasm",
+        library: true,
+        libraryId: { name: "sql.js", version: "1.0.0" },
+      },
+      { file: "own.wasm", library: false }, // no release -> skipped
+    ],
+  };
+  const osv = {
+    vulns: [
+      {
+        id: "GHSA-wasm-wasm-wasm",
+        aliases: ["CVE-2024-1111"],
+        database_specific: { severity: "HIGH" },
+        affected: [
+          {
+            package: { ecosystem: "npm", name: "sql.js" },
+            ranges: [
+              {
+                type: "SEMVER",
+                events: [{ introduced: "0" }, { fixed: "1.2.0" }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  await auditIdentifiedLibraries(
+    addon,
+    seededNet({ osv: { query: { "sql.js@1.0.0": osv } } })
+  );
+  assert.deepEqual(addon.vendor.vulnerabilities, [
+    {
+      name: "sql.js",
+      version: "1.0.0",
+      ids: ["CVE-2024-1111"],
+      severity: "high",
+      fixed: ["1.2.0"],
+      file: "lib/sql-wasm.wasm",
+      token: "",
+    },
+  ]);
+});
+
 // Each release is audited at most once: the same library bundled in two files, or
 // one already flagged by verifyVendor as a declared dep / VENDOR entry, is neither
 // re-queried (a counted postJson) nor double-reported.
@@ -1332,6 +1385,7 @@ test("auditIdentifiedLibraries: dedupes by release across files and prior audits
     })
   );
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "a/jquery.min.js",
@@ -1377,6 +1431,7 @@ test("auditIdentifiedLibraries: dedupes by release across files and prior audits
 test("auditIdentifiedLibraries: an OSV 404 ends the run", async () => {
   const addon = addonWith({ "vendor/lib.min.js": "X" }, store());
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "vendor/lib.min.js",
@@ -1412,6 +1467,7 @@ const JQUERY_BLOCK = parseLibraryBlocks(
 test("blocklist: a banned identified library is recorded and skips the OSV query", async () => {
   const addon = addonWith({ "vendor/jquery.min.js": "X" }, store());
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "vendor/jquery.min.js",
@@ -1444,6 +1500,7 @@ test("blocklist: an unadvised identified library is recorded but still OSV-audit
   );
   const addon = addonWith({ "vendor/dompurify.js": "X" }, store());
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "vendor/dompurify.js",
@@ -1476,6 +1533,7 @@ test("blocklist: a declared-AND-bundled banned library is recorded once, not twi
     token: "jquery",
   });
   addon.bundled = {
+    wasm: [],
     classified: [
       {
         file: "vendor/jquery.min.js",

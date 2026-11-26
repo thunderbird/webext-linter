@@ -1,7 +1,8 @@
 // Every remote-load site in the add-on, gathered once and shared: the refs in HTML,
 // the url()/@import in CSS (in a .css file and inside a page), the import() /
-// importScripts() / injected-<script> hits in JS, and the manifest.json CSP's remote script
-// hosts. Two checks read this one result - remote-resources (what the developer ships)
+// importScripts() / injected-<script> hits in JS, the WebAssembly places whose bytes are
+// fetched from a remote server or cannot be placed (src/lib/wasm-places.js), and the
+// manifest.json CSP's remote script hosts. Two checks read this one result - remote-resources (what the developer ships)
 // and vendored-remote-resources (what an upstream release ships) - so the walk happens
 // once per review, the same "compute once, checks read it" pattern as getEvalScan /
 // getOutboundSinks.
@@ -22,6 +23,7 @@ import { scanCssRemoteRefs } from "../scan/css.js";
 import { remoteJsOf } from "../checks/extract.js";
 import { analyzeCsp } from "../scan/csp.js";
 import { nonAuthoredJs } from "./bundled.js";
+import { getWasmPlaces } from "./wasm-places.js";
 import { verifiedVendorSource } from "../vendor/resolve.js";
 import { trunc } from "./util.js";
 import { extname, HTML_EXTENSIONS } from "../util/files.js";
@@ -118,6 +120,34 @@ async function scan(ctx) {
     }
   }
 
+  // WebAssembly: where a module's bytes come from is the WebAssembly scan's. The CSP does not
+  // stop remote bytes ('wasm-unsafe-eval' allows any), so a literal remote fetch is a definite
+  // load, and bytes the scan cannot place are a reader's to trace. A trusted library's own
+  // code is skipped, as the JS lane skips it.
+  for (const place of (await getWasmPlaces(ctx)).places) {
+    if (!place.authored) {
+      continue;
+    }
+    const loc = { line: place.line, column: place.column };
+    if (place.bytes?.kind === "remote") {
+      out.definite.push({
+        file: place.file,
+        loc,
+        url: place.bytes.url,
+        upstream: null,
+        note: `remote-wasm ${trunc(place.bytes.url)}`,
+      });
+    } else if (place.bytes === null) {
+      out.undecidable.push({
+        file: place.file,
+        loc,
+        url: null,
+        upstream: null,
+        note: "compiles WebAssembly bytes the scan cannot trace",
+      });
+    }
+  }
+
   out.cspHosts = analyzeCsp(ctx.manifest?.json).remoteSites;
   return out;
 }
@@ -169,7 +199,6 @@ const REMOTE_JS = new Set([
   "remote-importscripts",
   "remote-script-src",
   "remote-script-html",
-  "remote-wasm",
 ]);
 
 // What each undecidable hit does, for the escalation evidence line.

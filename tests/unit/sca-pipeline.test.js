@@ -1999,6 +1999,18 @@ test("SCA --llm-review: the readability of the XPI is recorded, in an aborted re
       false,
       true,
     ],
+    // A WebAssembly module, told by its content type: one the release build made has its
+    // source only in the archive, so the XPI is not reviewable on its own.
+    [
+      "module, aborted",
+      {
+        ...READABLE_XPI,
+        "lib/m.wasm": Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]),
+      },
+      noPackage,
+      false,
+      true,
+    ],
   ]) {
     const xpi = tmpDir(xpiFiles);
     const src = tmpDir(srcFiles);

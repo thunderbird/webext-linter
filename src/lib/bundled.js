@@ -27,6 +27,8 @@ import {
   JS_EXTENSIONS,
   CSS_EXTENSIONS,
   CODE_EXTENSIONS,
+  fileKind,
+  FILE_KIND,
 } from "../util/files.js";
 import { fileIn, withExperiment } from "../addon/store.js";
 import { isVendored } from "../vendor/resolve.js";
@@ -56,15 +58,25 @@ import { isMinified, isMinifiedJs } from "./minified.js";
  *   package name matches the file's name; a mismatched not-popular match is
  *   discarded like a miss (a vendored copy inside an unrelated package - see
  *   src/lib/cdn-lookup.js). */
+/** @typedef {{file: string, library: boolean, libraryId?: LibraryId,
+ *   cdn?: {url: string, type?: string, popular?: boolean}}} WasmTag  A WebAssembly module
+ *   the add-on ships, not declared in its VENDOR file. A module is a binary, so nothing reads
+ *   its content: `library` is the one question asked of it, by the same content hash as a
+ *   script's (and later the jsDelivr lookup, src/lib/cdn-lookup.js), and `libraryId` names
+ *   the release it matched. Only a TRUSTED match sets it: a module from no trusted release
+ *   is judged as a black box (src/checks/rules/wasm-module.js), and naming an obscure
+ *   package as its source would vouch for nothing. */
 /** @typedef {{classified: BundleTag[], nonAuthored: Set<string>,
  *   untrusted: Array<{file: string, source?: string, name?: string, unreadable: boolean}>,
- *   inline?: object[]}} Bundled  `inline` is the per-site inline-script verdict, memoized
- *   at check time by classifyInlineScripts. */
+ *   wasm: WasmTag[], inline?: object[]}} Bundled  `inline` is the per-site inline-script
+ *   verdict, memoized at check time by classifyInlineScripts. `wasm` is the shipped
+ *   WebAssembly modules, kept apart from `classified`: the content questions asked there
+ *   (minified, obfuscated, readable) mean nothing for a binary. */
 
 /**
  * Classify the add-on's JS and CSS once: per-file library/minified/obfuscated tags
- * plus the not-the-developer's-source skip set. The result is stored on addon.bundled
- * (src/review/products.js).
+ * plus the not-the-developer's-source skip set, and identify its WebAssembly modules by
+ * their content hash. The result is stored on addon.bundled (src/review/products.js).
  *
  * `nonAuthored` is the VENDOR-file-declared third-party files plus any JS or CSS
  * tagged library / minified / obfuscated. The source-level finding scanners (the
@@ -85,14 +97,19 @@ import { isMinified, isMinifiedJs } from "./minified.js";
  * route, since the obfuscation detector is self-contained.
  *
  * @param {Addon} addon
- * @param {{libraryHashes?: Map<string, LibraryId>}} [opts]
+ * @param {{libraryHashes?: Map<string, LibraryId>,
+ *   contentTypes?: Map<string, string>}} [opts]  `contentTypes`: each file's MIME type from
+ *   its magic bytes (src/lib/content-types.js), which tells a WebAssembly module.
  *   libraryHashes: the known-library `sha256 -> {name, version}` map - a file whose
  *   raw hash is a key is tagged `library` (and identified). Empty map = nothing
  *   recognized.
  * @returns {Bundled}
  */
-export function classifyBundled(addon, { libraryHashes = new Map() } = {}) {
-  return assembleBundled(classifyFiles(addon, { libraryHashes }));
+export function classifyBundled(
+  addon,
+  { libraryHashes = new Map(), contentTypes = new Map() } = {}
+) {
+  return assembleBundled(classifyFiles(addon, { libraryHashes, contentTypes }));
 }
 
 // Below this, the LIBRARY and OBFUSCATION questions are not worth asking: too small to
@@ -108,12 +125,18 @@ export const MIN_CLASSIFY_BYTES = 1024;
  * obfuscated non-authored seed. `tag.obfuscation` is the final verdict here - the
  * detector is structural, so there is no later AST correction.
  * @param {Addon} addon
- * @param {{libraryHashes?: Map<string, LibraryId>}} [opts]
- * @returns {{classified: BundleTag[], nonAuthored: Set<string>}}
+ * @param {{libraryHashes?: Map<string, LibraryId>,
+ *   contentTypes?: Map<string, string>}} [opts]  `contentTypes`: each file's MIME type from
+ *   its magic bytes (src/lib/content-types.js), which tells a WebAssembly module.
+ * @returns {{classified: BundleTag[], nonAuthored: Set<string>, wasm: WasmTag[]}}
  */
-function classifyFiles(addon, { libraryHashes = new Map() } = {}) {
+function classifyFiles(
+  addon,
+  { libraryHashes = new Map(), contentTypes = new Map() } = {}
+) {
   const classified = [];
   const nonAuthored = new Set();
+  const wasm = [];
   for (const [file, buf] of withExperiment(addon)) {
     const ext = extname(file);
     // A vendored file (an exact VENDOR entry OR a file under a vendored folder) is
@@ -121,6 +144,22 @@ function classifyFiles(addon, { libraryHashes = new Map() } = {}) {
     const vend = isVendored(addon.vendor, file);
     if (vend) {
       nonAuthored.add(file);
+    }
+    // A WebAssembly module is identified, never read: by the same content hash a script is,
+    // so a published release is told from one no release vouches for. It is told by its
+    // content type, whatever its name. A declared one is vouched for by its VENDOR source
+    // instead.
+    if (
+      fileKind(file, contentTypes.get(file) ?? null) === FILE_KIND.WASM &&
+      !vend
+    ) {
+      const libraryId = libraryHashes.get(rawSha256(buf));
+      wasm.push(
+        libraryId
+          ? { file, library: true, libraryId }
+          : { file, library: false }
+      );
+      continue;
     }
     if ((!JS_EXTENSIONS.has(ext) && !CSS_EXTENSIONS.has(ext)) || vend) {
       continue;
@@ -152,21 +191,21 @@ function classifyFiles(addon, { libraryHashes = new Map() } = {}) {
       nonAuthored.add(file);
     }
   }
-  return { classified, nonAuthored };
+  return { classified, nonAuthored, wasm };
 }
 
 /**
- * Finalize the classification into a Bundled: the classified tags and non-authored set
- * from classifyFiles, plus the empty `untrusted` list. Pure, no parse.
- * @param {{classified: BundleTag[], nonAuthored: Set<string>}} byteResult  From
- *   classifyFiles.
+ * Finalize the classification into a Bundled: the classified tags, the non-authored set and
+ * the WebAssembly modules from classifyFiles, plus the empty `untrusted` list. Pure, no parse.
+ * @param {{classified: BundleTag[], nonAuthored: Set<string>, wasm: WasmTag[]}} byteResult
+ *   From classifyFiles.
  * @returns {Bundled}
  */
-function assembleBundled({ classified, nonAuthored }) {
+function assembleBundled({ classified, nonAuthored, wasm }) {
   // `untrusted` is filled later (cdn-lookup.js, applyUnverifiedVendor) for an
   // identified-but-not-popular library: known by content, but not confirmed
   // widely used, so NOT in the trusted/exempt family - see markUntrusted.
-  return { classified, nonAuthored, untrusted: [] };
+  return { classified, nonAuthored, untrusted: [], wasm };
 }
 
 // Every outcome that leaves a declared file unverified. The verdicts that REJECT -

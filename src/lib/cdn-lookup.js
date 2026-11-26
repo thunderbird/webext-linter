@@ -86,7 +86,8 @@ export function cdnUrl({ type, name, version, file }) {
  * untrusted when its package name matches the bundled file's name, and discarded like a
  * miss when it does not (a copy vendored inside an unrelated package - see the header).
  * Mutates the tags in `addon.bundled.classified` and the `nonAuthored` set in
- * place. Must run AFTER classifyBundled (Mozilla hashes) and BEFORE auditIdentifiedLibraries,
+ * place, and asks the same of each WebAssembly module (`addon.bundled.wasm`), which only a
+ * popular hit vouches for. Must run AFTER classifyBundled (Mozilla hashes) and BEFORE auditIdentifiedLibraries,
  * so a CDN match is OSV-audited like any other identified library.
  *
  * @param {Addon} addon
@@ -109,6 +110,25 @@ export async function resolveCdnLibraries(
   const nonAuthored = addon.bundled.nonAuthored;
   const cache = loadCache(cacheDir);
   let dirty = false;
+  // The release a file's exact bytes are, or null: from the cache, else asked of jsDelivr.
+  // Only a hit is kept (see the header).
+  const hitFor = async (buf) => {
+    const hash = rawSha256(buf);
+    const entry = Object.prototype.hasOwnProperty.call(cache, hash)
+      ? cache[hash]
+      : undefined;
+    if (isCachedHit(entry)) {
+      return entry;
+    }
+    // Not asked yet, or an entry this cache does not answer with (a seeded response, an
+    // older version's miss, a corrupt or foreign value): asked again.
+    const { hit } = await lookupHash(net, hash, seededResponse(entry));
+    if (hit) {
+      cache[hash] = hit;
+      dirty = true;
+    }
+    return hit ?? null;
+  };
 
   for (const tag of classified) {
     // Never CDN-identify an already-recognized library or an obfuscated file - the
@@ -138,28 +158,7 @@ export async function resolveCdnLibraries(
     if (!tag.minified && buf.length < CDN_LOOKUP_READABLE_MIN_BYTES) {
       continue;
     }
-    const hash = rawSha256(buf);
-
-    let hit;
-    const entry = Object.prototype.hasOwnProperty.call(cache, hash)
-      ? cache[hash]
-      : undefined;
-    if (isCachedHit(entry)) {
-      hit = entry;
-    } else {
-      // Not asked yet, or an entry this cache does not answer with (a seeded response, an
-      // older version's miss, a corrupt or foreign value): asked again. Only a hit is kept.
-      const { hit: looked } = await lookupHash(
-        net,
-        hash,
-        seededResponse(entry)
-      );
-      hit = looked ?? null;
-      if (hit) {
-        cache[hash] = hit;
-        dirty = true;
-      }
-    }
+    const hit = await hitFor(buf);
     if (!hit) {
       continue;
     }
@@ -176,11 +175,11 @@ export async function resolveCdnLibraries(
     // The run's memo is shared with the vendor step rather than kept here: both ask
     // about packages, per FILE, against a host that refuses a burst - so what
     // matters is that a package is asked about once per REVIEW, not once per asker.
-    const src =
-      hit.type === "gh"
-        ? { kind: "github", repo: hit.name }
-        : { kind: "npm", pkg: hit.name };
-    const popular = await isPopular(src, net, addon.vendor?.popularity);
+    const popular = await isPopular(
+      sourceOf(hit),
+      net,
+      addon.vendor?.popularity
+    );
     if (!popular && !packageMatchesFile(hit.name, tag.file)) {
       // A not-popular package whose name does not match the file is not "the
       // upstream" of that file - it merely republishes the same bytes (a vendored
@@ -221,9 +220,42 @@ export async function resolveCdnLibraries(
     }
   }
 
+  // A WebAssembly module: the same lookup and the same popularity bar, but only a POPULAR
+  // release vouches for it. A module is never read, so naming an obscure package as its
+  // source would vouch for nothing: an identified but untrusted module is judged as a black
+  // box like any other (src/checks/rules/wasm-module.js). The size floor is the one above.
+  for (const tag of addon.bundled.wasm) {
+    const buf = tag.library ? null : addon.files.get(tag.file);
+    if (!buf || buf.length < MIN_CLASSIFY_BYTES) {
+      continue;
+    }
+    const hit = await hitFor(buf);
+    if (
+      !hit ||
+      !(await isPopular(sourceOf(hit), net, addon.vendor?.popularity))
+    ) {
+      continue;
+    }
+    tag.library = true;
+    tag.libraryId = { name: hit.name, version: hit.version };
+    tag.cdn = { url: cdnUrl(hit), type: hit.type, popular: true };
+    debug(`CDN-identified ${tag.file} as ${hit.name}@${hit.version}`);
+  }
+
   if (dirty) {
     saveCache(cacheDir, cache);
   }
+}
+
+/**
+ * The package a lookup hit names, as the popularity check takes it.
+ * @param {CdnHit} hit
+ * @returns {{kind: "github", repo: string} | {kind: "npm", pkg: string}}
+ */
+function sourceOf(hit) {
+  return hit.type === "gh"
+    ? { kind: "github", repo: hit.name }
+    : { kind: "npm", pkg: hit.name };
 }
 
 /**

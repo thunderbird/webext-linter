@@ -2,7 +2,7 @@
 
 Thank you for your submission. We appreciate the effort you’ve put into creating this add-on. However, it cannot be accepted and hosted on addons.thunderbird.net in its current form. The following findings caused the submission to be rejected:
 
-1) A resource is loaded from a remote source. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
+1) A resource is loaded from a remote source. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
  - bg.js:1 - https://cdn.example.invalid/payload.js
  - bg.js:2 - https://cdn.example.invalid/m.wasm
 
@@ -36,12 +36,13 @@ An example can be found here: https://github.com/thunderbird/webext-examples/tre
  - manifest.json
 
 3) Remote resources: Check by hand where this location loads its resource from:
-   a script, style, frame or media reference the scan could not resolve. Every
-   resource must be bundled with the add-on so it can be reviewed, and anything
-   fetched from a remote host is not allowed. Report it unless you can point at
-   the bundled file it loads.
+   a script, style, frame or media reference the scan could not resolve, or the
+   bytes of a WebAssembly module. Every resource must be bundled with the add-on
+   so it can be reviewed, and anything fetched from a remote host is not
+   allowed. Report it unless you can point at the bundled file it loads, or at
+   the add-on code that makes the bytes.
 Suggested verdict: error
-Suggested response: A resource is loaded from a remote source. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
+Suggested response: A resource is loaded from a remote source. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed.
  - popup.html:5
 
 4) User-data exfiltration: Report a location below where the user's sensitive

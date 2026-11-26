@@ -91,6 +91,8 @@
       "remote-resources",
       "vendored-remote-resources",
       "remote-eval",
+      "wasm-module",
+      "wasm-runtime-code",
       "data-exfiltration",
       "unacceptable-package-content",
       "shipped-icon-trademark-imitation"
@@ -354,7 +356,7 @@
       "item": "https://cdn.example.com/remote.js",
       "hint": null,
       "artifact": "XPI",
-      "message": "A resource is loaded from a remote source. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed."
+      "message": "A resource is loaded from a remote source. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed."
     },
     {
       "ruleId": "unused-files",
@@ -377,7 +379,7 @@
       "item": "https://fonts.example.com/font.css",
       "hint": null,
       "artifact": "XPI",
-      "message": "A resource is loaded from a remote source. Every resource - script, style, frame, and media - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed."
+      "message": "A resource is loaded from a remote source. Every resource - script, style, frame, media, and WebAssembly module - must be bundled with the add-on so it can be reviewed. Remote sources are not allowed."
     }
   ]
 }

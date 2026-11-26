@@ -1,10 +1,11 @@
 // The add-on must bundle everything it loads. This check reports what the DEVELOPER
 // ships: a definite remote load - <script>/<link>/<iframe>/media in HTML, @import/url()
-// in CSS, import()/importScripts()/module imports, runtime <script> injection, remote
-// WASM, or a manifest.json policy permitting a remote script source, a sandbox policy
-// included - is a finding.
+// in CSS, import()/importScripts()/module imports, runtime <script> injection, a
+// WebAssembly module fetched from a literal remote URL, or a manifest.json policy permitting
+// a remote script source, a sandbox policy included - is a finding.
 // A site the scan cannot resolve (a non-literal URL, an inline data:/blob: script
-// source) escalates for a reader of the code to settle.
+// source, WebAssembly bytes the scan cannot place) escalates for a reader of the code to
+// settle.
 //
 // A remote load inside a file whose content matched a published upstream release is a
 // DIFFERENT question - it is that release's line, not the developer's - and belongs to

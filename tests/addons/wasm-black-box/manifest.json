@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Word Tally",
+  "version": "1.0",
+  "description": "Counts the words of a text in WebAssembly.",
+  "background": { "scripts": ["background.js"] },
+  "icons": { "16": "icon.png", "48": "icon.png" }
+}

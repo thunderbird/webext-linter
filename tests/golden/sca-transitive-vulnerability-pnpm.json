@@ -59,6 +59,7 @@
       "missing-library",
       "find-lib-on-cdn",
       "minified-code",
+      "wasm-source-unreadable",
       "untrusted-minified-library",
       "untrusted-library",
       "unpopular-source-dependency",
@@ -114,6 +115,8 @@
       "remote-resources",
       "vendored-remote-resources",
       "remote-eval",
+      "wasm-module",
+      "wasm-runtime-code",
       "data-exfiltration",
       "unacceptable-package-content",
       "shipped-icon-trademark-imitation"

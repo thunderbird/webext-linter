@@ -200,19 +200,28 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
     };
   });
 
+  // Each artifact's content types: the MIME type each file's magic bytes name. The
+  // classification reads them to tell a WebAssembly module, and ctx.contentTypes() hands them
+  // to the checks.
+  const xpiTypes = stage(null, [], () => contentTypesOf(xpi));
+  const scaTypes = stage(null, [], () => contentTypesOf(archive));
+
   // THE SHIPPED XPI: in an XPI review its vendor reading first, which DISCOVERS the vendored
   // files the classification then marks non-authored; in a source review the classification
   // alone.
   const xpiClassified = stage(
     "Verifying vendored libraries",
-    [libraries],
+    [libraries, xpiTypes],
     async () => {
       const { libraryHashes, libraryBlocks } = await libraries();
       if (!sca) {
         xpi.vendor = resolveVendor({ addon: xpi });
         await verifyVendor(xpi, net, libraryBlocks);
       }
-      xpi.bundled = classifyBundled(xpi, { libraryHashes });
+      xpi.bundled = classifyBundled(xpi, {
+        libraryHashes,
+        contentTypes: await xpiTypes(),
+      });
     }
   );
   const xpiIdentified = stage(
@@ -245,11 +254,14 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
   );
   const scaClassified = stage(
     "Auditing source dependencies",
-    [scaVendored],
+    [scaVendored, scaTypes],
     async () => {
       const { libraryHashes, libraryBlocks } = await libraries();
       await verifyScaDependencies(archive, net, libraryBlocks);
-      archive.bundled = classifyBundled(archive, { libraryHashes });
+      archive.bundled = classifyBundled(archive, {
+        libraryHashes,
+        contentTypes: await scaTypes(),
+      });
     }
   );
   const scaIdentified = stage(
@@ -296,7 +308,6 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
       const usages = stage(null, [], async () =>
         deriveApiUsages(await parsed(artifact))
       );
-      const types = stage(null, [], () => contentTypesOf(artifact));
       sets.set(artifact, {
         vendor: async () => {
           if (artifact !== target) {
@@ -323,7 +334,7 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
           }
           return scaLockInstalls();
         },
-        contentTypes: () => types(),
+        contentTypes: () => (artifact === xpi ? xpiTypes() : scaTypes()),
       });
     }
     return sets.get(artifact);

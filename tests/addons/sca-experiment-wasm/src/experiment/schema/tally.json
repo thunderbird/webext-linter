@@ -1,0 +1,13 @@
+[
+  {
+    "namespace": "tally",
+    "functions": [
+      {
+        "name": "count",
+        "type": "function",
+        "async": true,
+        "parameters": [{ "name": "text", "type": "string" }]
+      }
+    ]
+  }
+]

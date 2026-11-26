@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAssembly module</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <!-- An addition under review: the red border marks the whole page as new. -->
+    <main class="page" style="border: 3px solid #d01c1c; border-radius: 6px">
+      <header class="check-header">
+        <h1>WebAssembly module <span class="badge error">error</span></h1>
+        <div class="check-id">wasm-module</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        Each WebAssembly module file of the reviewed artifact, one case per file. A module is
+        a binary nobody reads. It can act only through what the add-on's code hands it when it
+        is run, and it matters only through what it returns. So the agent judges it where it
+        is run, from the code around it, never from its bytes.
+      </p>
+      <p>
+        It reads the artifact under review: the <code>.xpi</code> in an <code>.xpi</code>
+        review, the archive in a source review. A file is a module by its content type
+        (<code>application/wasm</code>), whatever its name.
+      </p>
+      <ul>
+        <li>
+          <strong>A trusted release raises no case:</strong> its bytes are in the known-library
+          hash list or a popular package on jsDelivr, or match its verified VENDOR source. Its
+          module and its published glue are trusted, as a recognised JavaScript library is. The
+          same holds in a source review, which reads a VENDOR file too.
+        </li>
+        <li>
+          <strong>Every other module is a case, a black box:</strong> a module committed to a
+          source archive that nothing above vouches for is one too, like any other byte stream.
+          The case names the places that name its file.
+        </li>
+      </ul>
+      <p><strong>The black-box rules.</strong> The agent clears a module only if all of them hold:</p>
+      <ol start="0">
+        <li>
+          <strong>No full access:</strong> nothing handed to it reaches a global or an API by a
+          name the module passes (<code>globalThis[name](arg)</code>, Go's
+          <code>syscall/js</code>, Emscripten's emval). Through such a function it can do
+          anything the add-on can, and the extension CSP does not stop that. No list of such
+          functions is kept; the agent reads what the module is handed.
+        </li>
+        <li>
+          <strong>Only harmless things go in:</strong> its memory, numbers, and functions that
+          compute a value or log an error and are harmless whatever argument it passes. A
+          function that runs code from a string (<code>eval</code>, <code>new Function</code>,
+          a code-string timer) is not harmless, even where the CSP would stop it at run time:
+          reporting it tells the developer why the add-on would not work, rather than leaving
+          them to find out.
+        </li>
+        <li>
+          <strong>Into the page or the add-on's UI only as text:</strong> a page through
+          elements made one by one, <code>textContent</code>, or <code>setHTML()</code> with a
+          configuration that keeps no element or attribute carrying a URL; the add-on's UI (a
+          badge, a title, a notification) as plain text. Every route counts, a fallback
+          included.
+        </li>
+        <li><strong>Never a URL,</strong> in CSS neither.</li>
+        <li>
+          <strong>Never off the machine:</strong> not to another add-on, a native application
+          or a download. Storing it, locally or synced, is fine; what is read back is held to
+          these same rules.
+        </li>
+        <li>
+          <strong>Never a decision:</strong> it decides no action, nor whether or when
+          something is sent.
+        </li>
+      </ol>
+      <p>
+        Output
+        that goes into a message leaving the machine (written by the user or sent by the add-on
+        itself) or onto the clipboard breaks no rule above, but text can carry content the user
+        does not see. The agent sends such a case on to the reviewer (<code>ask</code>), with a
+        hint on where the output goes; the reviewer runs the add-on and looks at that text.
+      </p>
+      <p>
+        A module that is no file of the artifact is <code>wasm-runtime-code</code>'s: bytes
+        written into the code, or made at run time. A module the release build makes raises no
+        case: its source is reviewed. A module Experiment code runs is judged as any other, where
+        it runs. A locked npm dependency raises no case: a source review never reads
+        <code>node_modules</code>, and the lock and the dependency audit stand for it.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["a module file of the artifact<br/>(told by its content type)"] --> TR{"a trusted release?"}
+  TR -- yes --> N(["no case"])
+  TR -- no --> C(["one case at the file:<br/>the places that name its file"])
+  C --> L{"settle, the agent:<br/>where does the add-on run it?"}
+  L -- "nowhere" --> CL(["cleared<br/>(unused-files reports it in the XPI)"])
+  L -- "at one or more places" --> F{"Is it handed anything that reaches<br/>a global or an API by a name it passes?"}
+  F -- yes --> R(["reported"])
+  F -- no --> B1{"black box: does it break rules 1-5?<br/>harmful input, output as markup or a URL,<br/>off the machine, deciding an action"}
+  B1 -- yes --> R
+  B1 -- no --> B2{"Does its output go into a message<br/>leaving the machine, or onto the clipboard?"}
+  B2 -- no --> CL
+  B2 -- yes --> AS(["ask: the reviewer looks at the text<br/>(the hint says where it goes)"])
+  AS -- "hidden content" --> R
+  AS -- "nothing unexpected" --> CL
+
+  classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class R err;
+  class CL,N ok;
+  class C,AS manual;
+        </pre>
+      </div>
+      <p>
+        One judgment per module, however many places run it. The agent does not read or disassemble the module, since a module is judged by
+        what it is able to do. One harmful function handed to a black box is enough to report
+        it.
+      </p>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        A case answered <code>reported</code> becomes an error finding. The advice depends on
+        the submission:
+        <ul>
+          <li>
+            <strong>An <code>.xpi</code> submission:</strong> the response states the black-box
+            rules; a module that does more than compute must be a published release of a widely
+            used package, declared in the VENDOR file.
+          </li>
+          <li>
+            <strong>A source submission:</strong> do not commit the module. Commit its source,
+            in WebAssembly text, C or C++, and have the release build compile it with the npm
+            packages wabt or @yowasp/clang: a module built that way is reviewed through its
+            source. Or take it from a dependency the lock file pins.
+          </li>
+        </ul>
+      </div>
+
+      <div class="outcome">
+        <strong>It aborts the review late</strong>
+        A reported module is code nobody can review, the same reason as
+        <code>minified-code</code>: <code>unreviewable-code</code>.
+      </div>
+
+      <p>
+        A vulnerable identified module is reported by the dependency vulnerability checks. A
+        <code>.wat</code> that is a disassembly is reported by
+        <code>wasm-source-unreadable</code>.
+      </p>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/wasm-module.js</code>,
+        <code>src/lib/wasm-places.js</code>, and its entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "_comment": "An Experiment reviewed with --allow-experiments. Its parent script instantiates a WebAssembly module (tally.wasm, through context.extension.rootURI.resolve), and its WebExtension code runs counter.wasm. WebAssembly is judged where it runs, Experiment code included, so nothing rejects the review: wasm-module raises one case for each module file, and wasm-runtime-code raises one for the Experiment's place, whose bytes the scan cannot place. Cases only, so nothing is expected here. The golden pins the cases.",
+  "options": {
+    "--allow-experiments": true
+  },
+  "expect": {}
+}

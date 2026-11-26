@@ -93,6 +93,7 @@ import { experimentApiMembers } from "./lib/experiments.js";
 import { experimentVerdict } from "./experiments/verify.js";
 import { debug, progress, report, writeToStdout, FEED } from "./util/log.js";
 import { DEFAULT_CACHE, SOURCES_CACHE } from "./config.js";
+import { fileKind, FILE_KIND } from "./util/files.js";
 import { rethrowIfFatal, wiringError } from "./lib/errors.js";
 import { reviewData } from "./review/products.js";
 import { LOCK_AUDIT_LISTS, vulnerabilityCounts } from "./build-check/audit.js";
@@ -1055,12 +1056,20 @@ export async function populateCtx(opts, work, build) {
 const SCA_NOT_NEEDED_CHECK = "sca-not-needed";
 
 /**
- * Whether the built XPI could be reviewed on its own: no file or inline script in it is
- * minified first-party code, obfuscated, or an untrusted minified library.
+ * Whether the built XPI could be reviewed on its own: it holds no WebAssembly module, and no
+ * file or inline script in it is minified first-party code, obfuscated, or an untrusted
+ * minified library. Any module counts, trusted or not: one the release build made has its
+ * source only in the archive, which a review of the XPI alone would drop.
  * @param {import("./checks/registry.js").RunContext} xpiCtx  The built XPI's ctx.
  * @returns {Promise<boolean>}
  */
 async function readableXpi(xpiCtx) {
+  const contentTypes = await xpiCtx.contentTypes();
+  for (const file of xpiCtx.artifact.files.keys()) {
+    if (fileKind(file, contentTypes.get(file) ?? null) === FILE_KIND.WASM) {
+      return false;
+    }
+  }
   for (const c of await classifyAddonJs(xpiCtx)) {
     if (
       c.obfuscation.fail ||

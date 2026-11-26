@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Experiment Tally",
+  "version": "1.0",
+  "background": { "scripts": ["background.js"] },
+  "browser_specific_settings": { "gecko": { "strict_max_version": "140.*" } },
+  "experiment_apis": {
+    "tally": {
+      "schema": "experiment/schema/tally.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "script": "experiment/parent/ext-tally.js",
+        "paths": [["tally"]]
+      }
+    }
+  },
+  "icons": { "16": "icon.png", "48": "icon.png" }
+}

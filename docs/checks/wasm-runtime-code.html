@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WebAssembly that is no module file</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <!-- An addition under review: the red border marks the whole page as new. -->
+    <main class="page" style="border: 3px solid #d01c1c; border-radius: 6px">
+      <header class="check-header">
+        <h1>WebAssembly that is no module file <span class="badge error">error</span></h1>
+        <div class="check-id">wasm-runtime-code</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        Each place the reviewed artifact's code runs a WebAssembly module that is no module
+        file of it, one case per place. The extension CSP does not stop such a module:
+        <code>'wasm-unsafe-eval'</code> allows bytes from the code as it allows a file.
+      </p>
+      <p>
+        The scan finds every call that compiles or instantiates a module
+        (<code>WebAssembly.instantiate</code>, <code>instantiateStreaming</code>,
+        <code>compile</code>, <code>compileStreaming</code>, <code>new WebAssembly.Module</code>,
+        <code>new WebAssembly.Instance</code>), and reads where the bytes it is handed come
+        from:
+      </p>
+      <ul>
+        <li>
+          <strong>A module file named by its file name</strong>
+          (<code>fetch("x.wasm")</code>, <code>runtime.getURL("x.wasm")</code>,
+          <code>new URL("x.wasm", import.meta.url)</code>): no case here, since
+          <code>wasm-module</code> judges that file. In a source review a path the archive
+          does not hold is a module the release build makes, and is no case either: its source
+          is reviewed.
+        </li>
+        <li>
+          <strong>Bytes written into the code</strong>, an array of numbers or a module in
+          base64: a case.
+        </li>
+        <li>
+          <strong>A module compiled elsewhere</strong> (<code>new WebAssembly.Instance</code>):
+          no case. It is judged at the place its bytes were compiled, where the agent follows
+          it to every place it is instantiated.
+        </li>
+        <li>
+          <strong>Anything else</strong>, bytes the scan cannot place: a case. The agent first
+          decides whether they are one of the artifact's module files or, in a source review, a
+          module the release build makes, and clears it if so.
+        </li>
+      </ul>
+      <p>
+        A place in Experiment code is judged as any other. A place in a trusted library's own
+        code is no case:
+        the library is trusted, its modules with it, as a recognised JavaScript library is.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["a place that compiles or<br/>instantiates WebAssembly"] --> K{"where do its bytes come from?"}
+  K -- "a module file of the artifact,<br/>by its file name" --> W(["wasm-module's"])
+  K -- "a module compiled elsewhere" --> E(["judged where it was compiled"])
+  K -- "source review: a path the<br/>archive does not hold" --> BU(["made by the release build:<br/>no case, its source is reviewed"])
+  K -- "a literal remote URL" --> RM(["remote-resources' finding"])
+  K -- "bytes in the code, or unknown" --> C(["one case at the place"])
+  C --> T{"settle, the agent:<br/>one of the module files, or<br/>made by the release build?"}
+  T -- yes --> CL(["cleared"])
+  T -- "from a remote host" --> CL
+  T -- "no: a black box" --> F{"Is it handed anything that reaches<br/>a global or an API by a name it passes?"}
+  F -- yes --> R(["reported"])
+  F -- no --> B1{"does it break rules 1-5?<br/>harmful input, output as markup or a URL,<br/>off the machine, deciding an action"}
+  B1 -- yes --> R
+  B1 -- no --> B2{"Does its output go into a message<br/>leaving the machine, or onto the clipboard?"}
+  B2 -- no --> CL
+  B2 -- yes --> AS(["ask: the reviewer looks at the text<br/>(the hint says where it goes)"])
+  AS -- "hidden content" --> R
+  AS -- "nothing unexpected" --> CL
+
+  classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class R err;
+  class CL ok;
+  class W,E,BU,RM skip;
+  class C,AS manual;
+        </pre>
+      </div>
+      <p>
+        The black-box rules are <code>wasm-module</code>'s, and so is the <code>ask</code> for
+        output in an outgoing message or on the clipboard. The black box never looks at the
+        bytes, so it holds for bytes written into the code or made at run time. Bytes fetched
+        from a remote server are remote code, <code>remote-resources</code>' question: a
+        literal remote URL raises no case here, and bytes the scan cannot place are a
+        <code>remote-resources</code> case at the same place, which traces where they come
+        from. Where the agent's trace here ends at a remote host, it clears this case.
+      </p>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        A case answered <code>reported</code> becomes an error finding. The response states the
+        black-box rules. In a source review it asks the developer to have the release build
+        compile the module from its source in the archive (WebAssembly text, C or C++, with
+        wabt or @yowasp/clang), which is reviewed through its source, or to take it from a
+        dependency the lock file pins.
+      </div>
+
+      <div class="outcome">
+        <strong>It aborts the review late</strong>
+        A reported module is code nobody can review: <code>unreviewable-code</code>.
+      </div>
+
+      <p class="source-note">
+        Source of truth: <code>src/checks/rules/wasm-runtime-code.js</code>,
+        <code>src/parse/wasm-sites.js</code>, <code>src/lib/wasm-places.js</code>, and its
+        entry in <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

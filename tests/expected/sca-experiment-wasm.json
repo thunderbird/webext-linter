@@ -1,0 +1,6 @@
+{
+  "_comment": "A source code submission whose Experiment folder (--sca-experiments experiment) instantiates a WebAssembly module and holds tally.wasm. WebAssembly is judged where it runs, Experiment code included, so nothing rejects the review. The source review reads the Experiment folder's files with the rest: wasm-module raises a case for experiment/tally.wasm, and wasm-runtime-code one for the place, whose bytes the scan cannot place. Cases only, so nothing is expected here. The golden pins the cases.",
+  "options": { "--allow-experiments": true },
+  "sca": { "experimentsFolder": "experiment" },
+  "expect": {}
+}
