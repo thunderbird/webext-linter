@@ -67,10 +67,12 @@ test("the work folder's names are bare and fixed", () => {
       build: "/w/build.md",
       buildIssues: "/w/build-issues.md",
       buildCopy: "/w/build",
+      prompts: "/w/.review/prompts",
     }
   );
   assert.equal(work.sweep("XPI"), "/w/.review/sweep-xpi.answers.json");
   assert.equal(work.sweep("SCA"), "/w/.review/sweep-sca.answers.json");
+  assert.equal(work.prompt("03"), "/w/.review/prompts/03.md");
 });
 
 // A folder the linter made is that folder or it is not, and the three ways it is not are one

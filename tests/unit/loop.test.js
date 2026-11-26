@@ -323,8 +323,27 @@ function pass(made, reg = REGISTRY) {
   return issuedPrompt(made, value, text, reg);
 }
 
+/**
+ * A printed prompt without the two lines that name its saved file, first and last, which
+ * every prompt carries (src/review/issue.js) and which the tests of what a prompt SAYS look
+ * past. Whatever was printed before the prompt (the verdicts applied) is kept.
+ * @param {string} text
+ * @returns {string}
+ */
+function withoutSavedLines(text) {
+  return text
+    .split("\n")
+    .filter(
+      (line) =>
+        !line.startsWith("This is prompt ") &&
+        !line.startsWith("This prompt is saved in ")
+    )
+    .join("\n");
+}
+
 /** What a pass issued, read off the record it wrote, the answers file and the prompt. */
-function issuedPrompt(made, value, text, reg) {
+function issuedPrompt(made, value, printedText, reg) {
+  const text = withoutSavedLines(printedText);
   const texts = reg.llmPhases();
   const closing = value.issued === "close";
   const phase = closing
@@ -340,6 +359,8 @@ function issuedPrompt(made, value, text, reg) {
       ? []
       : JSON.parse(fs.readFileSync(reviewFileOf(made.work), "utf8")).entries,
     text,
+    // What was printed, the lines naming the saved file included.
+    raw: printedText,
     steps: closing ? steps : steps.slice(0, -1),
     preamble: preambleIn(text, reg),
   };
@@ -1780,6 +1801,70 @@ function driveLoop(made, answer, reg = REGISTRY) {
 
 /** Whether a settled review was aborted, early or late. */
 const aborted = (settled) => Boolean(settled.exits.late);
+
+// Every prompt is saved as its own numbered file before it is printed, the closing one
+// included, and names that file at its first and its last line - one at each end, because an
+// agent's filter keeps one end or the other. The file holds exactly what was printed.
+test("every prompt is saved, numbered, and named at its first and last line", () => {
+  const made = lateReview(tmp());
+  // driveLoop's passes, keeping what each one printed.
+  const outputs = [];
+  for (;;) {
+    const out = pass(made);
+    outputs.push(out.raw);
+    if (out.issued !== "prompt") {
+      break;
+    }
+    handBack(made.work, () =>
+      out.phase.name === "verify" ? "reported" : "cleared"
+    );
+    take(made);
+  }
+  const folder = workPaths(made.work).prompts;
+  const names = fs.readdirSync(folder).sort();
+  // spawn, verify, settle, then the closing prompt.
+  assert.deepEqual(names, ["001.md", "002.md", "003.md", "004.md"]);
+  for (const [i, name] of names.entries()) {
+    const file = path.join(folder, name);
+    const saved = fs.readFileSync(file, "utf8");
+    assert.ok(
+      outputs[i].endsWith(`${saved}\n`),
+      `${name} holds exactly what pass ${i + 1} printed`
+    );
+    const lines = saved.trimEnd().split("\n");
+    assert.equal(
+      lines[0],
+      `This is prompt ${name.slice(0, 3)} of this review, also saved in ${file}. ` +
+        "Read it in full, to its last line, and never cut this output short; if you did, " +
+        "read that file."
+    );
+    assert.equal(
+      lines.at(-1),
+      `This prompt is saved in ${file}; the earlier ones are beside it, numbered in order.`
+    );
+  }
+  assert.ok(
+    fs
+      .readFileSync(path.join(folder, "004.md"), "utf8")
+      .includes("* XPI_FILE: "),
+    "the closing prompt is saved too"
+  );
+});
+
+// A refused hand-back prints no prompt, so it saves none: the numbers count prompts that went
+// out, and the agent's next prompt is the one it already holds.
+test("a refused hand-back saves no prompt", () => {
+  const made = review(tmp(), { sweep: false });
+  // As in "a wrong hand-back is refused": verify is the phase in flight.
+  made.state.run = { skip: ["llm-skip-summary"], sca: false, sweep: false };
+  made.state.issued = ["spawn"];
+  assert.equal(pass(made).phase.name, "verify");
+  const folder = workPaths(made.work).prompts;
+  assert.deepEqual(fs.readdirSync(folder), ["001.md"]);
+  // Handed back with its slots still empty: refused.
+  assert.throws(() => take(made), /still has no "answer"/);
+  assert.deepEqual(fs.readdirSync(folder), ["001.md"]);
+});
 
 /** The review above, with its findings reported by a check that aborts the review early. */
 function blockingReview(dir) {

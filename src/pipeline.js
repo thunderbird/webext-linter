@@ -399,7 +399,8 @@ export async function reviewLoadedSubmission({
       analyzeEntries(),
       stepPromptLines(opts.workFolder, buildCheck, registry, {
         first: modeOf(record) === undefined,
-      })
+      }),
+      registry
     );
     return { code: 0 };
   }

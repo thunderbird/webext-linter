@@ -634,6 +634,7 @@ export class Registry {
    * (src/report/phases.js nextPhase).
    * @returns {{preamble: {when: ?object, text: string}[], frame: string, handover: string,
    *   waiting: (name: string, count?: number) => string, refused: string,
+   *   saved: (number: string, file: string) => {first: string, last: string},
    *   buildResults: Record<string, string>,
    *   phases: {name: string, answer: string,
    *   endsTurn: boolean, verbs: string[],
@@ -661,6 +662,15 @@ export class Registry {
           .split("{{count}}")
           .join(String(count)),
       refused: p.refused,
+      // The first and last line of every printed prompt, naming its saved file.
+      saved: (number, file) => ({
+        first: p["saved-first"]
+          .split("{{number}}")
+          .join(number)
+          .split("{{file}}")
+          .join(file),
+        last: p["saved-last"].split("{{file}}").join(file),
+      }),
       buildResults: { ...p["build-results"] },
       phases: p.phases.map((phase) => loadedPhase(phase, routed)),
       // The restart prompt, issued in place of the close where an aborted source review may

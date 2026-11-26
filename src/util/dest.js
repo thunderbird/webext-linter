@@ -129,11 +129,16 @@ export function runCache(work, dir) {
  *   because how many there are is the review's answer and not this module's: an XPI
  *   review has one tree with sweeps and a source review may have two, and a fixed field
  *   here would invent a path for a tree that does not exist.
+ * - `prompts`, every prompt the review printed, each saved as its own file before it is
+ *   printed (src/review/issue.js), and `prompt`, one of them by its number (`01`, `02`, ...),
+ *   counted on through the build check and the review loop. The printed prompt names its
+ *   file, so an agent that cut the output short, or needs an earlier step, reads it there.
  * @param {string} work  The work folder, absolute.
  * @returns {{xpi: string, sca: string, rescued: string, prepare: string, state: string,
  *   answers: string,
  *   report: string, summary: string, build: string, buildIssues: string, buildCopy: string,
- *   sweep: (artifact: string) => string}}
+ *   sweep: (artifact: string) => string, prompts: string,
+ *   prompt: (number: string) => string}}
  */
 export function workPaths(work) {
   const at = (name) => path.join(work, name);
@@ -152,6 +157,10 @@ export function workPaths(work) {
     buildCopy: at("build"),
     sweep: (artifact) =>
       hidden(`sweep-${String(artifact).toLowerCase()}.answers.json`),
+    // Every prompt as printed, one file per prompt, numbered in the order they went out
+    // (src/review/issue.js).
+    prompts: hidden("prompts"),
+    prompt: (number) => path.join(work, ".review", "prompts", `${number}.md`),
   };
 }
 

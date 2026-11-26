@@ -1238,7 +1238,8 @@ async function autoReview(values, submission, registry) {
     loaded.work,
     record,
     experimentFolderEntries(record),
-    stepPromptLines(loaded.work, record, registry, { first: true, submission })
+    stepPromptLines(loaded.work, record, registry, { first: true, submission }),
+    registry
   );
   return 0;
 }
@@ -1489,7 +1490,8 @@ async function buildCheckCase(work, record, registry) {
       work,
       out.record,
       out.entries,
-      stepPromptLines(work, out.record, registry)
+      stepPromptLines(work, out.record, registry),
+      registry
     );
     return 0;
   }

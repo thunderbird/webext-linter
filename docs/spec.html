@@ -1839,8 +1839,10 @@ flowchart TB
 flowchart TB
   T(["issue a hand-back prompt<br/>(the record, the entries asked, the prompt's lines)"]) --> I1["write state.json<br/>the record, its mode and step or phase, atomic"]
   I1 --> I2["write answers.json<br/>the entries the agent answers, or none"]
-  I2 --> I3["print the prompt<br/>stdout"]
+  I2 --> I2s["save the prompt<br/>.review/prompts/NN.md, the next number,<br/>its first and last line naming that file"]:::added
+  I2s --> I3["print the prompt<br/>stdout, exactly as saved"]
   I3 --> ID(["issued"])
+  classDef added stroke:#d01c1c,stroke-width:3px;
   classDef xpi fill:#2b6cb0,stroke:#1a4a80,color:#ffffff;
   classDef stop fill:#c53030,stroke:#822727,color:#ffffff;
   classDef early fill:#fbe9d7,stroke:#8a3b12,color:#1d1d1b;
@@ -1853,8 +1855,10 @@ flowchart TB
 flowchart TB
   T(["issue the closing prompt<br/>(the settled review)"]) --> J1["write review.md<br/>the settled review"]
   J1 --> J2["write state.json<br/>the review closed, atomic"]
-  J2 --> J3["print the verdicts applied, where any were<br/>and the closing prompt, stdout"]
+  J2 --> J2s["save the closing prompt<br/>.review/prompts/NN.md, as every prompt"]:::added
+  J2s --> J3["print the verdicts applied, where any were<br/>and the closing prompt, stdout"]
   J3 --> JD(["issued"])
+  classDef added stroke:#d01c1c,stroke-width:3px;
   classDef xpi fill:#2b6cb0,stroke:#1a4a80,color:#ffffff;
   classDef stop fill:#c53030,stroke:#822727,color:#ffffff;
   classDef early fill:#fbe9d7,stroke:#8a3b12,color:#1d1d1b;
@@ -1870,6 +1874,7 @@ flowchart TB
             <li><strong>"issue a hand-back prompt"</strong> takes the record, the entries the agent answers and the prompt's lines. It writes <code>state.json</code> atomically, then <code>answers.json</code>, then prints the prompt to stdout, so a prompt never names a file that is not written yet. It issues experiment-folder, analyze and every later build check step. Called by "advance the review", it issues the first phase and every next phase. Called by "close the review", it issues the restart prompt (the downgrade question).</li>
             <li><strong>"issue the closing prompt"</strong> takes the settled review. It writes <code>review.md</code> and <code>state.json</code>, then prints the verdicts applied, where any were, and the closing prompt. Two callers: "close the review", at every close where it does not offer the restart instead (the loop's close, a first run whose review closes at once, and an LLM run its early-exit checks rejected), and the downgrade case's "keep", which settles the review from the permanent part and calls it directly, so the restart is offered once.</li>
           </ul>
+          <span class="added"><strong>Every prompt is saved before it is printed</strong> (2026-11-26), in <code>.review/prompts/</code> as <code>NN.md</code>, one more than the highest number already there, counted on through the build check and the review loop of one work folder (a restart's new folder starts again at <code>01</code>). The file holds exactly what is printed, and the printed prompt opens and ends with a line naming it (<code>llm-phases.saved-first</code> and <code>saved-last</code>): one at each end, because an agent's filter keeps one end or the other. An agent that cut the output short, or needs an earlier step, reads the file. A refused hand-back prints no prompt and saves none.</span>
           What differs stays with the caller: it builds the record ("start a mode", or "the record at the next step" within one) and the lines, writes <code>review.md</code> first where a hand-back prompt links it ("advance the review" before every phase's prompt, whose <code>ask</code> phase's Review Details link it, and "close the review" before the restart prompt), and hands the exit code to exit handling after the call. Both print with <code>writeToStdout</code> (settled 2026-10-27): a prompt is a whole document, which is what it prints. Every run that prints a prompt refuses JSON (<code>src/cli.js</code>), so a prompt always prints.</li>
       </ul>
       <p class="top"><a href="#top">back to top</a></p>
@@ -2110,6 +2115,7 @@ flowchart TB
           <tr><td><code>build/</code></td><td><code>buildCopy</code></td><td>Where every build runs, at the package root's place in the copy, holding what the build produced. An input to the review, never written by it.</td><td>A clean lock: the linter, at <code>decision</code>, a copy of the whole <code>sca/</code>. A rescue: the agent, before each build, with the two commands the <code>rescue</code> prompt names (<code>rm -rf</code> of <code>build/</code>, <code>cp -a</code> of <code>rescued/</code> to it). Removed by the linter when the rescue fails.</td></tr>
           <tr><td><code>review.md</code></td><td><code>report</code></td><td>The report the reviewer sends to the developer, the one document the linter writes itself.</td><td>The linter, in LLM mode only: before each phase prompt of the loop, with the closing prompt, and with the restart prompt. A plain run prints its report and writes none.</td></tr>
           <tr><td><code>summary.md</code></td><td><code>summary</code></td><td>The summary report, written from the report agent's reply. Not named under <code>--llm-skip-summary</code>.</td><td>The orchestrating agent, from a sub-agent's reply, once the phase that starts the review's agents went out.</td></tr>
+          <tr class="added"><td><code>.review/prompts/001.md</code>, <code>002.md</code>, ...</td><td><code>prompts</code>, <code>prompt(number)</code></td><td>Every prompt the review printed, one file each, numbered in the order they went out, with three digits so they also list in that order, through the build check and the review loop. Never claimed by the review start: every step adds one.</td><td>The linter, in "issue a hand-back prompt" and "issue the closing prompt", after the record and the answers file, before it prints.</td></tr>
           <tr><td><code>.review/sweep-xpi.answers.json</code>, <code>.review/sweep-sca.answers.json</code></td><td><code>sweep(artifact)</code></td><td>One tree's sweep answers, one file per tree swept. None under <code>--llm-skip-sweep</code>.</td><td>The orchestrating agent, from a sweep agent's reply.</td></tr>
           <tr><td><code>.cache/osv.json</code>, <code>.cache/popularity.json</code></td><td>none (<code>runCache</code>)</td><td>The run cache: what OSV answered, and the npm and GitHub popularity readings, so no later run of the same review asks again. No age limit: a new review starts without one.</td><td>The linter, best-effort and atomic, wherever an audit or the review data asks OSV or a popularity host: the build check's hand-backs and the review. <code>--cache-work-dir</code> moves it (tests only).</td></tr>
           <tr><td><code>.review/prepare.json</code></td><td><code>prepare</code></td><td>The record of a folder made by an older version, before the record had a mode.</td><td>Never written. Only asked whether it is there: a folder holding it is refused by the reader of the record.</td></tr>
@@ -2142,6 +2148,7 @@ flowchart TB
           <tr><th>Layer, in order</th><th>Registry key</th><th>Printed when</th></tr>
         </thead>
         <tbody>
+          <tr class="added"><td>saved line, first</td><td><code>llm-phases.saved-first</code></td><td>every prompt, the build check's steps and the closing one included: its number and its saved file (src/review/issue.js)</td></tr>
           <tr><td>heading</td><td>none, the code's <code>LLM Prompt</code> section</td><td>every prompt</td></tr>
           <tr><td>preamble</td><td><code>llm-phases.preamble</code>, a list of parts</td><td>each part whose <code>when:</code> holds, over the run facts of this prompt, with <code>closing</code> answered for the phase it sits above. Printed as prose, not numbered.</td></tr>
           <tr><td>frame</td><td><code>llm-phases.frame</code></td><td>every prompt but the closing one (its phase answers <code>end</code>)</td></tr>
@@ -2149,6 +2156,7 @@ flowchart TB
           <tr><td>steps</td><td>the phase's <code>steps</code></td><td>each step whose <code>when:</code> holds (<code>stepsOf</code>), numbered 1 to N over the steps that survive</td></tr>
           <tr><td>hand-back step</td><td><code>llm-phases.handover</code></td><td>appended as the last numbered step, on every prompt but the closing one</td></tr>
           <tr><td>waiting line</td><td><code>llm-phases.waiting</code>: <code>text</code> and <code>next</code></td><td>only in a phase with <code>ends-turn: true</code>, appended after a blank line to the end of its <code>{{details}}</code> and <code>{{buildDetails}}</code> blocks</td></tr>
+          <tr class="added"><td>saved line, last</td><td><code>llm-phases.saved-last</code></td><td>every prompt, after everything else: its saved file again, since a filter keeps one end of the output or the other</td></tr>
         </tbody>
       </table>
       <ul>
@@ -2296,7 +2304,7 @@ flowchart TB
       <h4>5.3.6 · What the registry loader enforces</h4>
       <ul>
         <li><strong>The shape</strong> (assets/registry-schema.yaml, <code>loop-phase-entry</code> and <code>llm-phases</code>): <code>name</code>, <code>intro</code> (may be empty), <code>answer</code> (one of <code>ANSWER_KINDS</code>: <code>hints</code>, <code>verdict</code>, <code>words</code>, <code>value</code>, <code>end</code>), <code>verbs</code> (may be empty) and <code>steps</code> are required. <code>ends-turn</code>, <code>verb-prose</code>, <code>question</code> and <code>values</code> are optional. <code>preamble</code>, <code>frame</code>, <code>handover</code>, <code>prose-style</code>, <code>reading-rule</code>, <code>waiting</code>, <code>refused</code>, <code>build-results</code> (closed over <code>WORDED_BUILD_FACTS</code>), <code>restart</code> and <code>phases</code> are required.</li>
-        <li><strong>The linter's texts carry their placeholder:</strong> <code>frame</code> <code>{{review}}</code>, <code>handover</code> <code>{{command}}</code>, <code>refused</code> <code>{{problem}}</code> (<code>PHASE_TEXTS</code>, <code>assertPhases</code>, src/checks/registry.js:1749).</li>
+        <li><strong>The linter's texts carry their placeholder:</strong> <code>frame</code> <code>{{review}}</code>, <code>handover</code> <code>{{command}}</code>, <code>refused</code> <code>{{problem}}</code><span class="added">, <code>saved-first</code> and <code>saved-last</code> <code>{{file}}</code></span> (<code>PHASE_TEXTS</code>, <code>assertPhases</code>, src/checks/registry.js:1749).</li>
         <li><strong>The restart prompt</strong> answers <code>value</code> and has a <code>question</code> (registry.js:1762).</li>
         <li><strong>Exactly one phase answers <code>end</code>, and it is the last</strong> (registry.js:1786), and its steps carry <code>{{details}}</code> and <code>{{tally}}</code> (<code>FINAL_SLOTS</code>, registry.js:1795).</li>
         <li><strong>No name twice</strong> among the phases and the restart prompt (registry.js:1806).</li>

@@ -269,6 +269,8 @@ export const PHASE_TEXTS = {
   frame: "{{review}}",
   handover: "{{command}}",
   refused: "{{problem}}",
+  "saved-first": "{{file}}",
+  "saved-last": "{{file}}",
 };
 
 /** What the closing phase (`answer: end`) hands the reviewer, whether the review settled or

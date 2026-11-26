@@ -628,6 +628,8 @@ sections:
         required: true
         why: a loop text the linter fills and prints
       handover: *loop-text
+      saved-first: *loop-text
+      saved-last: *loop-text
       prose-style:
         kind: text
         required: true

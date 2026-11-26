@@ -182,8 +182,8 @@ function spawnIssued(state) {
 /** The work folder's names a review never claims: the shipped add-on's copy, which the load
  *  put there, the source in `sca/`, the copy of it a rescue makes, the copy every build of the
  *  build check runs in, the record, which every mode writes in turn, the answers file the
- *  linter rewrites for every step and phase, and the record of a folder from before the
- *  record had a mode. */
+ *  linter rewrites for every step and phase, the saved prompts, which every step and phase
+ *  adds one to, and the record of a folder from before the record had a mode. */
 const WORK_INPUTS = new Set([
   "xpi",
   "sca",
@@ -192,6 +192,7 @@ const WORK_INPUTS = new Set([
   "prepare",
   "state",
   "answers",
+  "prompts",
 ]);
 
 /**
@@ -453,7 +454,7 @@ export function advanceReview(work, record, settled, registry) {
     entries,
   });
   review.phase = next.phase.name;
-  issueHandbackPrompt(work, record, entries, lines);
+  issueHandbackPrompt(work, record, entries, lines, registry);
   return { issued: "prompt", settled };
 }
 
@@ -494,7 +495,7 @@ export function closeReview(work, record, registry) {
     blocks: closingBlocks(review, record, settled, work, registry),
     entries,
   });
-  issueHandbackPrompt(work, downgrade, entries, lines);
+  issueHandbackPrompt(work, downgrade, entries, lines, registry);
   return { issued: "restart", settled };
 }
 
@@ -529,7 +530,8 @@ export function closeAt(work, record, settled, registry, values = {}) {
     work,
     settled,
     startMode(record, MODE.review, {}, close.name),
-    lines
+    lines,
+    registry
   );
   return { issued: "close", settled };
 }

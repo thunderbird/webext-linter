@@ -3193,6 +3193,15 @@ llm-phases:
   # Refused: the agent handed back a file that is not what the pass asked for. The prompt is
   # NOT re-printed - the agent still has it, and re-issuing the same text against the same
   # input invites a loop. "{{problem}}" names what is wrong, exactly.
+  # The first and last line of every prompt either half of a review prints, build check steps
+  # included (src/review/issue.js): each prompt is also saved as its own numbered file, and
+  # these name it, so an agent that cut the output short, or needs an earlier step, reads it
+  # there. One at each end, because a filter keeps one end or the other. {{number}} is the
+  # prompt's number in this work folder, {{file}} its saved file.
+  saved-first: |-
+    This is prompt {{number}} of this review, also saved in {{file}}. Read it in full, to its last line, and never cut this output short; if you did, read that file.
+  saved-last: |-
+    This prompt is saved in {{file}}; the earlier ones are beside it, numbered in order.
   refused: |-
     The hand-back was refused: {{problem}}. You still have the prompt you were following. Read it again carefully, redo that pass, and run its command exactly as written. If it fails a second time, abort the review and say why.
   # The RESTART prompt, issued in place of the closing prompt where the review would close
