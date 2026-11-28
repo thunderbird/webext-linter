@@ -30,8 +30,10 @@
         <code>--llm-auto-review</code> is given, as the ATN review collector
         writes it: its <code>info.json</code> and the files saved beside it. A
         fact the folder does not give is never read as "the listing has none".
-        The check runs only where a listing was read. Where none was, its
-        by-hand twin
+        The check runs only where a listing was read that has an icon of its
+        own: one the site showed to have none (<code>files.icon</code>
+        <code>"none"</code>) has nothing to imitate. Where no listing was read,
+        its by-hand twin
         <a href="icon-trademark-imitation-manual.html"
           >icon-trademark-imitation-manual</a
         >
@@ -54,7 +56,7 @@
         <pre class="mermaid">
 flowchart TD
   A["Every review that is not aborted,<br/>where a listing was read"] --> L{"The site showed<br/>no icon of its own?"}
-  L -- yes --> OK([no case])
+  L -- yes --> OK([the check does not run])
   L -- no --> C["one case, no hint"]
   C --> G{"The icon saved?"}
   G -- no --> N([ask: the reviewer<br/>looks at the listing])

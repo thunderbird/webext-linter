@@ -326,6 +326,8 @@ export function selectionOf(opts, ctx, build) {
     // The listing stores its "requires payment" flag, true or false: only then can the agent
     // act on the payment question, and otherwise its manual-checks twin asks the reviewer.
     listingPaymentKnown: typeof ctx.listing?.requiresPayment === "boolean",
+    // The listing says the site showed no icon of its own: there is nothing to imitate.
+    listingNoIcon: ctx.listing?.noIcon === true,
   };
 }
 

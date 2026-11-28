@@ -1005,6 +1005,21 @@ test("where a check runs: the route says it, or the condition says what a route 
           !listingPaymentKnown
         );
       }
+      // A listing the site showed to have no icon of its own has nothing to imitate: neither
+      // the agent nor the reviewer is asked about the icon.
+      if (listing) {
+        const noIcon = checkFacts({ sca, listing, listingNoIcon: true });
+        assert.equal(
+          conditionEligible(by("icon-trademark-imitation"), noIcon),
+          false
+        );
+        assert.equal(
+          registry
+            .manualChecks({ sca }, noIcon)
+            .some((m) => m.ruleId === "icon-trademark-imitation-manual"),
+          false
+        );
+      }
     }
   }
   assert.deepEqual(runsIn("xpi-lock-file-missing"), XPI_ONLY);
@@ -6344,8 +6359,8 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
     judged
   );
 
-  // A listing the site showed to have no icon of its own has nothing to imitate.
-  assert.deepEqual(run(iconTrademark, listing({ noIcon: true })), none);
+  // A listing the site showed to have no icon of its own keeps the check from running
+  // (`NOT listing-no-icon`), so the rule raises its one case wherever it runs.
   assert.deepEqual(run(iconTrademark, listing()), judged);
 
   // No listing at all: every one of them is a case, which the agent puts to the reviewer.

@@ -2586,6 +2586,8 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   `listing-theme` fact.
  * @param {boolean} [opts.listingPaymentKnown]  The listing stores its "requires payment" flag,
  *   true or false, the `listing-payment-known` fact.
+ * @param {boolean} [opts.listingNoIcon]  The listing says the site showed no icon of its own,
+ *   the `listing-no-icon` fact.
  *   A check whose condition fails is not loaded (conditionEligible): gated here, before the
  *   import, so code-sanity's eslint dependency is not pulled in when it will not run.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
@@ -2605,6 +2607,7 @@ export async function loadChecks(
     listing,
     listingTheme,
     listingPaymentKnown,
+    listingNoIcon,
   } = {}
 ) {
   const facts = checkFacts({
@@ -2618,6 +2621,7 @@ export async function loadChecks(
     listing,
     listingTheme,
     listingPaymentKnown,
+    listingNoIcon,
   });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
   for (const entry of registry.checkEntries()) {
@@ -2761,7 +2765,7 @@ export function conditionEligible(entry, facts) {
  * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
  *   buildAttempted?: boolean, buildReproduced?: boolean,
  *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean,
- *   listingPaymentKnown?: boolean}} run
+ *   listingPaymentKnown?: boolean, listingNoIcon?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2775,6 +2779,7 @@ export function checkFacts({
   listing,
   listingTheme,
   listingPaymentKnown,
+  listingNoIcon,
 } = {}) {
   return new Set(
     [
@@ -2788,6 +2793,7 @@ export function checkFacts({
       listing ? "listing" : null,
       listingTheme ? "listing-theme" : null,
       listingPaymentKnown ? "listing-payment-known" : null,
+      listingNoIcon ? "listing-no-icon" : null,
     ].filter(Boolean)
   );
 }

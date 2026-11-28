@@ -2032,11 +2032,11 @@ deterministic-phase:
     It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 
 # The icon on the listing, an image no scan can judge. A listing the site showed to have no
-# icon of its own raises no case. The icons the package ships are
-# shipped-icon-trademark-imitation's.
+# icon of its own has nothing to imitate, so the check does not run there (`NOT
+# listing-no-icon`). The icons the package ships are shipped-icon-trademark-imitation's.
 - title: Check the icon for trademark or logo imitation
   check: icon-trademark-imitation
-  when: listing
+  when: listing AND NOT listing-no-icon
   severity: error
   llm-verification: false
   input: xpi

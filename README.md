@@ -332,7 +332,8 @@ A section it never asks for is inert.
   check may carry a `when:` condition for what a route cannot say, over the facts known
   before any check runs (`sca`, `eslint`, `build-judged`, `build-safe`,
   `build-attempted`, `build-reproduced`, `vulnerable-build-skipped`, `listing`,
-  `listing-theme`, `listing-payment-known`), in the syntax the loop's steps use:
+  `listing-theme`, `listing-payment-known`, `listing-no-icon`), in the syntax the loop's
+  steps use:
   `when: NOT sca` keeps the two that judge the shipped XPI's own lock out of a source review,
   `when: eslint` runs `code-sanity` only under `--eslint`, the reviewer's build decision
   and what came of the agent's build pick which of `build-review`, `build-reproduces-xpi`,
@@ -611,7 +612,7 @@ every review and go to the reviewer where no listing was read.
 | `missing-atn-description` | The listing has no screenshot: reported. Not run where the listing says the submission is a theme. | Whether the English listing has some substance about what the add-on does and how it is used (a feature list is enough, and its accuracy is not checked). |
 | `missing-atn-theme-description` | Runs only where the listing says the submission is a theme, whose listing cannot have screenshots. | Whether the English listing describes the theme. |
 | `missing-payment-disclosure` | Runs only where the listing records the "requires payment" flag. Set: no case. | With the flag off, whether the add-on's main function requires payment (a purchase, a subscription or a licence, upfront or once a free trial ends), from the code alone. A paid optional feature does not count. |
-| `icon-trademark-imitation` | The site showed the listing has no icon of its own: no case. | Whether the listing's icon, judged as it is shown at its own size, is or includes the Thunderbird, Firefox or Mozilla logo: reported only where the agent is confident, put to the reviewer where it is unsure. The icons the package ships are a separate check. |
+| `icon-trademark-imitation` | The site showed the listing has no icon of its own: the check does not run (`NOT listing-no-icon`). | Whether the listing's icon, judged as it is shown at its own size, is or includes the Thunderbird, Firefox or Mozilla logo: reported only where the agent is confident, put to the reviewer where it is unsure. The icons the package ships are a separate check. |
 | `unacceptable-listing-content` | Nothing: every listing read raises one case. | Whether the English listing's name, summary and description are an ordinary description of the add-on: cleared where they are, put to the reviewer otherwise, since whether a listing breaches Mozilla's Acceptable Use Policy is the reviewer's ruling. The screenshots are not judged, because the saved pages only link them. |
 
 ### Manual checks

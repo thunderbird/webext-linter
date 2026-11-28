@@ -213,6 +213,9 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *  - `listing-payment-known`: the submission folder's listing stores its "requires payment"
  *    flag (`requiresPayment` true or false), so the agent can act on it. A listing not given,
  *    or a flag not recorded, leaves it false, and the reviewer looks at the live listing.
+ *  - `listing-no-icon`: the submission folder's listing says the site showed no icon of its
+ *    own (`files.icon` "none"), so there is no icon to judge. Only a listing read and saying
+ *    so sets it: one not given, or one with an icon or not telling, leaves it false.
  *
  *  Never a loop fact or a --llm-skip-* flag: those shape what the loop hands out, and a
  *  check's findings do not depend on them. */
@@ -227,6 +230,7 @@ export const CHECK_FACTS = [
   "listing",
   "listing-theme",
   "listing-payment-known",
+  "listing-no-icon",
 ];
 
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and
