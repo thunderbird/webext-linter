@@ -29,7 +29,7 @@ import {
 import { ERROR_CLASS, SYMLINK_CAUSE } from "../../src/lib/enum.js";
 import { ARTIFACT_SCA, ARTIFACT_XPI } from "../../src/lib/artifacts.js";
 
-// Every load here is of a built add-on; loadSourceArchive has its own tests.
+// Every load here is of a built add-on, and loadSourceArchive has its own tests.
 const XPI = { kind: ARTIFACT_XPI };
 
 const MANIFEST = '{"manifest_version":3,"name":"x","version":"1"}';
@@ -149,8 +149,8 @@ test("source-archive load follows a symlink chain to where it really ends", () =
   const outside = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-chain-out-"));
   fs.writeFileSync(path.join(outside, "target.js"), "exfiltrate();\n");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-chain-"));
-  // hop.js sits inside the root and points out of it; first.js points at hop.js, so a
-  // test of the written target alone would read the first link as internal.
+  // hop.js sits inside the root and points out of it, and first.js points at hop.js,
+  // so a test of the written target alone would read the first link as internal.
   fs.symlinkSync(path.join(outside, "target.js"), path.join(dir, "hop.js"));
   fs.symlinkSync(path.join(dir, "hop.js"), path.join(dir, "first.js"));
 
@@ -233,7 +233,7 @@ test("add-on load reviews a node_modules directory like any other folder", () =>
 
 // A packed archive can store an entry AS a link, and its data is then a target path where
 // a file's bytes belong. Extraction never replays a stored mode (that is what keeps a
-// crafted archive from writing a real link); the entry refuses the XPI like a link on disk
+// crafted archive from writing a real link). The entry refuses the XPI like a link on disk
 // does, and the partial extraction is removed.
 test("loadAddon(file) refuses an entry the archive stored as a link", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-linkentry-"));
@@ -392,7 +392,7 @@ test("files is a view over the store, for an add-on as much as an archive", () =
 // artifact: readWebExtManifest reads the record off a store, and the review asks it of the
 // shipped XPI only (src/pipeline.js). Loading never derives it, so no artifact carries a
 // second answer for a reader to pick up by mistake.
-test("loading holds the file; the record is asked for, not derived", () => {
+test("loading holds the file, but the record is asked for, not derived", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-record-"));
   fs.writeFileSync(
     path.join(dir, "manifest.json"),
@@ -494,7 +494,7 @@ test("scaViews leaves the archive owning one store and two views", () => {
 // review source - a build may move, rename or generate anything, so there is no subtree that
 // can be called the add-on's and no way to tell which files are used. A manifest.json found
 // anywhere is parsed and lifted off the view, so a pre-build manifest.json is never reviewed as
-// source; the authoritative one is the built XPI's (ctx.manifest, context.js).
+// source. The authoritative one is the built XPI's (ctx.manifest, context.js).
 test("scaViews keys every view to the submission and reviews the whole archive", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "wrr-sca-"));
   fs.mkdirSync(path.join(root, "src"));
@@ -706,7 +706,7 @@ test("the source view holds the archive minus the Experiment, node_modules and d
     recursive: true,
   });
   fs.mkdirSync(path.join(root, "src", "node_modules"), { recursive: true });
-  // A dot-folder (.github CI) is read as empty, the .npmrc in it too; a dotfile anywhere
+  // A dot-folder (.github CI) is read as empty, the .npmrc in it too. A dotfile anywhere
   // else is a file like any other.
   fs.mkdirSync(path.join(root, ".github", "workflows"), { recursive: true });
   fs.writeFileSync(path.join(root, "package.json"), "{}");

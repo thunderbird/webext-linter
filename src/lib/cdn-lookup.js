@@ -21,7 +21,7 @@
 //     the file. A mismatched not-popular hit is therefore discarded entirely (no
 //     libraryId, no cdn tag), exactly as if the lookup had missed. A matching one is
 //     identified but UNtrusted (markUntrusted): a minified/obfuscated one is
-//     unreadable, so it stays non-authored and untrusted-minified-library rejects it; a
+//     unreadable, so it stays non-authored and untrusted-minified-library rejects it. A
 //     readable one is reviewed as authored code and untrusted-library flags it (info).
 //     find-lib-on-cdn stays silent.
 // (Mozilla hash-DB matches are NOT gated - DB membership is the signal. A POPULAR CDN
@@ -82,7 +82,7 @@ export function cdnUrl({ type, name, version, file }) {
 /**
  * Identify unrecognized bundles (a minified one, or a large readable one likely to be a
  * library shipped un-minified) via the jsDelivr hash lookup. A POPULAR hit is tagged
- * libraryId + cdn and joins the vendored family (library); a not-popular one is marked
+ * libraryId + cdn and joins the vendored family (library). A not-popular one is marked
  * untrusted when its package name matches the bundled file's name, and discarded like a
  * miss when it does not (a copy vendored inside an unrelated package - see the header).
  * Mutates the tags in `addon.bundled.classified` and the `nonAuthored` set in
@@ -92,7 +92,7 @@ export function cdnUrl({ type, name, version, file }) {
  *
  * @param {Addon} addon
  * @param {object} [opts]
- * @param {VendorNet} [opts.net]      Injectable transport (fetchJson); defaults to
+ * @param {VendorNet} [opts.net]      Injectable transport (fetchJson), defaults to
  *   the real fetch. A unit test injects its own.
  * @param {string} [opts.cacheDir]    Where hash->result is cached.
  * @param {boolean} [opts.enabled]    Off disables the lookup entirely (--cdn-lib-lookup false).
@@ -144,7 +144,7 @@ export async function resolveCdnLibraries(
     // otherwise reject), OR a large READABLE file (>= CDN_LOOKUP_READABLE_MIN_BYTES) -
     // a library shipped un-minified (e.g. pdf.mjs), so it is excluded from content
     // analysis instead of scanned as authored code. A small readable file is the
-    // developer's own source; skip it. (Unlike the free local Mozilla hash DB, which
+    // developer's own source, so skip it. (Unlike the free local Mozilla hash DB, which
     // matches any file, a CDN lookup is a network request that fingerprints the file's
     // hash to a third party - hence the size floor, to keep it off small authored files.)
     // A file below the classification floor is too small to be a library release (the
@@ -169,7 +169,7 @@ export async function resolveCdnLibraries(
     // must not be silently accepted. Looked up fresh each run (popularity is
     // time-varying, so it is kept only in the run's cache, src/vendor/popularity-cache.js,
     // never with the hash hit). A package with no reading
-    // counts as not-popular; a lookup that got no answer ends the review
+    // counts as not-popular, and a lookup that got no answer ends the review
     // (src/util/net.js).
     //
     // The run's memo is shared with the vendor step rather than kept here: both ask
@@ -208,7 +208,7 @@ export async function resolveCdnLibraries(
       // the review exemption.
       // markUntrusted routes it by readability: a minified/obfuscated hit is unreadable,
       // so it stays in the non-authored skip set and untrusted-minified-library rejects
-      // it; a readable hit is reviewed as authored code and untrusted-library flags it
+      // it. A readable hit is reviewed as authored code and untrusted-library flags it
       // (info). Either way libraryId is kept for the OSV audit.
       tag.untrusted = true;
       markUntrusted(addon, {
@@ -269,7 +269,7 @@ function sourceOf(hit) {
  *     ("jquery-3.7.1" -> "jquery").
  *   - both: lowercased, separators stripped, and a trailing "js" dropped, so
  *     "fuse.min.js" matches the package "fuse.js" and "day.min.js" matches "dayjs".
- * Only consulted for NOT-popular hits (see resolveCdnLibraries); popular packages
+ * Only consulted for NOT-popular hits (see resolveCdnLibraries). Popular packages
  * legitimately serve files named unlike themselves (pdf.mjs from pdfjs-dist).
  * @param {string} pkgName @param {string} file
  * @returns {boolean}
@@ -313,7 +313,7 @@ const BUILD_SUFFIXES = [
 
 /**
  * One hash lookup against jsDelivr, as one of two outcomes:
- *   - "hit"   {hit}  - identified; the caller keeps it (a file hash maps to one
+ *   - "hit"   {hit}  - identified, and the caller keeps it (a file hash maps to one
  *                      release forever, so a positive is immutable).
  *   - "miss"         - HTTP 404 ("Couldn't find <hash>"): the bytes are not
  *                      published, as far as the host says today. Never kept: a 404

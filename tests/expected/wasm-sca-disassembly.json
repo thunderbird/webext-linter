@@ -1,4 +1,4 @@
 {
-  "_comment": "SCA fixture: the archive holds WebAssembly text the build compiles tally.wasm from, but that text is a disassembly (numbered functions, only the disassembler's block labels as comments). wasm-source-unreadable raises a case at the .wat, for the agent to read and decide; the linter keeps no rule of its own. The archive commits no module, so wasm-runtime-code raises a case at the place in background.js that names tally.wasm: the release build makes it. Cases only, so nothing is expected here; the golden pins them.",
+  "_comment": "SCA fixture: the archive holds WebAssembly text the build compiles tally.wasm from, but that text is a disassembly (numbered functions, only the disassembler's block labels as comments). wasm-source-unreadable raises a case at the .wat, for the agent to read and decide. The linter keeps no rule of its own. The archive commits no module, so wasm-runtime-code raises a case at the place in background.js that names tally.wasm: the release build makes it. Cases only, so nothing is expected here. The golden pins them.",
   "expect": {}
 }

@@ -4,7 +4,7 @@
 // VENDOR entry. The OSV audit ran once behind ctx.vendor() (src/vendor/verify.js
 // auditNpm, or auditLockedPackages in a source review, which records only high, critical
 // and malicious advisories), which recorded each vulnerable package on
-// addon.vendor.vulnerabilities with the file + token to anchor it; this check maps that
+// addon.vendor.vulnerabilities with the file + token to anchor it, and this check maps that
 // set to findings via the shared lib/vuln-findings.js mapper (also used by
 // vendor-vulnerable-dev for the SCA dev set). Deterministic, no network.
 //

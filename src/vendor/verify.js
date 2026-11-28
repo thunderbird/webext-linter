@@ -21,7 +21,7 @@
 //     accepted by provenance, skipping the popularity bar. An unfetchable URL
 //     records the covered files as unfetchable, which applyUnverifiedVendor
 //     reconciles into the untrusted family. An npm-sourced entry is also OSV-audited
-//     (auditNpm); a github-sourced one (bar a first-party org) is run through
+//     (auditNpm). A github-sourced one (bar a first-party org) is run through
 //     auditGithub, which tries to PROVE an npm twin by content-hash matching the
 //     repo-name candidate, and audits it, recording the rest as unaudited.
 //   - package.json dependencies pinned to a version: fetch the published file
@@ -34,7 +34,7 @@
 //     findings it feeds speak about a library the add-on SHIPS, and an XPI carries
 //     its libraries as-is, so a release none of the packaged files came from is not
 //     one this add-on can be told it bundles. A listing unpkg answers 404 for is a
-//     release that was never published; one that gets no answer ends the review
+//     release that was never published, but one that gets no answer ends the review
 //     (src/util/net.js), since "not shipped" would skip the audit.
 //   - the whole installed tree, in a source-code review only: every package the
 //     committed lock file records, declared or pulled in by another package, is matched
@@ -47,7 +47,7 @@
 // which answers a burst by refusing. So the reading is taken once per package for the
 // run, which removes the requests rather than spacing them. Spacing them, retrying a
 // refusal, and ending the review when one outlasts the retries is every request's
-// problem and belongs to the transport (src/util/net.js); only an answer reaches the bar
+// problem and belongs to the transport (src/util/net.js). Only an answer reaches the bar
 // itself.
 //
 // Belongs here: verifyVendor and verifyScaDependencies (the two batches), the
@@ -230,7 +230,7 @@ export async function verifyVendorDeclarations(
       continue;
     }
     // A whole-package tarball source (npm registry) is extracted + per-file hash
-    // matched; a single-file source is byte-compared, against the package its group
+    // matched. A single-file source is byte-compared, against the package its group
     // already fetched when there is one.
     const src = classifySource(entry.sourceUrl);
     const group = groups.get(groupKey(entry));
@@ -252,7 +252,7 @@ export async function verifyVendorDeclarations(
     // once per package, which is resolveGroup's job for everything it groups.
     // A github source carries no npm identity directly, so auditGithub tries to
     // PROVE one (content-hash match against a candidate npm package) and audit
-    // it too; an unprovable one is recorded as unaudited.
+    // it too. An unprovable one is recorded as unaudited.
     if (group) {
       continue; // already audited, with the rest of its package
     }
@@ -434,7 +434,7 @@ export async function verifyScaDependencies(addon, net = defaultNet, blocks) {
  *
  * Each package is first matched against the Mozilla policy blocklist, so `vendor.blocked`
  * covers the whole installed tree. A banned release is recorded and left out of the OSV
- * batch, as auditNpm skips one, so it is reported once; an unadvised one is recorded and
+ * batch, as auditNpm skips one, so it is reported once. An unadvised one is recorded and
  * still audited.
  *
  * Only high and critical are recorded in those lists (VENDOR_TREE_BANDS): a package is worth
@@ -667,14 +667,14 @@ async function npmDownloads(name, net) {
  * Audit a pinned npm package@version against the OSV vulnerability database.
  * First consults the Mozilla policy blocklist `blocks` (when given): a banned
  * name@version is recorded on vendor.blocked and SKIPS the OSV query (rejected
- * regardless); an unadvised one is recorded but still audited (a live CVE on an
+ * regardless). An unadvised one is recorded but still audited (a live CVE on an
  * allowed library still matters).
  * A package with known advisories is recorded on `into` (one entry aggregating its
  * advisories, anchored at `file`/`token`). A query OSV does not answer, a 404 included
  * (askOsv), ends the run: recording nothing for it would read as a package with no
  * advisories. Drives a built XPI's package.json deps, npm-sourced
  * VENDOR entries and hash-identified libraries -> vendor.vulnerabilities (read by
- * vendor-vulnerable); the caller passes the target `into` array.
+ * vendor-vulnerable). The caller passes the target `into` array.
  * @param {string} name  npm package name.
  * @param {string} version  The bundled (pinned) version.
  * @param {string} file  Where the finding anchors (package.json / the VENDOR
@@ -684,12 +684,12 @@ async function npmDownloads(name, net) {
  * @param {VendorVuln[]} into  The array to record a hit on.
  *   Explicit - never defaulted - so a hit is never silently mis-bucketed.
  * @param {?Map<string, object>} [blocks]  The Mozilla policy blocklist to apply
- *   (assets/library-blocks.yaml); absent/null applies none.
+ *   (assets/library-blocks.yaml). Absent/null applies none.
  * @returns {Promise<void>}
  */
 async function auditNpm(name, version, file, token, vendor, net, into, blocks) {
   // The Mozilla policy blocklist is consulted BEFORE the OSV query (see the JSDoc):
-  // a banned version records a hit and returns (no OSV); an unadvised one records a
+  // a banned version records a hit and returns (no OSV). An unadvised one records a
   // hit and still audits.
   const block = matchLibraryBlock(blocks, name, version);
   if (block) {
@@ -778,7 +778,7 @@ function vulnRecord(name, version, vulns, file, token) {
  * classification, so this catches exactly the bundles a developer shipped without
  * a VENDOR declaration: the same auditNpm an npm dep gets, so an undeclared
  * vulnerable jquery is flagged just like a declared one. The dispensary name is
- * mapped to its npm package (npmNameForLibrary); the finding anchors at the
+ * mapped to its npm package (npmNameForLibrary). The finding anchors at the
  * bundled file with no line (an undeclared library has no declaration line, so
  * the token is empty). Each release is audited at most once: a package already
  * flagged as a declared dep / VENDOR entry, or the same library bundled in more
@@ -788,7 +788,7 @@ function vulnRecord(name, version, vulns, file, token) {
  * @param {Addon} addon  Must carry addon.vendor and addon.bundled.
  * @param {VendorNet} [net]
  * @param {?Map<string, object>} [blocks]  The Mozilla policy blocklist (applied to
- *   these identified, hence shipped, libraries; see auditNpm).
+ *   these identified, hence shipped, libraries, see auditNpm).
  * @returns {Promise<void>}
  */
 export async function auditIdentifiedLibraries(
@@ -853,13 +853,13 @@ export async function auditIdentifiedLibraries(
  * from its repo (a scoped or renamed one) stays unresolved rather than guessed at.
  * A proven identity is audited (auditNpm, anchored at the VENDOR-file
  * source line - the developer sees the declared github URL, never the resolved
- * npm one); an unresolved entry is recorded on vendor.unaudited for the
+ * npm one). An unresolved entry is recorded on vendor.unaudited for the
  * vendor-vuln-unknown check.
  * @param {import("../normalize/vendor.js").VendorEntry & {trusted: boolean, pinned: boolean}} entry
  * @param {VendorSource} src  The classified github source (carries repo + ref).
  * @param {Addon} addon @param {VendorStore} vendor @param {VendorNet} net
  * @param {?Map<string, object>} [blocks]  The Mozilla policy blocklist (applied to a
- *   proven npm twin; see auditNpm).
+ *   proven npm twin, see auditNpm).
  * @returns {Promise<void>}
  */
 async function auditGithub(entry, src, addon, vendor, net, blocks) {
@@ -1333,7 +1333,7 @@ async function folderHashes(src, net) {
  * Verify a vendored FOLDER: fetch the upstream release as one archive (folderHashes),
  * then match EACH packaged file under the directory by content hash (the same
  * membership test as verifyTarball, one result per file). A file not in the upstream
- * set is `modified`; a fetch/parse failure records every file the folder covers as
+ * set is `modified`. A fetch/parse failure records every file the folder covers as
  * `unfetchable`, which applyUnverifiedVendor reconciles into the untrusted family -
  * so each is reviewed as authored code or rejected as unreadable, per file, never
  * silently exempt.

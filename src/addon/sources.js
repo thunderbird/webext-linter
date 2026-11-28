@@ -36,17 +36,17 @@ import {
  *   script or an SFC block. Not set for code a scanner lifts out of an attribute:
  *   that is synthesized, so a consumer judging what the add-on ships must not see it.
  * @property {boolean} [declaredJs]  Whether the tag declares this body as JavaScript,
- *   i.e. whether a browser would RUN it (see JS_SCRIPT_TYPES). Set on inline bodies;
- *   a .js file needs no declaration. Read where an unparsable body has to fall one way
+ *   i.e. whether a browser would RUN it (see JS_SCRIPT_TYPES). Set on inline bodies.
+ *   A .js file needs no declaration. Read where an unparsable body has to fall one way
  *   or the other - declared JS that will not parse is suspicious, a template or a JSON
  *   blob that will not parse is just not JavaScript.
  * @property {string} [parseAs]  An extension (".ts"/".tsx"/...) that overrides the
- *   parse mode picked from `file`; set for a Vue <script> block, whose mode comes
+ *   parse mode picked from `file`. Set for a Vue <script> block, whose mode comes
  *   from its `lang` attribute rather than the ".vue" path.
  * @property {ExtractedResults} [extracted]  The per-file extraction results, set
  *   by an extraction pass (src/checks/extract.js) and read through its xOf()
  *   accessors. A CHECK NEVER PARSES: the accessors THROW on a source no pass ran, rather
- *   than recompute. runExtractionPass sets every field below; it runs once per artifact -
+ *   than recompute. runExtractionPass sets every field below. It runs once per artifact -
  *   the review target, and in an SCA review the built XPI too (so its input:xpi checks read
  *   the same results a native XPI review would produce).
  */
@@ -62,7 +62,7 @@ import {
  *   whenever the code was not analysed: a file Babel could not parse (unparsable-file
  *   reports it) or one it could not walk (walkFailure below, unanalysable-file's).
  * @property {?{reason: string, line: ?number}} walkFailure  Why Babel parsed this source but
- *   could not walk it, and the line (page line for an inline script); null for a source it
+ *   could not walk it, and the line (page line for an inline script), null for a source it
  *   walked - every source. Its scans are then empty, like an unparsable file's.
  * @property {object} localImports  scanLocalImports import/require refs - every
  *   source (reachability follows a non-authored file's own loaders too).
@@ -79,7 +79,7 @@ import {
  * @property {object} debuggerStmt  scanDebugger (debugger-statement) - every source.
  * @property {object} asyncOnMessage  scanAsyncOnMessage (async-onmessage) - every source.
  * @property {Set<string>} [webApiPerms]  scanWebApiCalls grounded permissions
- *   (against ALL web_api signatures; the consumer intersects with declared) - EVERY source
+ *   (against ALL web_api signatures, and the consumer intersects with declared) - EVERY source
  *   (a vendored library's navigator.* call grounds the permission just as authored code does).
  * @property {{value: string, line: number}[]} [codeAtoms]  scanCodeText comment-free
  *   code-text atoms with their source lines, for the unused-permission token scan
@@ -138,7 +138,7 @@ const JS_SCRIPT_TYPES = new Set([
 ]);
 
 /**
- * Whether a `<script type=...>` value declares JavaScript. Absent counts; the value is
+ * Whether a `<script type=...>` value declares JavaScript. Absent counts. The value is
  * compared as the spec does - trimmed, lowercased, parameters (";charset=") dropped.
  * @param {?string} type  The raw attribute value, or null when absent.
  * @returns {boolean}

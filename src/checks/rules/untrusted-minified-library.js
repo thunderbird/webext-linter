@@ -1,7 +1,7 @@
 // Rejects a bundled file the tool could not confirm as a known dependency AND
 // which is minified/obfuscated. Two shapes reach it: the file was IDENTIFIED (its
 // bytes match a pinned upstream release on the jsDelivr CDN or a declared VENDOR
-// source) but did not clear the popularity trust bar; or its declared source was
+// source) but did not clear the popularity trust bar, or its declared source was
 // never checked at all - none given, an untrusted host, or no such release
 // (applyUnverifiedVendor). (A Mozilla hash-DB match is never gated - DB membership is
 // the trust signal - so it never becomes untrusted.) Such a file is both untrusted

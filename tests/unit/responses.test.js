@@ -107,7 +107,7 @@ test("reading a per-mode response with no mode is refused, in every reader", () 
   assert.equal(perMode.sweepInstructions(REVIEW_MODE.XPI)[0].response, "x");
 });
 
-// {{item}} is replaced with the finding's item, keyed by ruleId; horizontal
+// {{item}} is replaced with the finding's item, keyed by ruleId. Horizontal
 // whitespace is collapsed and the placeholder is gone. Most responses name no
 // subject (it rides the locus instead), so this uses one that does.
 test("renderFindings fills {{item}} from the registry response by ruleId", () => {
@@ -206,7 +206,7 @@ test("a slot's value is never re-read as another slot", () => {
 });
 
 // listItem: when the response uses {{item}} the identifier is in the prose, so
-// it is not also listed (false); when the response is item-free the identifier
+// it is not also listed (false). When the response is item-free the identifier
 // is surfaced on the finding's location line instead (true).
 test("renderFindings sets listItem only for item-free responses", () => {
   const consumed = { ruleId: "missing-vendor-file", item: "VENDORS.md" };
@@ -237,7 +237,7 @@ test("renderManualItems resolves an escalation to title + instructions + locus",
 
 // renderManualItems builds a NEW object from the ref, so anything the ref carries has to
 // be copied across deliberately. `ruleId` is what resolves a reported case back to a
-// finding of its check; `artifact` is which of the two submitted artifacts its locus is
+// finding of its check. `artifact` is which of the two submitted artifacts its locus is
 // in, without which the report labels nothing and the agent is handed a path it cannot
 // resolve. A field the ref sets and this drops is a field that vanishes silently.
 test("renderManualItems carries the ruleId and artifact through", () => {
@@ -409,7 +409,7 @@ test("renderManualItems refuses a to-do item whose check authors no wording", ()
 
 // One wording per READER, both following the ruleId alone. The two accessors differ in
 // what absence means: a to-do always has a person to ask, so no human text is a bug and
-// raises; no agent text is a check only a person can answer, and is a value. The raise
+// raises. No agent text is a check only a person can answer, and is a value. The raise
 // belongs to the registry, not to responses.js, which resolves templates and does not
 // police who authored what.
 test("the registry picks a wording per reader, and refuses an unauthored one", () => {

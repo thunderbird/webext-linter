@@ -115,7 +115,7 @@ function schemaBranchZipBuffer(branch) {
 }
 
 // The experiments allow-list cache zip: the fixture files at their relative paths.
-// The allow-list is content-hashed, so identical files -> identical allow-list; the
+// The allow-list is content-hashed, so identical files -> identical allow-list. The
 // fixture layout already carries the ".../experiments/<name>/..." path loadAllowList
 // keys off.
 function experimentsZipBuffer() {
@@ -396,7 +396,7 @@ export function seedSourcesCache({ bytes = {}, meta = {}, missing = [] } = {}) {
  *   { "json": <value> }     an unpkg "?meta" listing as written.
  *   { "status": <code> }    the host's status instead: a 404 for no such source, or a
  *                           failure.
- * @param {string} dir  The fixture directory; every fixture path resolves against it.
+ * @param {string} dir  The fixture directory. Every fixture path resolves against it.
  * @param {Record<string, object>} specs  URL -> its entry.
  * @returns {{bytes: Record<string, Buffer|object>, meta: Record<string, object>,
  *   missing: string[]}}

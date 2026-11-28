@@ -55,7 +55,7 @@ test("extractVueSfc: v-html lifts to an innerHTML sink write", () => {
 test("extractVueSfc: @click handler lifts to a statement body, :src to an expression", () => {
   const srcs = extractVueSfc("Comp.vue", SFC);
   const codes = srcs.map((s) => s.code);
-  // A v-on/@ handler is statement context in Vue, lifted as an arrow body; a :bind
+  // A v-on/@ handler is statement context in Vue, lifted as an arrow body. A :bind
   // value is an expression, lifted bare. Both must parse and still expose the call.
   assert.ok(codes.includes("()=>{fetch(remote)}"), "@click handler is lifted");
   assert.ok(codes.includes("(dynUrl)"), ":src binding is lifted");

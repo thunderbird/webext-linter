@@ -2,7 +2,7 @@
 // location - the current browser_specific_settings.gecko or the deprecated MV2
 // applications.gecko alias - any manifest version. One finding per present
 // location, carrying the url and its manifest.json line. (The golden fixture
-// update-url-bss covers the bss path end-to-end; the applications alias is not in
+// update-url-bss covers the bss path end-to-end. The applications alias is not in
 // the offline test schema, so its branch is exercised here.)
 
 import { withManifest, manifestOf, noManifest } from "./manifest-ctx.js";

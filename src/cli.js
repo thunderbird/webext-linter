@@ -17,7 +17,7 @@
 // Does NOT belong here: the review itself (src/pipeline.js reviewLoadedSubmission), the
 // review loop (src/report/loop.js), the build check's steps (src/build-check/steps.js),
 // report layout and rendering (src/report/format.js formatReview and
-// src/report/responses.js); the check ids and registry text (src/checks/registry.js).
+// src/report/responses.js), and the check ids and registry text (src/checks/registry.js).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -227,7 +227,7 @@ function helpText(registry) {
     ],
     [
       "--llm-skip-summary",
-      "With --llm-review or --llm-auto-review: leave out the summary report. The prompt does not ask for one and names no file for it; nothing else about the review changes.",
+      "With --llm-review or --llm-auto-review: leave out the summary report. The prompt does not ask for one and names no file for it. Nothing else about the review changes.",
     ],
     [
       "--llm-skip-sweep",
@@ -642,7 +642,7 @@ async function run(argv, registry) {
   const typedFlags = Object.keys(values);
 
   // Output routing by format. The review and the what-is-going-on feed are standard
-  // output; a message that is not part of the normal review - a degraded run, a flag
+  // output, but a message that is not part of the normal review - a degraded run, a flag
   // that cannot be honoured, a fatal error - goes to stderr (src/util/log.js
   // writeToStderr). JSON is a machine contract: quiet silences the feed so stdout
   // carries only the document.

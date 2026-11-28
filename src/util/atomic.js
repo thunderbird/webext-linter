@@ -13,7 +13,7 @@ import path from "node:path";
 
 /**
  * Write `data` to `file`, atomically. The temp file is a sibling, so the rename is
- * within one filesystem; the directory is created if it does not exist yet.
+ * within one filesystem. The directory is created if it does not exist yet.
  * @param {string} file  The final path.
  * @param {string|Buffer} data
  */

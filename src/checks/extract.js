@@ -63,7 +63,7 @@ const parseHint = (src) => src.parseAs ?? src.file;
  * full pass extracts them for the review target, and - in an SCA review - for the built XPI
  * too (both go through runExtractionPass), alongside the api-usage and content results.
  * @param {JsSource} src
- * @param {object} parsed  The AST the caller parsed; it drops it after this returns.
+ * @param {object} parsed  The AST the caller parsed. It drops it after this returns.
  * @param {object} opts
  * @returns {object} The `src.extracted` seed.
  */
@@ -88,7 +88,7 @@ function extractLoadGraph(
       : null,
   };
   // Experiment-injected file refs (browser.<ns>.…("path")) - every source, only
-  // for an Experiment add-on; reachability seeds .html Experiment params from these.
+  // for an Experiment add-on. Reachability seeds .html Experiment params from these.
   if (experimentNamespaces) {
     extracted.experimentRefs = scanExperimentInjectedRefs(
       src.code,
@@ -103,20 +103,20 @@ function extractLoadGraph(
 /**
  * The one full pass, run once per artifact - the review target, and in an SCA review the
  * built XPI too. Parse each source once and store its per-file extraction results on
- * `src.extracted`; the AST is dropped with each iteration. On top of the load graph it
+ * `src.extracted`. The AST is dropped with each iteration. On top of the load graph it
  * extracts api-usage and runs the content scanners on every source.
  * @param {JsSource[]} jsSources
  * @param {object} [opts]
  * @param {import("../schema/index.js").SchemaIndex} [opts.schema]  For the web_api
- *   signatures (the pass scans against ALL of them; the permission grounding
+ *   signatures (the pass scans against ALL of them, and the permission grounding
  *   intersects with what the manifest.json declares) and the loader-ref schema walk.
  * @param {Set<string>} [opts.nonAuthored]  Files that are not the developer's own
  *   (vendored / library / minified / obfuscated) -
  *   addon.bundled.nonAuthored, the same Set the consumers read. Used here for
- *   `codeAtoms` alone, whose absence routes the token scan to its raw-text path;
- *   every other result is extracted whether or not a file is in it.
+ *   `codeAtoms` alone, whose absence routes the token scan to its raw-text path.
+ *   Every other result is extracted whether or not a file is in it.
  * @param {Set<string>} [opts.experimentNamespaces]  The add-on's Experiment API
- *   namespaces (null for a non-Experiment); present -> extract the injected file
+ *   namespaces (null for a non-Experiment). Present -> extract the injected file
  *   refs on every source, so reachability reads them instead of re-parsing.
  */
 export function runExtractionPass(
@@ -159,7 +159,7 @@ export function runExtractionPass(
     }
     extracted.walkFailure = walkFailure;
     src.extracted = extracted;
-    // The AST goes out of scope with this iteration; src.extracted holds only the small
+    // The AST goes out of scope with this iteration, and src.extracted holds only the small
     // summaries, so peak memory is a single AST.
   }
 }
@@ -185,7 +185,7 @@ function extractSource(
   // grounding. webApiPerms is EVERY source, not just the authored ones: a permission is
   // used if the shipped code calls its API, and a vendored library calling
   // navigator.clipboard grounds clipboardWrite just as the developer's own file would.
-  // Scanned against ALL web_api signatures; groundWebApiPermissions keeps the declared.
+  // Scanned against ALL web_api signatures, and groundWebApiPermissions keeps the declared.
   extracted.apiUsage = parseApiUsage(src.code, src.lineOffset, parsed);
   extracted.webApiPerms = scanWebApiCalls(src.code, webApiSigs, parsed);
   // Content extractors: EVERY source, whoever wrote it. Whether a non-authored file's

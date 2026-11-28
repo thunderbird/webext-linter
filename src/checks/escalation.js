@@ -24,7 +24,7 @@ import { assertLocus } from "../lib/artifacts.js";
  *   the locus (src/addon/load.js `at`). Required, with a file or without: a case reaches
  *   a reader with a tree to look in, and nothing downstream can work out which.
  * @property {?string} [file]  Locus, listed under the manual entry (like a
- *   finding) so the reviewer sees where; the report groups by message. Null for a case
+ *   finding) so the reviewer sees where. The report groups by message. Null for a case
  *   about the artifact rather than about a file in it.
  * @property {{line?: number, column?: number}} [loc]
  * @property {string} [hint]  Per-locus suffix shown after `file:line`, independent

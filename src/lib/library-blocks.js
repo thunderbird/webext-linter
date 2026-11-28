@@ -8,7 +8,7 @@
 //
 // The vendor audit (src/vendor/verify.js auditNpm) consults matchLibraryBlock BEFORE
 // each OSV query: a banned version is recorded and SKIPS the OSV request (it is
-// rejected regardless); an unadvised one is recorded but still audited (a live CVE on
+// rejected regardless), and an unadvised one is recorded but still audited (a live CVE on
 // an allowed library still matters). The hits land on addon.vendor.blocked, read by
 // the banned-library check.
 //

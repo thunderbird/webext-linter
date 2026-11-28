@@ -33,7 +33,7 @@ const FORMAT_VERSION = 1;
  * @property {?number} screenshotCount  The listing's screenshots, counted.
  * @property {?boolean} requiresPayment  The listing's "requires payment" flag.
  * @property {boolean} noIcon  The site showed the listing has no icon of its own
- *   (`files.icon` "none"); false where it has one or that is not known.
+ *   (`files.icon` "none"), false where it has one or that is not known.
  * @property {?string} reviewUrl  The add-on's review page on ATN, where the review goes on.
  */
 

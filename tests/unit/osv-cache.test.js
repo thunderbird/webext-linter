@@ -157,7 +157,7 @@ test("a batch OSV answers 404 is not kept", async () => {
   assert.deepEqual(read(file), entries, "nothing kept");
 });
 
-test("advisories and single queries are kept; a 404 is not", async () => {
+test("advisories and single queries are kept, but a 404 is not", async () => {
   const entries = {
     [osvVulnKey("GHSA-1")]: { answer: { id: "GHSA-1" } },
     [osvVulnKey("MISSING")]: { fake: { status: 404 } },

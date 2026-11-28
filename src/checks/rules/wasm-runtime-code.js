@@ -47,7 +47,7 @@ function bytesHint({ bytes }, modules, sca) {
   const files = modules.length
     ? `the module files: ${modules.map((m) => m.file).join(", ")}`
     : sca
-      ? "the source archive holds no module file; the release build may make one"
+      ? "the source archive holds no module file, but the release build may make one"
       : "the add-on holds no module file";
   return `bytes the scan cannot place (${files})`;
 }
@@ -82,7 +82,7 @@ export default {
         ...at,
         item: place.api,
         hint:
-          `${bytesHint(place, modules, sca)}; imports: ` +
+          `${bytesHint(place, modules, sca)}. Imports: ` +
           // A call that only compiles takes no import object: saying "none" would read as a
           // module handed nothing, where it is handed its imports later. Otherwise the import
           // object as written, the add-on's own text, cut for display.

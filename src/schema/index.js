@@ -107,7 +107,7 @@ export const REL_URL_FORMATS = new Set([
 /**
  * One entry in a schema node's `annotations[]`.
  * @typedef {object} Annotation
- * @property {string|boolean} [version_added]  Version the API first appeared in;
+ * @property {string|boolean} [version_added]  Version the API first appeared in.
  *   `false` marks it unsupported in this app, `true`/`"≤N"` mean baseline.
  * @property {string|boolean} [deprecated]  Deprecation message or flag.
  * @property {boolean} [unsupported]  Unsupported flag.
@@ -427,7 +427,7 @@ export class SchemaIndex {
    * not enforce it, but the annotation records it and the grounding consumes it.
    * Each annotation object becomes ONE entry, carrying its own
    * `min_strict_version`/`max_strict_version` bound (so a version-dependent
-   * requirement is several entries); the grounding version-filters them. A key with
+   * requirement is several entries), and the grounding version-filters them. A key with
    * no such annotation never appears here.
    * @returns {Map<string, RequiredPermissionEntry[]>}  Manifest key -> entries.
    */

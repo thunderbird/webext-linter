@@ -33,7 +33,7 @@ import { TREE_LOCKS } from "../../vendor/locks.js";
 
 // Never flag: locale message catalogs, the ROOT package.json, and the ROOT lock file
 // BESIDE IT. The package.json is the one build-manager file a built XPI actually reads, as
-// the vendored-library declarations behind unsupported-dependency / vendor-vulnerable; the lock
+// the vendored-library declarations behind unsupported-dependency / vendor-vulnerable. The lock
 // beside it is read too, for the version a declared range resolves to
 // (src/vendor/resolve.js classifyDeps).
 //
@@ -51,7 +51,7 @@ import { TREE_LOCKS } from "../../vendor/locks.js";
 // tested first and reports every dotfile.
 //
 // Documentation / project metadata is exempted separately by isDocMetadataFile
-// (a documentation extension settles it; a .txt or an extensionless file needs a
+// (a documentation extension settles it, but a .txt or an extensionless file needs a
 // known doc name too).
 const ALLOW = [/^_locales\//];
 
@@ -95,7 +95,7 @@ export default {
     const packageFileShipped = artifact.files.has(PACKAGE_FILE);
     // An Experiment loads its files by mechanisms static analysis can't trace, so
     // "not reachable" is unreliable there - we'd mostly flag working experiment code.
-    // Report only unambiguous junk; a separate "review the whole Experiment" check
+    // Report only unambiguous junk. A separate "review the whole Experiment" check
     // (out of scope) prompts the manual pass.
     const experiment = isExperiment(ctx.manifest?.json);
     const findings = [];
@@ -128,7 +128,7 @@ export default {
         continue;
       }
       if (experiment) {
-        continue; // junk only for Experiments; reachability-unused is unreliable
+        continue; // junk only for Experiments: reachability-unused is unreliable
       }
       if (reach.reachable.has(file)) {
         continue;
@@ -148,7 +148,7 @@ export default {
         findings.push(finding({ ...ctx.artifact.at(file) }));
         continue;
       }
-      // The entry names `file` as its locus; the suspected loader sites reached it
+      // The entry names `file` as its locus. The suspected loader sites reached it
       // and are narrated to the feed above, so the reviewer has where to look.
       escalations.push({ ...ctx.artifact.at(file) });
     }

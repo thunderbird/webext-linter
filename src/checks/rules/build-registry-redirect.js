@@ -1,5 +1,5 @@
 // Rejects a source-code submission whose .npmrc SETS a package registry. npm/pnpm read
-// .npmrc for `registry=` (the default) and `@scope:registry=` (per scope); a legitimate
+// .npmrc for `registry=` (the default) and `@scope:registry=` (per scope). A legitimate
 // build never needs to set either (npm already defaults to the public registry), so ANY
 // registry setting is disallowed outright - it can only point the install at a source
 // other than the public npm registry, pulling the SAME declared package names from an

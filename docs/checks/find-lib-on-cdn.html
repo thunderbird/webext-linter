@@ -47,7 +47,7 @@
         <code>vendor-vulnerable</code>. A match that does <em>not</em> clear the bar
         must also have a package name matching the file's name - the same bytes can be
         a copy vendored <em>inside</em> an unrelated package, and naming that package
-        as the upstream would misattribute the file; a mismatched not-popular match is
+        as the upstream would misattribute the file, so a mismatched not-popular match is
         discarded like a miss. A name-matching one is identified but untrusted: a
         minified one is rejected by
         <code>untrusted-minified-library</code>, a readable one is reviewed as the

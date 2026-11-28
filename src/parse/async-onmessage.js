@@ -3,7 +3,7 @@
 // listener always returns a Promise, which an event that reads its listener's
 // return value takes as "I will respond" - claiming the response for every message
 // and starving the other listeners. WHICH events read it is a schema question, so
-// the caller decides that and flags the async ones; the hit carries the event path
+// the caller decides that and flags the async ones. The hit carries the event path
 // and the flag.
 //
 // Belongs here: matching the addListener call shape, naming the event it is on,
@@ -24,7 +24,7 @@ import { apiBasesOf, calleeApiPath } from "./api-base.js";
  *   instead of re-parsing it.
  * @returns {{hits: {line: number, column: number, event: string,
  *   async: boolean}[], parseError: string|null}}  One hit per addListener call on a
- *   resolved API chain; `event` is the dotted path it listens to, after the root
+ *   resolved API chain. `event` is the dotted path it listens to, after the root
  *   (e.g. `runtime.onMessage`, `tabs.onUpdated`), and `async` is true when the
  *   listener is an async function (the shape the caller flags).
  */

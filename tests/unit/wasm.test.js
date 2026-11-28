@@ -241,7 +241,7 @@ test("bytes in the code, a compiled module, remote bytes, or bytes the scan cann
  * @param {object} o
  * @param {Record<string, string>} o.files  The artifact's files.
  * @param {string} [o.kind]  ARTIFACT_XPI or ARTIFACT_SCA.
- * @param {Array<object>} [o.tags]  The identified modules; by default every module,
+ * @param {Array<object>} [o.tags]  The identified modules. By default every module,
  *   unidentified.
  * @param {object[]} [o.results]  The vendor results.
  * @param {Record<string, string>} [o.code]  Each script's code, scanned for its places.
@@ -284,7 +284,7 @@ const casesOf = async (check, ctx) =>
     hint: e.hint ?? null,
   }));
 
-// A trusted release - by the hash list or a verified VENDOR source - raises no case; every other
+// A trusted release - by the hash list or a verified VENDOR source - raises no case. Every other
 // module file is one case, a black box, naming the places that name its file.
 test("each module file with no trusted release is one wasm-module case", async () => {
   const sqlite = module("sqlite");
@@ -356,25 +356,25 @@ test("each place that runs no module file is one wasm-runtime-code case", async 
       file: "bg.js",
       line: 2,
       item: "new WebAssembly.Module",
-      hint: "bytes written into the code; imports: given where the module is instantiated",
+      hint: "bytes written into the code. Imports: given where the module is instantiated",
     },
     {
       file: "bg.js",
       line: 4,
       item: "WebAssembly.instantiate",
-      hint: "bytes the scan cannot place (the module files: own.wasm); imports: { env }",
+      hint: "bytes the scan cannot place (the module files: own.wasm). Imports: { env }",
     },
     {
       file: "bg.js",
       line: 5,
       item: "WebAssembly.instantiateStreaming",
-      hint: "names missing.wasm, which the add-on does not hold; imports: {}",
+      hint: "names missing.wasm, which the add-on does not hold. Imports: {}",
     },
   ]);
 });
 
 // A call that only compiles takes no import object, so its hint says where its imports are
-// given rather than "none"; a call that takes one but is given none still says "none".
+// given rather than "none". A call that takes one but is given none still says "none".
 test("a compile-only place names where its imports are given", async () => {
   const ctx = wasmCtx({
     files: {},
@@ -390,11 +390,11 @@ test("a compile-only place names where its imports are given", async () => {
     [
       [
         "WebAssembly.compile",
-        "bytes the scan cannot place (the add-on holds no module file); imports: given where the module is instantiated",
+        "bytes the scan cannot place (the add-on holds no module file). Imports: given where the module is instantiated",
       ],
       [
         "WebAssembly.instantiate",
-        "bytes the scan cannot place (the add-on holds no module file); imports: none",
+        "bytes the scan cannot place (the add-on holds no module file). Imports: none",
       ],
     ]
   );

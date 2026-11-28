@@ -52,7 +52,7 @@ const FALLBACK = {
  * @param {Manifest} manifest  Parsed manifest.json.
  * @returns {{unsafeEval: boolean, unsafeInline: boolean, localScriptSchemes: string[],
  *   remoteHosts: string[], remoteSites: CspRemoteSite[]}}  `localScriptSchemes` lists each
- *   local scheme a script or worker may come from once; `remoteHosts` lists each host once,
+ *   local scheme a script or worker may come from once, `remoteHosts` lists each host once,
  *   and `remoteSites` each host once per policy that names it.
  */
 export function analyzeCsp(manifest) {
@@ -198,8 +198,8 @@ function effective(policy, kind) {
 /**
  * Whether a source list lets inline script run: 'unsafe-inline' - unless the same list
  * carries a nonce, a hash or 'strict-dynamic', which make a browser ignore it. A nonce or
- * hash counts only in the form Gecko parses ('nonce-<base64>', 'sha256-<base64>', ...);
- * one that does not parse is dropped and cancels nothing. Its value is not checked.
+ * hash counts only in the form Gecko parses ('nonce-<base64>', 'sha256-<base64>', ...).
+ * One that does not parse is dropped and cancels nothing. Its value is not checked.
  * @param {string[]} sources @returns {boolean}
  */
 function allowsInline(sources) {
@@ -268,8 +268,8 @@ const NETWORK_SCHEMES = new Set(["http", "https", "ws", "wss", "ftp"]);
  * Whether a source expression lets scripts load from outside the add-on: `*` (any host),
  * a network scheme on its own ("https:"), or a URL with a network scheme
  * ("https://cdn.example.com"). A source with no scheme ("cdn.example.com", "//x") takes
- * the add-on's own moz-extension: scheme, as Gecko resolves it, so it names nothing remote;
- * nor does a keyword, nonce or hash, or a local scheme ("data:", "blob:").
+ * the add-on's own moz-extension: scheme, as Gecko resolves it, so it names nothing remote,
+ * and nor does a keyword, nonce or hash, or a local scheme ("data:", "blob:").
  * @param {string} source @returns {boolean}
  */
 function isRemoteSource(source) {

@@ -113,7 +113,7 @@ export async function resolveSchemaZip({ branch, cacheDir, refresh = false }) {
   }
 
   const url = codeloadZipUrl(REPO, branch);
-  // The on-screen narration is the "Setup" feed entry (src/pipeline.js); this line
+  // The on-screen narration is the "Setup" feed entry (src/pipeline.js), and this line
   // logs only the URL detail, under --verbose.
   debug(`Downloading annotated schemas (${branch}) from ${url} ...`);
   await downloadToCache(

@@ -41,7 +41,7 @@ function ctxFrom(files, manifest, schema, kind) {
 }
 
 // The graph follows manifest.json seeds, JS imports/getURL, and HTML/CSS references
-// (resolved relative to the referencing file); an unreferenced file is not
+// (resolved relative to the referencing file). An unreferenced file is not
 // reachable.
 test("reachability follows manifest + import + getURL + HTML/CSS edges", async () => {
   const manifest = {
@@ -122,10 +122,10 @@ test("reachability seeds a message_display_scripts file (no per-key list)", asyn
   assert.ok(!reach.reachable.has("orphan.js"));
 });
 
-// webReachable is seeded from content scripts only; a WAR resource a content
+// webReachable is seeded from content scripts only. A WAR resource a content
 // script getURLs is web-reachable, an exposed-but-unloaded one is not. A narrow
-// resource glob seeds general reachability; an over-broad "*" does not.
-test("webReachable from content scripts; WAR globs expand", async () => {
+// resource glob seeds general reachability. An over-broad "*" does not.
+test("webReachable from content scripts, and WAR globs expand", async () => {
   const manifest = {
     manifest_version: 3,
     content_scripts: [{ js: ["cs.js"], matches: ["*://*/*"] }],
@@ -149,9 +149,9 @@ test("webReachable from content scripts; WAR globs expand", async () => {
 
 // pureWebExtensionReachable: the positive WebExtension tree core-symbol gates on -
 // reachable from a WebExtension entry over ordinary edges, never crossing into an
-// Experiment API. The experiment implementation files are excluded; a plain `.html`
+// Experiment API. The experiment implementation files are excluded. A plain `.html`
 // parameter to an Experiment API (a content page) IS folded in, while an `.xhtml`/`.js`
-// parameter (privileged) is not; dead code is excluded too.
+// parameter (privileged) is not. Dead code is excluded too.
 test("pureWebExtensionReachable: webext tree + .html experiment params only", async () => {
   const manifest = {
     manifest_version: 2,
@@ -250,7 +250,7 @@ test("SCA mode: pureWebExtensionReachable is every file the source view holds", 
 // SCA: the reachable / webReachable / isLive views (what minimize-WAR and
 // bundled-files read) describe whatever ctx.artifact is. Those checks are `input: xpi`,
 // so the orchestrator routes them to a context whose addon is the built XPI
-// (buildXpiCtx' xpiCtx); over it a resource the XPI's own content script loads is
+// (buildXpiCtx' xpiCtx). Over it a resource the XPI's own content script loads is
 // web-reachable even when the source's pre-build layout would not show it.
 test("SCA: reachability over the built XPI describes the XPI", async () => {
   const xpiManifest = {
@@ -283,9 +283,9 @@ test("SCA: reachability over the built XPI describes the XPI", async () => {
   assert.ok(reach.isLive("content.js"));
 });
 
-// A non-literal getURL sets hasDynamicLoaders; the basename safety net finds a
+// A non-literal getURL sets hasDynamicLoaders. The basename safety net finds a
 // string reference the structured parsers missed.
-test("dynamic loaders set the flag; mentionsOf finds bare-name references", async () => {
+test("dynamic loaders set the flag, and mentionsOf finds bare-name references", async () => {
   const manifest = { manifest_version: 3, background: { scripts: ["bg.js"] } };
   const files = {
     "manifest.json": JSON.stringify(manifest),
@@ -349,12 +349,12 @@ test("reachability resolves tabs.executeScript file against the host page dir", 
 });
 
 // unused-files: junk and a clearly-orphaned file are findings (the registry stamps
-// their severity); a file whose name is only string-mentioned is an ambiguous case
-// the rule escalates to a reviewer; allowlisted and reachable files are left alone
+// their severity). A file whose name is only string-mentioned is an ambiguous case
+// the rule escalates to a reviewer. Allowlisted and reachable files are left alone
 // entirely.
 const manualItems = (result) => result.escalations ?? [];
 
-test("unused-files: junk + orphan are findings; mentioned -> escalation", async () => {
+test("unused-files: junk + orphan are findings, mentioned -> escalation", async () => {
   const manifest = { manifest_version: 3, background: { scripts: ["bg.js"] } };
   const files = {
     "manifest.json": JSON.stringify(manifest),
@@ -367,7 +367,7 @@ test("unused-files: junk + orphan are findings; mentioned -> escalation", async 
     LICENSE: "MIT",
     "vendor/d3/LICENCE": "ISC", // en-GB spelling, extensionless: allowlisted too
     // The companion-file convention for a vendored library carries the doc name
-    // in the EXTENSION rather than the basename; such a file is legally shipped
+    // in the EXTENSION rather than the basename. Such a file is legally shipped
     // and must never be reported as unused.
     "vendor/pdf-lib.LICENSE": "MIT",
     "vendor/jszip.licence": "MIT",
@@ -543,7 +543,7 @@ test("unused-files: an unsettled extension is exempt by name, code never is", as
 // documentation the add-on ships rather than packaging debris. A .txt does not
 // settle it - it is as much a build artifact as a document - which is exactly what
 // this check exists to surface.
-test("unused-files: a documentation extension is exempt; an unnamed .txt is not", async () => {
+test("unused-files: a documentation extension is exempt, but an unnamed .txt is not", async () => {
   const manifest = { manifest_version: 3, background: { scripts: ["bg.js"] } };
   const files = {
     "manifest.json": JSON.stringify(manifest),
@@ -681,8 +681,8 @@ test("unused-files: a doc-only reference does not count as a mention", async () 
   assert.ok(!manualItems(result).some((m) => m.file === "Images/banner.png"));
 });
 
-// minimize-WAR pre-flight: an over-broad resource pattern is a finding; a
-// concrete resource no content script loads is a finding; a loaded one is fine.
+// minimize-WAR pre-flight: an over-broad resource pattern is a finding. A
+// concrete resource no content script loads is a finding. A loaded one is fine.
 // A match like <all_urls> is not a file and is never reported by this check.
 test("minimize-WAR flags over-broad exposure and unloaded resources", async () => {
   const manifest = {
@@ -708,7 +708,7 @@ test("minimize-WAR flags over-broad exposure and unloaded resources", async () =
 });
 
 // An ambiguous file (mentioned but not statically reached) becomes a candidate
-// per suspected loader site; the rule itself decides nothing. With no
+// per suspected loader site. The rule itself decides nothing. With no
 // token each resolves to a manual note on the file F, and every candidate points
 // at the loader site (bg.js) the reviewer would follow.
 test("unused-files makes a candidate per ambiguous file's loader site", async () => {
@@ -804,10 +804,10 @@ test("minimize-WAR: a resource named only by dead code is a finding", async () =
 });
 
 // minimize-WAR: a match pattern (e.g. <all_urls>) is not a file and must never
-// appear in this resource-minimization finding; and a file exposed by a glob
+// appear in this resource-minimization finding, and a file exposed by a glob
 // anchors on the WAR pattern's line, not the file's coincidental occurrence
 // elsewhere in the manifest.json (here the "icons" field).
-test("minimize-WAR: no match patterns reported; globbed files anchor on the pattern line", async () => {
+test("minimize-WAR: no match patterns reported, and globbed files anchor on the pattern line", async () => {
   const manifest = {
     manifest_version: 3,
     icons: { 16: "icons/icon16.png", 48: "icons/icon48.png" },

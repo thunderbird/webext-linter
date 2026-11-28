@@ -72,7 +72,7 @@ export function vendorFileNames(addon) {
 /**
  * The add-on's VENDOR file, or null when there is none - and null when there is more
  * than one, because choosing between them would mean reviewing against a VENDOR file the
- * developer may not have meant. multiple-vendor-files reports that; nothing here
+ * developer may not have meant. multiple-vendor-files reports that, and nothing here
  * treats an ambiguous VENDOR file as readable.
  * @param {Addon} addon
  * @returns {?{name: string, text: string}}
@@ -136,7 +136,7 @@ const REPO_HOSTS = new Set([
 /**
  * Whether a URL points to a fetchable FILE (so a bare repository link is not a
  * source): its last path segment has a file extension, and it is not a code-host
- * repository root. CDN / registry / raw URLs pass; an untrusted-but-file URL also
+ * repository root. CDN / registry / raw URLs pass, and an untrusted-but-file URL also
  * passes (so resolve.js can still flag it "untrusted host").
  * @param {string} url
  * @returns {boolean}
@@ -202,7 +202,7 @@ function isDirSource(url) {
 
 // The hosts that serve an npm package's published files, and therefore name a
 // package a folder declaration can be resolved to. Kept beside the shape it is
-// matched with; the fetch-time allowlist is config.js VENDOR_TRUSTED_HOSTS.
+// matched with. The fetch-time allowlist is config.js VENDOR_TRUSTED_HOSTS.
 const PACKAGE_HOSTS = new Set(["unpkg.com", "cdn.jsdelivr.net"]);
 
 // The keys that name the packaged file of a declaration, and the ones that name its
@@ -371,7 +371,7 @@ function sourceToken(value) {
 }
 
 // Control and format characters a plain list of files and URLs has no use for. Tab,
-// CR and LF are the only three that belong in a text file; the rest are invisible or
+// CR and LF are the only three that belong in a text file. The rest are invisible or
 // are instructions to a terminal - an escape sequence can repaint the report around a
 // finding, and a bidi override can make a path read as something it is not. A file
 // carrying any of them is not the text it appears to be, so none of it is read.
@@ -463,7 +463,7 @@ function oneLineDeclaration(line) {
  * source, a source with no file, two sources, two files, or one-liners mixed with
  * keyed lines. A "path:" header beside a file key is NOT a contradiction: the header
  * is the block's label and the key is the authority, so the key wins. One source covering several files is still a real declaration shape,
- * written as one block per file citing the same URL; those pair faithfully here and
+ * written as one block per file citing the same URL. Those pair faithfully here and
  * vendor-ambiguous-source in resolveVendor is the layer that judges them.
  * Reports every source URL it recognised alongside the records, so the caller can
  * tell a URL that became a declaration from one that did not. Those URLs come from
@@ -552,7 +552,7 @@ function readBlock(block) {
     if (!value) {
       const token = kv.key;
       if (isPathToken(token)) {
-        // Two headers name two items; a header over a folder declaration is a
+        // Two headers name two items, and a header over a folder declaration is a
         // contradiction. A header over a file KEY is neither - see above.
         if (header !== null || folder !== null) {
           malformed = true;

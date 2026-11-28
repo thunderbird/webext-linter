@@ -3,7 +3,7 @@
 // the add-on's single purpose, is a judgement the source does not settle, so each sink
 // that may carry data to a remote or dynamic destination escalates:
 // - an overt transmission (fetch, XMLHttpRequest, WebSocket, EventSource,
-//   navigator.sendBeacon, an HTML form submission), whatever its URL;
+//   navigator.sendBeacon, an HTML form submission), whatever its URL.
 // - a URL channel (a resource src/href, a stylesheet url(), window.open, a page
 //   navigation) whose URL is built with a runtime value or carries a user-data API
 //   call. A static URL there sends nothing of the user's.
@@ -67,7 +67,7 @@ export default {
       seen.add(key);
       const loc = { line: sink.line, column: sink.column };
       const method = METHOD[sink.type] ?? sink.type;
-      // The escalation lists file:line via its location; `hint` (the route and where it
+      // The escalation lists file:line via its location, and `hint` (the route and where it
       // sends) rides along and is shown on the locus. `item` stays absent, so every
       // site groups under the one manual entry.
       const label = sinkLabel(sink, method);

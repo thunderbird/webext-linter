@@ -57,7 +57,7 @@ test("remote-js: optional-chained code execution and remote loads are caught", (
   );
 });
 
-// The synchronous-XHR scanner keys on `x.open(...)`; the receiver may be optional.
+// The synchronous-XHR scanner keys on `x.open(...)`. The receiver may be optional.
 test("sync-xhr: xhr?.open(..., false) is a synchronous XHR", () => {
   assert.ok(scanSyncXhr('xhr.open("GET", u, false)').hits.length, "xhr.open()");
   assert.ok(

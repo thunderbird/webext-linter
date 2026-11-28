@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Modifying innerHTML; use Element.setHTML()</title>
+    <title>Modifying innerHTML: use Element.setHTML()</title>
     <link rel="stylesheet" href="../assets/style.css" />
   </head>
   <body>
     <main class="page">
       <header class="check-header">
         <h1>
-          Modifying innerHTML; use Element.setHTML()
+          Modifying innerHTML: use Element.setHTML()
           <span class="badge info">info</span>
         </h1>
         <div class="check-id">unsafe-html</div>
@@ -29,7 +29,7 @@
         markup to a sink will no longer be permitted after the release of ESR 153,
         and migrating to <em>setHTML()</em> needs Thunderbird 148+, so the check
         points the reviewer at each site ahead of the deadline. Every sink write is
-        flagged; the sole exception is an
+        flagged. The sole exception is an
         empty-string or null clear (<code>el.innerHTML = ""</code>), which writes
         no content. Bundled, minified or otherwise non-authored files are skipped.
         Each remaining sink hit becomes a finding naming the sink involved.

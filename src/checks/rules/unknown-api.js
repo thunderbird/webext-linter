@@ -3,7 +3,7 @@
 // explicitly marked `unsupported`. Reads the shared, reachability-filtered resolution
 // (lib/api-resolution.js) and emits a verdict per usage.
 //
-// Every hit ESCALATES; this check never rejects on its own. An absent API is a fact, but
+// Every hit ESCALATES. This check never rejects on its own. An absent API is a fact, but
 // whether the add-on is BROKEN by it is not: a fallback path may carry the add-on on the
 // versions and browsers that lack the reference, and the constructions that arrange this
 // are open-ended - a feature detection, a cross-browser shim, a cached capability flag, a

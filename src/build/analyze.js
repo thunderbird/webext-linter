@@ -27,7 +27,7 @@ import {
  * Look at the SCA build once, when a check first asks for it (src/review/products.js).
  * @param {object} params
  * @param {?object} [params.build]  The source archive, whose package root holds the package
- *   file (src/vendor/package-file.js submissionFiles); absent is no files at all.
+ *   file (src/vendor/package-file.js submissionFiles). Absent is no files at all.
  * @returns {BuildReview}
  */
 export function analyzeBuild({ build }) {

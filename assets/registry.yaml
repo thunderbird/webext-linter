@@ -18,16 +18,16 @@
 deterministic-phase:
 # THE HEAD OF THE PHASE: the two checks that end a review EARLY (`review-early-exit`), where
 # an error stops the run at once (src/checks/registry.js abortsReview). The Experiment verdict
-# first, read from records alone, as such a submission is refused whatever its code says;
-# then lockfile-injection, as the audit would read the forged lock. Both come before every
+# first, read from records alone, as such a submission is refused whatever its code says.
+# Then lockfile-injection, as the audit would read the forged lock. Both come before every
 # check that ends a review LATE (`review-late-exit`), so no late finding is reported in a
 # review that never reaches verify (assertEarlyExit holds the order).
 #
 # Every other check that can end a review ends it late: every check runs, and the review
 # stops before anyone is asked to install or test the add-on. They follow in the order a
 # reader meets their reasons: the shape of a source submission, whose archive must not hold
-# the built XPI; then the source archive's package.json and lock and where the lock installs
-# from; then the checks that need the vendor reading (the OSV audit, the CDN identification):
+# the built XPI, then the source archive's package.json and lock and where the lock installs
+# from, then the checks that need the vendor reading (the OSV audit, the CDN identification):
 # the four dependency-vulnerability checks and banned-library. A source review whose
 # build check failed to rescue its lock is reviewed like any other and reports its
 # vulnerabilities.
@@ -54,7 +54,7 @@ deterministic-phase:
 
 # Aborts the review of an Experiment that uses an UNSUPPORTED experiment (an
 # unknown API draft, or one shadowing a built-in). A recognised but modified draft
-# does NOT land here; it is reviewed normally and flagged by experiment-modified.
+# does NOT land here: it is reviewed normally and flagged by experiment-modified.
 # The per-experiment reason is appended to each location line. First in the phase, so a
 # rejected Experiment stops the review before any other check runs.
 - title: Experiment APIs not accepted
@@ -78,7 +78,7 @@ deterministic-phase:
 # It reads no other check's answer: a missing or unreadable lock, and an entry from an
 # unsupported source, leave it nothing to compare. A URL on the registry's tarball path is
 # compared offline, any other registry URL is asked of the registry, once and cached
-# (src/vendor/locks.js findLockInjections); {{item}} names the entry and what it installs.
+# (src/vendor/locks.js findLockInjections). {{item}} names the entry and what it installs.
 - title: Lock file entries that install another release
   severity: error
   check: lockfile-injection
@@ -272,7 +272,7 @@ deterministic-phase:
 # or @scope:registry=, case-insensitive) is rejected outright - a legitimate build never
 # needs to set the registry (npm defaults to the public one), and any setting can only
 # point the install at another source, pulling the SAME declared package names from an
-# UNDECLARED source and leaving package.json/lock a clean decoy. The value is not parsed;
+# UNDECLARED source and leaving package.json/lock a clean decoy. The value is not parsed:
 # the raw value is surfaced as {{item}}. The ARCHIVE'S OWN .npmrc is the one read - npm takes
 # its config from the directory the install runs in, and the review runs it at --sca-package-root -
 # so a config deeper in the tree is never asked for.
@@ -299,7 +299,7 @@ deterministic-phase:
 # audit. The dependency audit identifies a package by name and version, while the installer
 # fetches the URL the lock records - so an entry resolved anywhere but the npm registry or
 # GitHub installs bytes the audit vouched for under another name. Read from the governing lock
-# (src/vendor/locks.js lockSourceGaps); {{item}} names the package and the recorded source.
+# (src/vendor/locks.js lockSourceGaps). {{item}} names the package and the recorded source.
 # The build check's audit stops on the same entries and builds nothing, so the source is
 # unbuildable.
 - title: Lock file installs from an unsupported source
@@ -319,7 +319,7 @@ deterministic-phase:
 
 # Each pinned npm name@version - a package.json dependency of a built XPI, a package the
 # lock file of a source archive marks as declared and installs for production, or an
-# npm-sourced VENDOR entry - is audited against the OSV database (src/vendor/verify.js); a
+# npm-sourced VENDOR entry - is audited against the OSV database (src/vendor/verify.js), and a
 # package with known advisories is reported here. In a source review only high and
 # critical advisories (and malicious-package ones) are recorded. The packages nobody
 # declares, pulled in by these, are vendor-vulnerable-indirect below.
@@ -341,7 +341,7 @@ deterministic-phase:
 # OSV-audited in SCA mode too (src/vendor/verify.js verifyScaDependencies): the reviewer
 # builds the add-on from source, so a vulnerable build-time dependency runs on the
 # reviewer's machine even though it is never shipped. Mirrors vendor-vulnerable for the
-# dev set; `input: sca` - a lock is only read in a source review. Only high and critical
+# dev set, with `input: sca` - a lock is only read in a source review. Only high and critical
 # are recorded - an advisory saying the package IS malicious counts as critical - so the
 # severity is flat rather than auto. The build-time packages nobody declares are
 # vendor-vulnerable-indirect-dev below.
@@ -382,7 +382,7 @@ deterministic-phase:
 
 # The build-time half of vendor-vulnerable-indirect: an undeclared package the lock
 # file installs only to build with. Never shipped, but the reviewer reproduces the
-# build, so it runs on their machine. Same audit, same threshold; the dev/production
+# build, so it runs on their machine. Same audit, same threshold. The dev/production
 # split comes from the lock file itself (npm's dev flags, or reachability from the
 # pnpm importers), as does the question of what counts as declared - the lock
 # records the optionalDependencies, workspace package files and npm: aliases. An npm
@@ -405,7 +405,7 @@ deterministic-phase:
 # (unadvised), matched against the curated assets/library-blocks.yaml BEFORE the OSV
 # audit (src/vendor/verify.js) - a banned version also skips the OSV request. In a source
 # review every package the lock file installs is matched, declared or not. Distinct
-# from vendor-vulnerable (published CVE advisories); this is Mozilla policy, which can
+# from vendor-vulnerable (published CVE advisories): this is Mozilla policy, which can
 # ban a version with no formal advisory.
 # severity:auto - banned -> error, unadvised -> warning (set by the banned-library check).
 - title: Banned library
@@ -479,14 +479,14 @@ deterministic-phase:
     scan cannot tell a word meaning “for” from a word that is part of the
     name. Read the name in EVERY _locales/<locale>/messages.json, not only
     the ones listed. Report a name where Thunderbird reads as part of the
-    add-on’s own name; clear one where it is the object of a word meaning
+    add-on’s own name. Clear one where it is the object of a word meaning
     “for” in that locale’s language.
   instructions-for-human: |-
     Read the add-on’s name in every _locales/<locale>/messages.json and
     decide, for each, whether “Thunderbird” is the object of a word meaning
     “for” in that language or part of the add-on’s own name. Only “ADD-ON
     NAME for Thunderbird” is allowed. Report a name that presents the add-on
-    as a Thunderbird product; clear one that does not.
+    as a Thunderbird product. Clear one that does not.
   response: |-
     The add-on name uses the registered trademark “Thunderbird” in a way that is unallowable under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). “Thunderbird” is generally not allowed in the add-on name, except in the format “ADD-ON NAME for Thunderbird”, including in translations of the name.
 
@@ -531,7 +531,7 @@ deterministic-phase:
     feature detection with a working fallback, a shim or a try/catch all
     count), or it is in code the Thunderbird release build never puts into
     the XPI. Clear it if you can point at the guard, or at what keeps the code
-    out of that build; report it otherwise.
+    out of that build. Report it otherwise.
   instructions-for-human: |-
     Check whether the add-on still works on a Thunderbird that does not have
     the name of each reference below. The schema does not have these names,
@@ -775,8 +775,8 @@ deterministic-phase:
     The add-on makes a synchronous XMLHttpRequest, which can lock up the user interface. Please use an asynchronous request instead.
 
 # Flags every write to innerHTML/outerHTML/srcdoc/insertAdjacentHTML (only
-# Element.setHTML() is sanctioned); an empty-string/null clear is exempt.
-- title: Modifying innerHTML; use Element.setHTML()
+# Element.setHTML() is sanctioned), and an empty-string/null clear is exempt.
+- title: "Modifying innerHTML: use Element.setHTML()"
   severity: info
   check: unsafe-html
   llm-verification: true
@@ -807,7 +807,7 @@ deterministic-phase:
     A debugger statement is acceptable only where a build flag, a
     configuration flag or a setting in the add-on's options keeps it from
     running in a shipped install. Read the enclosing condition, if there is
-    one. Clear it where such a guard is in place; report it where the
+    one. Clear it where such a guard is in place. Report it where the
     statement can run unconditionally.
   instructions-for-human: |-
     Read the condition around the debugger statement below, if there is one.
@@ -875,7 +875,7 @@ deterministic-phase:
 # NOWHERE in the add-on's live code (comments excluded) or manifest.json is
 # deterministically unused - a warning finding (the deterministic path stands
 # down when the scan is blind: an SCA review or unresolved dynamic API surface).
-# Every other case is scheduled as a manual-review escalation; same-bodied cases
+# Every other case is scheduled as a manual-review escalation, and same-bodied cases
 # auto-group into the one reminder here.
 - title: Possibly unused permissions
   severity: warning
@@ -896,7 +896,7 @@ deterministic-phase:
     Each permission below is declared in manifest.json, and no call that
     needs it was found. Read the add-on for a use of the API that permission
     gates, counting a call reached through an alias, a helper or a bundled
-    library as a use. Clear one you can trace to a use; report one you
+    library as a use. Clear one you can trace to a use. Report one you
     cannot.
   instructions-for-human: |-
     Check whether the add-on uses each permission listed below. A permission
@@ -941,7 +941,7 @@ deterministic-phase:
 # Flags a script or stylesheet that cannot be reviewed as shipped - minified,
 # machine-generated, or - for a script - not parsable as JavaScript (maxLineStatements
 # cannot count what it could not parse, so an unparsable file with a long line reads as
-# packed) - and is not a recognized library; asks for the readable original. Runs in both
+# packed) - and is not a recognized library, and asks for the readable original. Runs in both
 # XPI and source-code submission reviews (no mode gate) - a source submission's promise is
 # readable source, so a minified file there is rejected just like one in a built XPI.
 - title: Minified code cannot be reviewed
@@ -977,7 +977,7 @@ deterministic-phase:
 # (src/checks/rules/wasm-source-unreadable.js). WebAssembly text is source the agent reads in
 # the sweeps, and the module the release build compiles from it is the build check's, so the
 # text must be source written to be read, not a disassembly of a compiled module printed back
-# as text. The agent decides by reading it; the linter keeps no rule of its own. A reported
+# as text. The agent decides by reading it, and the linter keeps no rule of its own. A reported
 # file is code nobody can review, so the review ends late, as for minified code.
 - title: WebAssembly text cannot be reviewed
   severity: error
@@ -1051,7 +1051,7 @@ deterministic-phase:
 # an obscure build tool is code we ask them to execute on nobody's word, and refusing only
 # the vulnerabilities we can name would protect them from the named risk alone. Either kind
 # can instead be included readable in the archive as a local file: package, which the review
-# treats as authored code; or replaced, or removed where the add-on does not need it.
+# treats as authored code, or replaced, or removed where the add-on does not need it.
 # verifyScaDependencies records both (vendor.unpopularDeps), anchored at the lock entry.
 # The build check asks the same before anything is built, and builds nothing on such a
 # dependency, so the source is unbuildable, and the review aborts late on it.
@@ -1070,7 +1070,7 @@ deterministic-phase:
     Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
 
 # A source review (`input: sca`) rests on two things: the source is reviewed, and the submitted
-# XPI is built from it. The build check stands for the second; this check makes sure no file of
+# XPI is built from it. The build check stands for the second, and this check makes sure no file of
 # the source escapes the first. Every file that is neither code the review reads nor known to be
 # no code (src/util/files.js fileKind, which keeps no list of languages) is a case. The agent
 # screens it in `settle`: it clears what needs no person - no code, unused, or read by a build
@@ -1220,7 +1220,7 @@ deterministic-phase:
 # to look. The reviewer clears it or it is reported, which is why it carries a real
 # severity - and its response is a SCAFFOLD, leading with the requirement and ending on a
 # list for the reviewer to fill (as no-surprises-policy ends in a placeholder). What fills
-# that list is their answer; `default-note` below is the marker that stands in it when they
+# that list is their answer, and `default-note` below is the marker that stands in it when they
 # reported the case without writing one.
 - title: Experiment manual review
   severity: error
@@ -1267,7 +1267,7 @@ deterministic-phase:
     does not match the name the code calls leaves the API undefined,
     whatever `experiment_apis` or `parent.paths` declare. Read every
     Experiment schema. Report this where a called name should have been
-    declared by one of them and is not; clear it where the names belong to
+    declared by one of them and is not. Clear it where the names belong to
     no Experiment here.
   instructions-for-human: |-
     Read the schema of every Experiment this add-on ships and compare the
@@ -1275,12 +1275,12 @@ deterministic-phase:
     in an Experiment's schema is the only thing that names its API: a
     mismatch leaves it undefined at run time even though manifest.json
     declares it. Report this where a called name should have been declared
-    and is not; clear it where the names belong to no Experiment here.
+    and is not. Clear it where the names belong to no Experiment here.
   response: |-
     This Experiment calls WebExtension APIs that no schema defines. Where these are your own Experiment APIs, each experiment's schema must declare a `namespace` matching the name the code calls, since the namespace is authoritative and a mismatch leaves the API undefined even when manifest.json declares it. Please correct the schema namespaces, or remove the calls to APIs that do not exist.
 
 # Flags an add-on that is neither an Experiment nor a theme experiment and pins
-# strict_max_version (only blocks newer Thunderbird; the APIs are forward-compatible).
+# strict_max_version (only blocks newer Thunderbird, as the APIs are forward-compatible).
 - title: Unnecessary strict_max_version
   severity: warning
   check: non-experiment-strict-max-version
@@ -1318,7 +1318,7 @@ deterministic-phase:
 #
 # `input: xpi`, and `when: NOT sca` on both - the XPI type's half of the pinnability
 # question. The route names the artifact they judge, the shipped XPI, but the XPI is reviewed
-# in both modes; the condition says the one thing a route cannot, that they run only when the
+# in both modes. The condition says the one thing a route cannot, that they run only when the
 # XPI is the review target. A source archive asks the question of the tree it installs instead
 # (sca-lock-file-missing / sca-lock-file-invalid).
 # Whether the SOURCE a declaration names is supported is a separate axis
@@ -1354,7 +1354,7 @@ deterministic-phase:
 # URLs are supported. Rejects everything else. This is the SOURCE axis alone:
 # whether the release a spec names can be pinned is a separate question, answered per
 # submission type (xpi-lock-file-missing / xpi-lock-file-invalid, sca-lock-file-missing /
-# sca-lock-file-invalid). A built XPI's package.json declarations are judged; in a source
+# sca-lock-file-invalid). A built XPI's package.json declarations are judged, and in a source
 # review the committed lock file is read instead, and what it reports is an install from a
 # local path the archive does not hold as a folder (outside the extracted archive, absent, or
 # a local tarball). A remote tarball or a non-GitHub git source in the lock is
@@ -1428,7 +1428,7 @@ deterministic-phase:
 # is never followed and never read (src/addon/load.js), so whatever it names is outside
 # everything the review reads: the build would compile code no review covered. A link WITHIN the submission is
 # ordinary layout and is not reported, because its target is walked under its own real path.
-# The loader records each link with where its target landed; the cause rides as the locus
+# The loader records each link with where its target landed, and the cause rides as the locus
 # hint, so both kinds collapse into this one entry and each line still says which it was.
 - title: Symbolic link out of the submission
   severity: error
@@ -1467,7 +1467,7 @@ deterministic-phase:
   instructions-for-llm: |-
     The install lifecycle hooks below run when the dependencies are
     installed, before the build. Read each command. Clear it where every
-    step is local; report it where anything is fetched or executed from off
+    step is local. Report it where anything is fetched or executed from off
     the machine - curl or wget, a download-and-run, or a git clone of an
     unpinned repo.
   instructions-for-human: |-
@@ -1638,7 +1638,7 @@ deterministic-phase:
     This add-on was submitted with a source-code archive, but its XPI could be reviewed on its own, so it was reviewed without the archive. Please submit just the XPI next time: it is reviewed considerably faster.
 
 # A vendored library the pre-step could not match to an npm package (src/vendor/
-# verify.js auditGithub tries the repo-name candidate and proves it by content hash);
+# verify.js auditGithub tries the repo-name candidate and proves it by content hash),
 # surfaced as info so the reviewer knows it went unaudited. The source URL renders on the location line
 # (as the finding's item), so the body needs no {{item}}/{{source}} slots.
 - title: Vendored library not vulnerability-checked
@@ -1829,7 +1829,7 @@ deterministic-phase:
 #
 # Reads the review target (input: source): in a source review that is the archive, since the
 # XPI is build output whose files cannot be tied back to the source, so its libraries cannot
-# be told from the developer's code. Minified code is skipped; there the sweep is the only
+# be told from the developer's code. Minified code is skipped: there the sweep is the only
 # reader.
 #
 # Its sweep reads the review target, as the check does. It names no
@@ -1955,7 +1955,7 @@ deterministic-phase:
 # the agent answers with a verdict alone.
 
 # The listing should have an English version: no English language among the listing's is
-# reported; otherwise the agent judges it.
+# reported, and otherwise the agent judges it.
 - title: Missing English ATN localization
   check: missing-english-atn-localization
   when: listing
@@ -1971,7 +1971,7 @@ deterministic-phase:
     The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
 
 # The listing should explain how to use the add-on, with screenshots: a listing without
-# screenshots is reported; otherwise the agent judges its text. A theme's listing
+# screenshots is reported, and otherwise the agent judges its text. A theme's listing
 # cannot have screenshots, so a listing that says it is a theme is the next check's.
 - title: Missing ATN description or details
   check: missing-atn-description
@@ -2006,7 +2006,7 @@ deterministic-phase:
   response: |-
     The theme's listing page on ATN (addons.thunderbird.net) should include a description of the theme, so users know what it changes and how it looks. Please update the listing.
 
-# A listing whose "requires payment" flag is set raises no case; otherwise the agent
+# A listing whose "requires payment" flag is set raises no case, and otherwise the agent
 # judges it.
 - title: Check for a missing payment disclosure
   check: missing-payment-disclosure
@@ -2108,7 +2108,7 @@ deterministic-phase:
 
 # An extension with no top-level `icons` key ships no defined add-on icon, so
 # Thunderbird shows the generic puzzle-piece placeholder in the Add-ons Manager.
-# Advisory only (info); static themes and dictionaries are exempt (see the check).
+# Advisory only (info). Static themes and dictionaries are exempt (see the check).
 - title: Add-on icon missing
   severity: info
   check: addon-icon-missing
@@ -2147,8 +2147,8 @@ deterministic-phase:
     The following background page code location(s) load a script that uses ES module syntax (import/export), but the script tag is not declared type="module", so Thunderbird will fail to load the background page. Add type="module" to the script tag.
 
 # Dynamic code execution: the definite cases are deterministic (eval / Function
-# constructor / code-string timers, and unsafe-eval/unsafe-inline in the CSP);
-# the ambiguous fetch().then(eval) case is the remote-eval check below. All
+# constructor / code-string timers, and unsafe-eval/unsafe-inline in the CSP),
+# and the ambiguous fetch().then(eval) case is the remote-eval check below. All
 # read the shared dynamic-execution scan. The eval/Function/timer/fetch-eval file
 # scan only covers code OUTSIDE the pure WebExtension tree: a WebExtension sandbox
 # cannot run these without a permissive CSP (the unsafe-eval/unsafe-inline checks
@@ -2262,7 +2262,7 @@ deterministic-phase:
   instructions-for-llm: |-
     This add-on ships no English localization, so the text it shows the user
     may be hardcoded in another language. Read the strings it actually
-    displays. Clear it where those are English; report it where they are
+    displays. Clear it where those are English. Report it where they are
     not.
   instructions-for-human: |-
     Read the strings this add-on shows the user. It ships no English
@@ -2274,7 +2274,7 @@ deterministic-phase:
     Please include an English localization. English serves as the default language in Thunderbird, and most users who do not understand the hardcoded language will most likely be able to read English. The i18n API allows defining strings for multiple locales, and Thunderbird automatically selects the one that best matches the user’s interface language.
     An example can be found here: https://github.com/thunderbird/webext-examples/tree/master/manifest_v2/i18n
 
-# Flags shipped obfuscated JS that is not a recognized library; asks for the
+# Flags shipped obfuscated JS that is not a recognized library, and asks for the
 # original sources. The structural detector families the verdict is drawn from are
 # pinned (see src/lib/obfuscation.js), so a match is deterministic and needs no
 # second opinion. The entry deliberately never names the detector or what it
@@ -2300,7 +2300,7 @@ deterministic-phase:
 # escalates (strict-min-version-api.js emits no finding of its own): which
 # constructions keep a call off the versions that lack the API is open-ended, so the
 # reviewer judges from the call's own file rather than the scan guessing. Only real, schema-resolved
-# APIs reach here; a non-existent API is unknown-api's concern.
+# APIs reach here. A non-existent API is unknown-api's concern.
 - title: API newer than strict_min_version
   severity: error
   check: strict-min-version-api
@@ -2330,7 +2330,7 @@ deterministic-phase:
   response: |-
     The add-on is setting strict_min_version to {{min}} but uses functions or events which were added later. Please adjust the value of strict_min_version accordingly.
 
-# hidden/junk files and files reachable from no entry point; the
+# hidden/junk files and files reachable from no entry point, and the
 # ambiguous (dynamically-loadable) ones are escalated to a reviewer.
 - title: Unused, hidden or duplicate files or folders
   severity: warning
@@ -2354,8 +2354,8 @@ deterministic-phase:
     whether anything loads them at run time: a site naming the file
     literally, or a loader that builds its path at run time - a dynamic
     import, getURL, executeScript, insertCSS, setIcon and the like - and so
-    loads it without naming it. Clear a file you can trace to a loader;
-    report one nothing loads.
+    loads it without naming it. Clear a file you can trace to a loader.
+    Report one nothing loads.
   instructions-for-human: |-
     Check whether anything loads the files below. Nothing reaches them from
     a manifest.json entry point, but a file can still be loaded by code that
@@ -2389,7 +2389,7 @@ deterministic-phase:
     extension. An add-on opening or embedding its own file from its own
     contexts - background, popup, sidebar, options, a tab page, or an iframe
     within one of its own pages - never needs it. Clear an exposure you can
-    trace to an outside reader; report one you cannot.
+    trace to an outside reader. Report one you cannot.
   instructions-for-human: |-
     Decide whether each resource below needs to be in
     web_accessible_resources. The key is needed only where something outside
@@ -2407,7 +2407,7 @@ deterministic-phase:
 # not stop remote WebAssembly bytes ('wasm-unsafe-eval' allows any), so every WebAssembly
 # place of authored WebExtension code whose bytes the scan cannot place escalates here too,
 # for the agent to trace (src/lib/remote-refs.js). The definite remote loads are flagged
-# deterministically; only the statically-undecidable sources are escalated.
+# deterministically, and only the statically-undecidable sources are escalated.
 - title: Remote resources
   severity: error
   check: remote-resources
@@ -2429,7 +2429,7 @@ deterministic-phase:
     media - from a source the scan could not resolve to a packaged file.
     Follow the value to where it is built, through variables, helpers and
     bundled libraries. Clear it only if you can name the packaged file it
-    resolves to; report it if it reaches a remote host, or if you cannot
+    resolves to. Report it if it reaches a remote host, or if you cannot
     tell where it points.
     Where the location compiles or instantiates WebAssembly, follow its bytes
     the same way. Report it if they come from a remote host, or if you cannot
@@ -2484,7 +2484,7 @@ deterministic-phase:
   instructions-for-llm: |-
     The locations below execute code assembled at run time, such as
     fetch().then(eval). Follow what is executed back to where it comes from.
-    Clear it where the executed code is static and packaged; report it where
+    Clear it where the executed code is static and packaged. Report it where
     anything fetched from off the machine is executed, or where you cannot
     tell.
   instructions-for-human: |-
@@ -2750,7 +2750,7 @@ deterministic-phase:
     is spam, inappropriate, misleading or low-effort, or otherwise breaches
     Mozilla's Acceptable Use Policy
     (https://www.mozilla.org/about/legal/acceptable-use/). Only content inside
-    the submitted package belongs here; the ATN listing is a separate check.
+    the submitted package belongs here. The ATN listing is a separate check.
     Report it if it breaches the policy, and clear it if it does not.
   sweep-instruction: |-
     Content shipped inside the package - the name and description in manifest.json,
@@ -2762,7 +2762,7 @@ deterministic-phase:
 # The icon half of the brief above, asked separately because it is a different question with
 # a different answer: not whether the image is acceptable, but whether it imitates a mark
 # nobody else may use. The ATN listing icon is asked the same thing by
-# icon-trademark-imitation; this one is about the icons the package SHIPS, which is why
+# icon-trademark-imitation, and this one is about the icons the package SHIPS, which is why
 # its answer is a new version rather than a listing edit. Like the check above it scans
 # nothing - whether an image imitates a logo is not decidable from the bytes - so its whole
 # contribution is the brief a reviewer or an agent sweeps for. Both icon checks judge by
@@ -2795,7 +2795,7 @@ deterministic-phase:
   instructions-for-human: |-
     Look at the icon at the location below as it ships, and decide whether it
     imitates or incorporates the Thunderbird, Firefox or Mozilla logo. Only the icons
-    inside the submitted package belong here; the icon on the ATN listing page is
+    inside the submitted package belong here. The icon on the ATN listing page is
     a separate check. Report it if it imitates the logo, and clear it if it does
     not.
   sweep-instruction: |-
@@ -2807,11 +2807,11 @@ deterministic-phase:
 # The token vocabulary the unused-permission check scans for, one entry per
 # permission group. Each entry may carry min_strict_version / max_strict_version (an
 # INCLUSIVE bound on the add-on's strict_min_version, compared at the bound's own
-# precision - so "153" covers the whole 153.* series; adjacent major bounds partition
-# with no gap; an unset version is treated as oldest). No entry currently sets a
-# bound; the tabs/activeTab version pivot instead lives in the `tabs.query`
+# precision - so "153" covers the whole 153.* series, adjacent major bounds partition
+# with no gap, and an unset version is treated as oldest). No entry currently sets a
+# bound: the tabs/activeTab version pivot instead lives in the `tabs.query`
 # schema-annotation notes - before Thunderbird 154, filtering tabs.query by url/title
-# needs "tabs" even for the add-on's own pages; at/after 154 it does not.
+# needs "tabs" even for the add-on's own pages, and at/after 154 it does not.
 # An entry declares `tokens`: the code-level spellings (API property names, manifest.json
 # keys, literal strings) of every usage that justifies the permission.
 # unused-permission scans the add-on's live code (comments excluded) and manifest.json for
@@ -2999,7 +2999,7 @@ manual-checks:
     The icon on this add-on’s listing page on ATN (addons.thunderbird.net) imitates or incorporates a Mozilla trademark (the Thunderbird, Firefox or Mozilla logo), which is not allowed under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). Please update the listing with a distinct icon.
 
 # Manual: run the add-on and see whether it does what its listing says. The questions are
-# the reviewer guide's (addons-reviewer-guide.thunderbird.net); the time budget is ours,
+# the reviewer guide's (addons-reviewer-guide.thunderbird.net), and the time budget is ours,
 # and shorter than the cap it names.
 #
 # A reported case of this check IS what the reviewer found - which feature failed is not
@@ -3106,7 +3106,7 @@ llm-manual-review-choices:
 # "none" when there are no findings, "rejected" when there is any error finding,
 # "hold" when there is none but the review cannot proceed (a hold finding), and
 # "feedback" otherwise (warnings/info only). With findings, it is glued to the
-# first severity heading; with none, it is the whole Issues body.
+# first severity heading, and with none, it is the whole Issues body.
 verdict-intros:
   none: "The automated review did not find any issues."
   feedback: "Thank you for your contribution, it will be approved shortly."
@@ -3555,9 +3555,9 @@ llm-phases:
   # there. One at each end, because a filter keeps one end or the other. {{number}} is the
   # prompt's number in this work folder, {{file}} its saved file.
   saved-first: |-
-    This is prompt {{number}} of this review, also saved in {{file}}. Read it in full, to its last line, and never cut this output short; if you did, read that file.
+    This is prompt {{number}} of this review, also saved in {{file}}. Read it in full, to its last line, and never cut this output short. If you did, read that file.
   saved-last: |-
-    This prompt is saved in {{file}}; the earlier ones are beside it, numbered in order.
+    This prompt is saved in {{file}}. The earlier ones are beside it, numbered in order.
   # The lines the closing prompt ends on where the submission folder named the add-on's review
   # page on ATN (src/addon/listing.js): where the reviewer goes on with the review - approve,
   # reject - once it is handed over, as a link their client opens, on a line of its own.
@@ -3609,7 +3609,7 @@ llm-phases:
           Record the label they picked as that entry's "answer", and change nothing else in the file. Only those labels are accepted: if they answer anything else, ask the question again.
 
   # The phases, in the order they are issued. A phase is issued when it has WORK - steps that
-  # survive their markers, or entries to settle; a phase with neither is skipped. The last,
+  # survive their markers, or entries to settle, and a phase with neither is skipped. The last,
   # `close`, always has work, so it is reached once nothing before it has any (not once "no
   # item is still open", which an item routed to a phase this run never issues would block
   # forever), and the review ends with it.
@@ -3836,7 +3836,7 @@ llm-phases:
       steps:
         - when: NOT aborted
           text: |-
-            Settle each entry yourself, following that entry's "instructions". Answer with the "label" of one of the answers that entry lists under "answers", and with nothing else - each answer's "description" says when it applies, and entries do not all offer the same ones. Where an entry has an "askHint" and you answer "ask", replace its null with a short phrase of at most {{maxHint}} characters, as that entry's "instructions" say; leave it null for any other answer.
+            Settle each entry yourself, following that entry's "instructions". Answer with the "label" of one of the answers that entry lists under "answers", and with nothing else - each answer's "description" says when it applies, and entries do not all offer the same ones. Where an entry has an "askHint" and you answer "ask", replace its null with a short phrase of at most {{maxHint}} characters, as that entry's "instructions" say. Leave it null for any other answer.
 
             {{schema}}
 
@@ -3931,7 +3931,7 @@ llm-phases:
         # to settle leaves it nothing to account for.
         - when: decided
           text: |-
-            Under "LLM decisions", your own account in two sections: under "Found Issues", each finding you withdrew and why; under "Extended Code Review", the verdict you reached for each entry and why. This part is yours to write and the only part that is.
+            Under "LLM decisions", write your own account in two sections. Under "Found Issues", list each finding you withdrew and why. Under "Extended Code Review", give the verdict you reached for each entry and why. This part is yours to write and the only part that is.
         - when: NOT value(downgrade, keep)
           text: |-
             Under "Summary", this, as it is written here:

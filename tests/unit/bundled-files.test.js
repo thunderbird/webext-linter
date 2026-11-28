@@ -174,7 +174,7 @@ test("each slot anchors at its own line", async () => {
 // An Experiment's schema and parent script are packaged files like any other, and a missing
 // one is reported by nothing else: it just makes the experiment's namespaces fail to
 // register, which surfaces later as unknown-api at the CALL sites rather than here at the
-// file. bundled-files opts into that subtree; the walk itself skips it by default, so a
+// file. bundled-files opts into that subtree. The walk itself skips it by default, so a
 // reachability seed built from the walk never pulls privileged code into the WebExtension
 // tree.
 test("a missing experiment script is reported", async () => {
@@ -270,7 +270,7 @@ test("checks bridge loaders but ignores remote / scheme urls", async () => {
 // A tabs.executeScript({file}) path is resolved against the calling SCRIPT's own
 // page (Gecko's "current page URL"), not the script's own directory. A
 // background.scripts script's host page is the generated one at the extension
-// ROOT, so a bare `file` resolves at root: present there -> no finding; only
+// ROOT, so a bare `file` resolves at root: present there -> no finding. Only
 // next to the script in a subdir -> flagged.
 test("executeScript {file} is checked against the host page (root for background.scripts)", async () => {
   const manifest = {

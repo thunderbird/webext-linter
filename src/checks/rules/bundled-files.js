@@ -97,7 +97,7 @@ export default {
     // 2. Files referenced by file-loading API calls (schema-directed + bridge).
     // A base:"page" loader path (tabs.create {url}, executeScript {file}, menus
     // icons, ...) resolves against the calling script's HOST PAGE directory (".."
-    // clamped at root); getURL/scripting.* (base:"root") are root-relative. A path
+    // clamped at root), and getURL/scripting.* (base:"root") are root-relative. A path
     // naming a packaged folder is present too ({folders: true}).
     //
     // Like the manifest.json refs above, loader refs are a property of the built XPI:
@@ -109,7 +109,7 @@ export default {
     // runs, so its loader calls never fire - a reference it makes to an absent
     // file is dead-code noise (an unused-files matter), not a missing bundled
     // file. isLive covers general + content-script reachability, so background,
-    // content, and page-hosted scripts stay checked; only true orphans are skipped.
+    // content, and page-hosted scripts stay checked. Only true orphans are skipped.
     const { isLive } = await buildReachability(ctx);
     const hostDirs = await scriptHostDirs(ctx);
     const seen = new Set();

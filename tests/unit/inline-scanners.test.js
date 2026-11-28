@@ -1,6 +1,6 @@
 // Functional unit tests for the four extracted per-file scanners that back the
 // core-symbol-in-webext / sync-xhr / debugger-statement / async-onmessage checks.
-// Each returns {hits, parseError}; the hits carry the discriminator (name /
+// Each returns {hits, parseError}. The hits carry the discriminator (name /
 // async / guarded) the check uses to decide pass/fail.
 
 import { test } from "node:test";

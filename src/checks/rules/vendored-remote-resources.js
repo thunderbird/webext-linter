@@ -6,7 +6,7 @@
 // acceptable here?
 //
 // A separate check from remote-resources because it asks a separate question. That one
-// asks whether a load is even remote and holds the developer to it; this one starts from
+// asks whether a load is even remote and holds the developer to it. This one starts from
 // a load that IS remote and resolvable, and asks whether the add-on needs the file at
 // all. One check cannot ask both, so the two share one scan (getRemoteRefs) instead.
 //

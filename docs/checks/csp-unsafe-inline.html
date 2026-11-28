@@ -28,8 +28,8 @@
         extension's privileges, and the review allows inline script there. The shared dynamic-execution scan reads the policy directive by directive,
         by name, so the order they are written in does not matter. Inline script
         is governed by script-src-elem (script elements) and script-src-attr
-        (event handlers), each falling back to script-src and then default-src;
-        the scan records whether either allows 'unsafe-inline'. A nonce, a hash
+        (event handlers), each falling back to script-src and then default-src,
+        and the scan records whether either allows 'unsafe-inline'. A nonce, a hash
         or 'strict-dynamic' in the same directive makes Thunderbird ignore
         'unsafe-inline', so it does not fire then - a nonce or hash counts in the
         form Thunderbird parses (a base64 value), its value is not checked. The

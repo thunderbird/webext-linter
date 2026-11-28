@@ -54,7 +54,7 @@ function toStderr(fn) {
   return writes;
 }
 
-// The toggles are module globals; reset to a text-run state (feed on, not quiet, not
+// The toggles are module globals. Reset to a text-run state (feed on, not quiet, not
 // recording) before each test so cases do not leak state into one another.
 beforeEach(() => {
   setProgress(true);
@@ -62,7 +62,7 @@ beforeEach(() => {
   setRecording(false);
 });
 
-test("progress indents by its level; SECTION (the default) is column 0", () => {
+test("progress indents by its level, and SECTION (the default) is column 0", () => {
   assert.deepEqual(
     emitted(() => progress("h", FEED.SECTION)),
     ["h"]
@@ -81,7 +81,7 @@ test("progress indents by its level; SECTION (the default) is column 0", () => {
   );
 });
 
-test("warn writes a DETAIL notice to stderr; info stays on stdout at column 0", () => {
+test("warn writes a DETAIL notice to stderr, but info stays on stdout at column 0", () => {
   assert.deepEqual(
     toStderr(() => warn("Skipping symlink")),
     ["      Skipping symlink\n"]
@@ -100,7 +100,7 @@ test("warn writes a DETAIL notice to stderr; info stays on stdout at column 0", 
 // A warning says the run is degraded, so it reaches whoever runs it whatever the feed
 // shows. Gating it with the feed is how one landed, unsectioned, above an --llm-review
 // prompt on stdout.
-test("warn ignores the feed switches; only quiet silences it", () => {
+test("warn ignores the feed switches: only quiet silences it", () => {
   setProgress(false);
   setFeed(false);
   try {
@@ -113,7 +113,7 @@ test("warn ignores the feed switches; only quiet silences it", () => {
   }
 });
 
-test("progress is gated on progressOn; info is always shown", () => {
+test("progress is gated on progressOn, but info is always shown", () => {
   setProgress(false);
   assert.deepEqual(
     emitted(() => progress("s", FEED.STEP)),

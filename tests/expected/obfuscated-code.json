@@ -1,4 +1,4 @@
 {
-  "_comment": "Ships an array-replacement obfuscated background script; obfuscated-code rejects it.",
+  "_comment": "Ships an array-replacement obfuscated background script, and obfuscated-code rejects it.",
   "expect": { "obfuscated-code": ["obf.js"] }
 }

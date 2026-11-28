@@ -1,4 +1,4 @@
-// A packaged _locales folder requires a default_locale manifest.json key; without it
+// A packaged _locales folder requires a default_locale manifest.json key. Without it
 // Thunderbird refuses to load the add-on. Errors when _locales holds a locale folder but
 // default_locale is absent - folders only, as Thunderbird lists them, so a stray file in
 // _locales/ is no locale. The inverse (a default_locale naming no _locales folder) is

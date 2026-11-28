@@ -1,7 +1,7 @@
 // Escalates a whole-add-on manual review for every Experiment submission:
 // Experiments (experiment_apis) run with full access to Thunderbird's internals,
 // so they need a careful human code review beyond the automated checks. Emits one
-// locus-less manual-review reminder; it raises no finding, and a reported case
+// locus-less manual-review reminder. It raises no finding, and a reported case
 // carries its registry entry's error severity. Silent for non-Experiments. Without
 // --allow-experiments an unsupported experiment never reaches here (it aborts the review
 // at experiment-not-allowed, the first check).

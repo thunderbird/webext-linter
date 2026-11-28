@@ -2,7 +2,7 @@
 // declared strict_min_version: the add-on claims to run on Thunderbird versions where
 // the API does not yet exist, so an unconditional call breaks those installs.
 //
-// Every hit ESCALATES; this check never rejects on its own. The same API is used safely
+// Every hit ESCALATES. This check never rejects on its own. The same API is used safely
 // whenever the add-on keeps it off the versions that lack it, and the constructions that
 // do so are open-ended - a cached boolean, a version compared after an awaited
 // getBrowserInfo, an early return in a helper, a try/catch fallback. Deciding from the

@@ -1,6 +1,6 @@
 // Unit tests for scanWebApiCalls - the AST match that grounds a Web/DOM-API
 // permission from a navigator.* call. The signatures mirror the schema's `web_api`
-// annotation; the reachability scoping and schema wiring (groundWebApiPermissions
+// annotation. The reachability scoping and schema wiring (groundWebApiPermissions
 // in src/lib/permissions.js) are covered via the golden harness.
 
 import { test } from "node:test";
@@ -28,8 +28,8 @@ const SIGNATURES = [
 
 const scan = (code) => scanWebApiCalls(code, SIGNATURES);
 
-// A direct call grounds exactly the permission whose receiver+method it matches;
-// the shared receiver (navigator.clipboard) is disambiguated by the method.
+// A direct call grounds exactly the permission whose receiver+method it matches.
+// The shared receiver (navigator.clipboard) is disambiguated by the method.
 test("grounds a permission from a direct navigator.* call", () => {
   assert.deepEqual(
     [...scan("navigator.clipboard.readText();")],

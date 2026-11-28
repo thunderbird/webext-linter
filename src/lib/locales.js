@@ -4,11 +4,11 @@
 // scan runs a single time per review - the same "compute once, checks read it"
 // pattern as getOutboundSinks.
 //
-// Belongs here: localeMessages - each _locales/<lang> folder and its messages.json, read
-// the way Thunderbird reads them; localeKey - the key Thunderbird files a locale under;
-// localizedNames - the name each locale states, resolved through a __MSG_ placeholder,
-// plus the locales whose file could not be read; isEnglishLocale - reading a locale
-// folder's tag; and memoizing both scans on ctx.cache.
+// Belongs here: localeMessages (each _locales/<lang> folder and its messages.json, read
+// the way Thunderbird reads them), localeKey (the key Thunderbird files a locale under),
+// localizedNames (the name each locale states, resolved through a __MSG_ placeholder,
+// plus the locales whose file could not be read), isEnglishLocale (reading a locale
+// folder's tag), and memoizing both scans on ctx.cache.
 //
 // Does NOT belong here: the verdicts (-> src/checks/rules/default-locale-*.js
 // and the trademark-* checks), the English-localization judgement (->
@@ -45,7 +45,7 @@ export function isEnglishLocale(tag) {
  * is answered: `ok` with its parse, `missing`, `unreadable` or `invalid`.
  *
  * A directory is any `_locales/<dir>/` the package holds, an empty one included (the walk
- * records directories the file keys cannot show, a packed one's directory entries too); a
+ * records directories the file keys cannot show, a packed one's directory entries too). A
  * file sitting directly in _locales is not one. Thunderbird keys a locale by its tag with
  * `_` read as `-`, and reads ONE directory per key, so where `en_US` and `en-US` both exist
  * and one of them is fine, the other is not reported: which one Thunderbird reads depends on

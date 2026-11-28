@@ -85,7 +85,7 @@ test("the two manifest checks split on presence, not on the parse", () => {
 });
 
 // manifest_version as the string "3" trips ajv's type rule in
-// mistyped-manifest-value (item = the path, data.detail = the ajv message); the
+// mistyped-manifest-value (item = the path, data.detail = the ajv message). The
 // error checks stay silent on type issues.
 test("deep validation flags a wrongly-typed value (derived from the schema)", () => {
   const bad = { manifest_version: "3", name: "x", version: "1.0" };
@@ -117,7 +117,7 @@ test("manifest-version-mismatch flags an MV2 manifest under the MV3 schema", () 
   assert.equal(out[0].data.schema, schema.manifestVersionMajor);
 });
 
-// A match pattern / known permission passes; an unknown one is flagged (item =
+// A match pattern / known permission passes. An unknown one is flagged (item =
 // the permission, listed on the location line by the report).
 test("manifest-unknown-permission flags only unknown values", () => {
   const out = manifestUnknownPermission.run(

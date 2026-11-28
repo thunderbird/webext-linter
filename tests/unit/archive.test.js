@@ -9,7 +9,7 @@ import { zipHashesUnder } from "../../src/vendor/archive.js";
 import { normalizedSha256 } from "../../src/normalize/hash.js";
 
 // A github archive has a single top-level `<repo>-<ref>/` directory, stripped
-// before the subpath match; only files under <subpath> are included.
+// before the subpath match. Only files under <subpath> are included.
 test("zipHashesUnder hashes only files under the subpath", () => {
   const zip = new AdmZip();
   zip.addFile("repo-ref/sub/a.js", Buffer.from("AAA\n"));

@@ -44,7 +44,7 @@ test("unparseable long-lined source fails open to minified", () => {
   assert.equal(isMinified("var x = {{{{" + "a".repeat(600), "broken.js"), true);
 });
 
-test("CSS: packed rules are minified; a single data: font payload is not", () => {
+test("CSS: packed rules are minified, but a single data: font payload is not", () => {
   const packedRules = `.x{color:#fff}${".y{margin:0}".repeat(120)}`;
   const dataFont = `@font-face{src:url("data:font/woff2;base64,${"A".repeat(2000)}")}\n.a{color:red}`;
   assert.equal(isMinified(packedRules, "app.css"), true);

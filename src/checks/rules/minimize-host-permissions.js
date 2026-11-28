@@ -25,7 +25,7 @@ export default {
     for (const key of ["host_permissions", "permissions"]) {
       asArray(m[key]).forEach((p, i) => {
         // Only host match patterns are this check's concern (named permissions
-        // in the MV2 array are not hosts); narrate each one, broad = fail.
+        // in the MV2 array are not hosts). Narrate each one, broad = fail.
         if (typeof p !== "string" || seen.has(p) || !isMatchPattern(p)) {
           return;
         }

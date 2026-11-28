@@ -27,17 +27,17 @@ import { wiringError } from "../lib/errors.js";
  *   Experiment sit on disk is NOT here: it is settled once, when the archive is split into views (src/addon/load.js scaViews), and a
  *   check reads the files it was routed rather than a path.
  * @property {import("../schema/index.js").SchemaIndex} schema
- * @property {object} mode  The REVIEW_MODE enum member (XPI/SCA); read as `mode?.sca`.
+ * @property {object} mode  The REVIEW_MODE enum member (XPI/SCA), read as `mode?.sca`.
  * @property {?import("../addon/load.js").WebExtManifestRecord} manifest
  * @property {?object} experiments
  * @property {?import("../addon/listing.js").Listing} [listing]  What the add-on's ATN listing
- *   says, from the submission folder of --llm-auto-review; null in every other review.
+ *   says, from the submission folder of --llm-auto-review. Null in every other review.
  */
 
 /**
  * Project one sibling RunContext from the shared review `env` onto a single artifact. Every
  * review-level field (schema, the shipped manifest.json and experiments, mode) is copied from
- * `env`, so all siblings share them by reference and cannot drift; only the artifact itself
+ * `env`, so all siblings share them by reference and cannot drift. Only the artifact itself
  * and its data getters differ. The manifest.json and
  * experiments are shipped-authoritative - read off `env`, which asked the built XPI once - so
  * a check cannot read one artifact's manifest.json against another's files.
@@ -46,7 +46,7 @@ import { wiringError } from "../lib/errors.js";
  * @param {import("../addon/load.js").Addon} [routed.artifact]  The routed artifact, linked
  *   by reference: ctx.artifact IS the object the loader produced. Absent for the ONE route
  *   that can be about more than one artifact (the `all` ctx), which names them instead.
- *   A check reads the artifact's own files off it; what the review COMPUTES about it comes
+ *   A check reads the artifact's own files off it, and what the review COMPUTES about it comes
  *   through the data getters, never off the artifact.
  * @param {import("../review/products.js").ArtifactData} routed.data  The artifact's data
  *   getters. A getter for data this artifact never has throws, so a check has no reason to
@@ -95,7 +95,7 @@ function projectCtx(env, { artifact, data }) {
     // shared above. What stops a check reaching the artifact it was NOT routed to is the
     // routing - its declared `input` - so there is nothing here to withhold.
     //
-    // Set only when there IS one artifact. The `all` route names its artifacts instead;
+    // Set only when there IS one artifact. The `all` route names its artifacts instead, and
     // leaving the field off there means anything written for the one-artifact shape fails
     // on it rather than silently reading whichever side happened to be here.
     ctx.artifact = artifact;
@@ -156,7 +156,7 @@ export function buildScaCtx(archive, data, env) {
  * which side every read is about, and there is no slot that would let it avoid saying.
  *
  * The archive is an explicit `null` rather than left off. A ctx is a plain object, so an
- * absent field reads as `undefined` and a check would walk into it; `null` makes "this
+ * absent field reads as `undefined` and a check would walk into it. `null` makes "this
  * review has no archive" a value the check can test, the same way `experiments` is a
  * verdict or null. What a check does with one artifact is its own call - the two comparison
  * checks need two and return early without it.

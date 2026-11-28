@@ -20,7 +20,7 @@
 // Belongs here: manifestFileRefs and manifestStringRefs (manifest.json -> paths),
 // normalizeRef (raw path -> relative key, purely lexical), resolveRef (raw path +
 // referrer -> packaged key, directory-aware), resolveInDir (raw path + explicit base
-// directory -> packaged key; the page-relative variant resolveRef delegates to), and
+// directory -> packaged key, the page-relative variant resolveRef delegates to), and
 // their resolveRefStatus / resolveInDirStatus variants, which tell a root escape apart
 // from a missing file.
 //
@@ -122,7 +122,7 @@ function walkValue(value, type, schema, where, out, seen) {
   }
   if (typeof type.format === "string" && REL_URL_FORMATS.has(type.format)) {
     // The leaf must hold a STRING. walkType can take its node unconditionally because a
-    // non-literal yields no static path downstream; here there is no such filter, and
+    // non-literal yields no static path downstream. Here there is no such filter, and
     // IconPath's two arms mean an object value reaches a string-formatted leaf
     // (`default_icon: {"16": "a.png"}` matches the size-map arm AND the bare-string arm).
     if (typeof value === "string") {
@@ -155,10 +155,10 @@ function walkValue(value, type, schema, where, out, seen) {
       walkValue(child, extra, schema, at, out, seen);
     }
     // The key must MATCH its pattern. walkType applies every pattern type to every
-    // unmatched key because an AST key may be computed and unknowable; a manifest.json key is
-    // known. `icons` is patternProperties {"^[1-9]\d*$"} with additionalProperties:false,
-    // and Gecko ignores a key like "32x32" - taking it would report a file the runtime
-    // never loads as missing.
+    // unmatched key because an AST key may be computed and unknowable, but a manifest.json
+    // key is known. `icons` is patternProperties {"^[1-9]\d*$"} with
+    // additionalProperties:false, and Gecko ignores a key like "32x32" - taking it would
+    // report a file the runtime never loads as missing.
     for (const [rx, pt] of patterns) {
       if (new RegExp(rx).test(key)) {
         walkValue(child, pt, schema, at, out, seen);
@@ -325,7 +325,7 @@ function normalizeRefInDir(dir, raw) {
 /**
  * Resolve a reference against an explicit base DIRECTORY, or null if it is not a
  * packaged file. `dir` null means extension-root-relative (as for the manifest.json /
- * getURL); `dir === ""` is the add-on root; any other value is that directory. A
+ * getURL), `dir === ""` is the add-on root, and any other value is that directory. A
  * leading "/" in `raw` is always root-relative. Used (via script-hosts.js) to
  * resolve a page-relative loader path against the calling script's HOST PAGE
  * directory. Resolution is the browser's (see normalizeRefInDir), with ".." clamped at
@@ -375,8 +375,8 @@ function isPackagedFolder(files, key) {
  * @typedef {object} RefStatus
  * @property {"ok"|"missing"|"escapes"} kind
  *   - "ok": the reference resolves within the package and the file is bundled
- *     (`key` is the resolved add-on-relative path);
- *   - "missing": it resolves within the package but no such file is bundled;
+ *     (`key` is the resolved add-on-relative path).
+ *   - "missing": it resolves within the package but no such file is bundled.
  *   - "escapes": a ".." segment climbs ABOVE the package root, so the path points
  *     outside the add-on - a wrong path, regardless of whether a file happens to
  *     sit at the root-clamped location.
@@ -386,12 +386,12 @@ function isPackagedFolder(files, key) {
 /**
  * Like resolveInDir, but distinguishes a path that escapes the package root from
  * one that merely points at a missing file. resolveInDir silently clamps ".."
- * at the root (so an escaping path can masquerade as a present file); this
+ * at the root (so an escaping path can masquerade as a present file), and this
  * variant reports that escape instead, which the bundled-files check needs to
  * tell "wrong path" apart from "not bundled". An empty/blank reference is
  * reported as "missing".
  * @param {Map<string, Buffer>} files
- * @param {string|null} dir  Base directory; null = extension-root-relative.
+ * @param {string|null} dir  Base directory, null = extension-root-relative.
  * @param {string} raw  Raw referenced path.
  * @returns {RefStatus}
  */

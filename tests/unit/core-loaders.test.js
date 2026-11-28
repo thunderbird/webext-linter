@@ -10,7 +10,7 @@ import { scanExperimentInjectedRefs } from "../../src/parse/core-loaders.js";
 // ---- scanExperimentInjectedRefs ----
 // File arguments (top level + one level inside an array) of a call into an
 // Experiment namespace, via any WebExtension root (browser/messenger/chrome).
-// A relative path is root-relative; a scheme URL is by name; a call into a
+// A relative path is root-relative. A scheme URL is by name. A call into a
 // non-experiment namespace is ignored.
 test("scanExperimentInjectedRefs extracts file args of experiment-namespace calls", () => {
   const ns = new Set(["wl", "ui"]);

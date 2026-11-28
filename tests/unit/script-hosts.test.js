@@ -55,7 +55,7 @@ test("background.page in a subdir hosts its scripts (and imports) at the page di
   );
 });
 
-// background.scripts has no HTML page; Gecko generates one at the extension ROOT,
+// background.scripts has no HTML page. Gecko generates one at the extension ROOT,
 // so the script's base is root even when the script itself lives in a subdir -
 // the page-vs-script distinction. "inject.js" resolves at the root, NOT next to
 // the script.

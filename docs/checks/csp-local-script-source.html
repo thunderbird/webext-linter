@@ -28,7 +28,7 @@
         <a href="https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy">content_security_policy</a>
         page: "extensions with 'unsafe-eval', remote script, blob, or remote sources in their
         CSP are not allowed for Firefox extensions per the add-on policies and due to
-        significant security issues." Manifest V3 refuses these schemes outright; Manifest V2
+        significant security issues." Manifest V3 refuses these schemes outright, but Manifest V2
         accepts <code>blob:</code> and <code>filesystem:</code>. A <code>data:</code> source is
         not read: Firefox refuses it in an extension's policy, so it never takes effect.
         Without the scheme such code cannot run, so the check

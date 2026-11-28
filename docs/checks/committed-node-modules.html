@@ -27,7 +27,7 @@
       </p>
       <p>
         node_modules is never read. When the source archive is loaded, a node_modules
-        directory is skipped and never opened; only its path is recorded, so a huge
+        directory is skipped and never opened. Only its path is recorded, so a huge
         committed tree costs nothing and its contents can never influence the review.
         This holds anywhere in the source archive, at any depth, including inside the
         Experiment implementation. Each recorded node_modules directory becomes one

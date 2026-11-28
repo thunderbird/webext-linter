@@ -67,7 +67,7 @@ test("the shipped registry's phases load and are whole", () => {
 });
 
 // Each placeholder is the ONLY way its value reaches the agent. A handover with no
-// {{command}} leaves it holding a decision and no way to hand it back; a frame with no
+// {{command}} leaves it holding a decision and no way to hand it back. A frame with no
 // {{review}} names no file at all. Neither is visible by reading the prose.
 test("a linter-owned text that loses its placeholder is refused", () => {
   // The preamble names no value at all - it is too early, and a path with no step behind
@@ -209,7 +209,7 @@ test("a turn-ending phase shows its block", () => {
 });
 
 // The rule that stops a phase from being half-authored in two directions at once. A verb
-// the phase accepts but words nowhere is one an entry offers with nothing to choose on; a
+// the phase accepts but words nowhere is one an entry offers with nothing to choose on. A
 // verb worded but not accepted is one the agent is refused for using after being told
 // what it means. Reading either half alone shows nothing wrong.
 test("a phase's verbs are checked against its own wordings, both ways", () => {
@@ -250,7 +250,7 @@ test("a phase missing its own parts is refused by name", () => {
   phaseNamed(twice, "settle").name = "verify";
   assert.throws(() => check(twice), /authors `verify` twice/);
 
-  // Empty is how a phase says it needs none; ABSENT is an author who forgot to decide.
+  // Empty is how a phase says it needs none. ABSENT is an author who forgot to decide.
   const noIntro = fresh();
   delete phaseNamed(noIntro, "spawn").intro;
   assert.throws(() => check(noIntro), /authors no `intro`/);
@@ -303,7 +303,7 @@ test("a step that numbers itself, or carries a marker nothing answers, is refuse
 });
 
 test("the loop's phases are refused outright when absent", () => {
-  // Present but unusable is its shape's answer; GONE is presence, asked once of a whole
+  // Present but unusable is its shape's answer. GONE is presence, asked once of a whole
   // registry - the shape pass says nothing about a section nobody authored.
   const unusable = fresh();
   unusable.doc["llm-phases"] = "prose, not a mapping";
@@ -389,7 +389,7 @@ test("no spawn step waits for its agent, and the last step waits for the sweep a
 //
 // It is read as DATA everywhere the loop asks "what shape is this entry, and what may come
 // back": src/report/handback.js entriesFor and answersOf, src/report/loop.js issue and
-// accept. A phase renamed in the yaml keeps its shape; nothing infers it from the name.
+// accept. A phase renamed in the yaml keeps its shape. Nothing infers it from the name.
 test("a phase declares the kind of answer its entries take", () => {
   assert.deepEqual(
     fresh()
@@ -721,7 +721,7 @@ test("the closing phase says only what applies to the review it closes", () => {
     "The review is settled",
     "Wait for every agent you spawned to come back",
     "Give the reviewer what follows, each part under a heading of its own and in this order",
-    'Under "LLM decisions", your own account in two sections',
+    'Under "LLM decisions", write your own account in two sections',
     'Under "Summary", this, as it is written here',
   ]);
   assert.match(
@@ -899,7 +899,7 @@ test("asked-in names a phase a person answers, on a question only a person answe
 // A case sent on from settle goes to a phase between settle and ask: one before settle is
 // passed over once the case reaches it, one after ask leaves what the agent cannot tell nowhere
 // to go. The agent judges in it (a verdict phase accepting `ask`, so what it cannot tell still
-// reaches a person), and then the check authors the instruction the case is judged by there;
+// reaches a person), and then the check authors the instruction the case is judged by there,
 // or a person answers it, and then the case is put in its wording for a person and authors no
 // instruction for an agent. Its check offers `ask` in settle.
 test("sent-on-to names a phase between settle and ask, the agent judges in or a person answers", () => {

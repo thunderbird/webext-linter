@@ -58,7 +58,7 @@ const SEV_COLOR = {
  *   ({ none?, feedback?, hold?, rejected? }), registry-owned.
  * @property {import("../lib/enum.js").ReviewMode} [mode]  The review mode. In SCA each finding's
  *   file:line is labelled by artifact ([XPI]/[SCA]) and the Found Issues section gets a
- *   legend footer; XPI reviews add neither. See src/report/artifact.js.
+ *   legend footer. XPI reviews add neither. See src/report/artifact.js.
  */
 
 /**
@@ -112,13 +112,13 @@ const SEV_COLOR = {
  * @property {import("./finding.js").ManualItem[]} [manualReview]  The manual-review
  *   to-do list, each item tagged with `extended` (it escalated from a check) and
  *   `section` (which of the two extended lists it belongs to). The report splits it
- *   into three sections on those two tags - see src/report/order.js. Text-only;
+ *   into three sections on those two tags - see src/report/order.js. Text-only:
  *   dropped from JSON.
  * @property {?{items: object[]}} [preSweep]  The blind-spot sweeps to run
  *   before settling the review: one bare item per sweep a check that ran authors. Each
  *   says which ARTIFACT it is about, and carries no finding and no locus - it is the job,
  *   not its result.
- *   Text-only; dropped from JSON.
+ *   Text-only: dropped from JSON.
  * @property {?{intro: string, reasons: {id: string, text: string}[]}} [earlyExit]
  *   Why the review was ABORTED, when it was: the authored line and the reasons it lists, each
  *   with the id that named it (src/report/early-exit.js). Absent on a review that ran to
@@ -881,7 +881,7 @@ export function detailRows(meta) {
  * @param {Record<string, string>} [verdictIntros]
  * @param {(f: import("./finding.js").Finding) => string} [labelOf]  Artifact label
  *   ([XPI]/[SCA]) for a finding's file:line, "" when none (see reviewBodyLines).
- * @param {import("../lib/enum.js").ReviewMode} [mode]  The review mode; SCA appends the label legend footer.
+ * @param {import("../lib/enum.js").ReviewMode} [mode]  The review mode. SCA appends the label legend footer.
  * @returns {string[]}
  */
 function issuesLines(
@@ -998,8 +998,8 @@ export function issuesBodyLines(
     }
     out.push(...renderGroup(++n, entry, labelOf));
   }
-  // In an SCA review a finding's file:line is prefixed with the artifact it lives in;
-  // a legend explains the labels. XPI reviews (one artifact) omit it.
+  // In an SCA review a finding's file:line is prefixed with the artifact it lives in,
+  // and a legend explains the labels. XPI reviews (one artifact) omit it.
   if (mode?.sca) {
     out.push("");
     out.push(grey("[XPI] = source file in the submitted XPI"));
@@ -1031,7 +1031,7 @@ function finished(out, earlyExit) {
  * reason. Empty for a review that ran to the end, which is what lets every caller render
  * it unconditionally.
  *
- * The reasons arrive already deduplicated and ordered (src/report/early-exit.js); this
+ * The reasons arrive already deduplicated and ordered (src/report/early-exit.js). This
  * only draws them. Uncoloured, unlike the legend and the tool pointer around it: those are
  * the linter's chrome around the developer's text, and this is part of the text.
  * @param {?{intro: string, reasons: {id: string, text: string}[]}} [earlyExit]
@@ -1093,7 +1093,7 @@ function entriesOf(items) {
  * prints and what is asked would come apart.
  * A line standing for cases of the same subject elsewhere says how many, because "this
  * host, and others like it" and "this host, in two more files" are different facts and a
- * reader cannot tell them apart from the entry alone. Counted in order.js; printed here.
+ * reader cannot tell them apart from the entry alone. Counted in order.js, printed here.
  * @param {{shown: {target: object, collapsed: number}[], withheld: number}} entry
  * @param {(x: object) => string} [labelOf]  Artifact label prefix (SCA only).
  * @returns {string[]}
@@ -1204,7 +1204,7 @@ function manualSection(items, title, accent = blue, labelOf) {
     if (verdict) {
       out.push(grey(`Suggested verdict: ${verdict}`));
     }
-    // Shared across the group, so taken from the first item; verbatim like the Found
+    // Shared across the group, so taken from the first item, verbatim like the Found
     // Issues responses (a ready-to-send block).
     const response = group[0].response;
     if (response) {
@@ -1299,7 +1299,7 @@ function preSweepSection(sweep, trees) {
  * @param {import("./finding.js").Finding[]} issues
  * @param {import("./finding.js").ManualItem[]} [manual]
  * @param {?object} [preSweep]  The blind-spot sweep this review carries, counted with the
- *   to-do items; null when the review has none to run.
+ *   to-do items, null when the review has none to run.
  * @returns {string[]}
  */
 export function summaryLines(issues, manual = [], preSweep = null) {
@@ -1438,7 +1438,7 @@ export function formatJson(review) {
       // always present - which is the contract for a machine reader: two findings on the
       // same relative path have no other way to be told apart, and a key that comes and
       // goes is one the consumer has to special-case. The text report shows it only where
-      // there are two artifacts to confuse; a machine has no such luxury.
+      // there are two artifacts to confuse, but a machine has no such luxury.
       // A reviewer's note only when there is one: every other finding's document is
       // the shape it always was.
       ...(note == null ? {} : { note: displayLine(note) }),
@@ -1495,7 +1495,7 @@ function section(title) {
  * The whole location line listed under an Issue: the path ("file:line", ":line" only
  * when a line is known), then the finding's identifier when its message did not consume
  * it (`listItem`), then the supplementary detail (`hint`) - each joined by " - ". With no
- * path at all whichever of those exists leads instead; hasLocus guarantees at least one
+ * path at all whichever of those exists leads instead, and hasLocus guarantees at least one
  * does, so there is nothing to stand in for.
  *
  * A reviewer's `note` closes the line in PARENTHESES rather than after another " - ":
@@ -1544,7 +1544,7 @@ export function locationLine(f, label = "") {
   // Last, after everything the linter knows about the location: the line reads as the
   // case first and what a person added about it second.
   // A note that ANNOTATES a location is a phrase and shares that line, so it is collapsed
-  // into one; a note that IS the location keeps the reviewer's lines, and the caller gives
+  // into one. A note that IS the location keeps the reviewer's lines, and the caller gives
   // each one its own bullet.
   const note = f.note == null ? "" : f.note;
   if (!note || seen.has(note)) {
@@ -1569,8 +1569,8 @@ export function locationLine(f, label = "") {
  * prints "and N more" where that location line would have been, while the item file
  * carries every case and so asks about every one of them.
  *
- * The report collapses repeats of a check into a single entry with a list of locations;
- * the questions do not. Each case is settled on its own and carries its own verdict, so
+ * The report collapses repeats of a check into a single entry with a list of locations,
+ * but the questions do not. Each case is settled on its own and carries its own verdict, so
  * the locus is what tells two questions of one check apart, and it is the only part of a
  * question quoted from the submission.
  * @param {import("./finding.js").ManualItem} m
@@ -1579,7 +1579,7 @@ export function locationLine(f, label = "") {
  */
 export function manualQuestion(m, labelOf) {
   const body = `[${m.title}] ${collapseBody(m.instructions)}`.trim();
-  // A standard by-hand check names no file and no subject; empty parentheses would say
+  // A standard by-hand check names no file and no subject, and empty parentheses would say
   // it does.
   const locus = hasLocus(m) ? locationLine(m, labelOf?.(m)) : "";
   return locus ? `${body} (${locus})` : body;

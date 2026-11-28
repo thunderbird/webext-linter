@@ -73,7 +73,7 @@ const UPDATE_GOLDEN = process.env.UPDATE_GOLDEN === "1";
 // ("name@version" -> [{id, severity, fixed}], an empty list for a release with none), which
 // names every release an audit asks about. It starts from the fixture's `from` folder
 // (src/ by default). With `rescued`, the agent's work in the rescued copy is the fixture's
-// src/ tree, and the copy's review runs; without, the rescue fails, and the original
+// src/ tree, and the copy's review runs. Without, the rescue fails, and the original
 // is reviewed like any other source, its lock audit answered from that same folder.
 function loadFixture(dir) {
   const file = path.join(EXPECTED_DIR, `${path.basename(dir)}.json`);
@@ -215,8 +215,8 @@ async function buildCheckedFixture(dir, buildCheck, cache) {
 // A fixture is an SCA (source-code archive) review when it holds two artifacts as
 // subfolders: `xpi/` (the shipped built add-on, the authoritative manifest.json) and
 // `src/` (the submitted source archive). The harness then drives runPipeline in SCA
-// mode; a plain fixture folder is an ordinary XPI review. WHETHER a fixture is SCA is
-// detected by layout, so the spec needs no flag for it; where the add-on code sits
+// mode. A plain fixture folder is an ordinary XPI review. WHETHER a fixture is SCA is
+// detected by layout, so the spec needs no flag for it. Where the add-on code sits
 // WITHIN the archive is the spec's "sca" block (see loadFixture), because no layout
 // convention can say which subfolder is the source and which is the Experiment.
 function isScaFixture(dir) {
@@ -243,7 +243,7 @@ function optionsToArgv(options) {
 
 // Per-rule sorted list of "file:line" locations (or "(add-on)" for a finding
 // with no file, "file" when a finding has no line). Rules with no findings are
-// omitted. The list length is the hit count; the entries say where.
+// omitted. The list length is the hit count. The entries say where.
 function locationsByRule(findings) {
   const byRule = {};
   for (const f of findings) {
@@ -332,7 +332,7 @@ async function main() {
     try {
       const answers = cachedAnswers(network);
       // The review opts every fixture runs with. A fixture's flag "options" parse in
-      // first; the harness's cache opts win, because pipelineOptsFromArgv supplies the
+      // first. The harness's cache opts win, because pipelineOptsFromArgv supplies the
       // REAL cache directories as defaults and the harness must keep its own.
       //
       // The CDN identifier runs as in any review (a fixture's own --cdn-lib-lookup false

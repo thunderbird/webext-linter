@@ -48,21 +48,21 @@ import {
  *   once the early-exit checks passed on the source in `sca/`. The next hand-back moves to
  *   `done` where a build-guard check is switched off. Otherwise it audits the package root's
  *   lock, and moves to `done` where the agent may build nothing from it, else a safe verdict
- *   on to `decision` and an unsafe one on to `override-unsafe`;
+ *   on to `decision` and an unsafe one on to `override-unsafe`.
  * - `override-unsafe`: the verdict is unsafe, the reviewer is shown the Build Review Details
  *   and asked whether to override it, and the next hand-back reads the answer: skipping the
- *   build is done at once, overriding moves on to `decision`;
+ *   build is done at once, overriding moves on to `decision`.
  * - `decision`: the reviewer is shown the Build Review Details (unless `override-unsafe`
  *   showed them) and asked for the build decision about a build held safe, and the next
- *   hand-back reads it and, where the agent may build, goes on by the audit at `analyze`;
+ *   hand-back reads it and, where the agent may build, goes on by the audit at `analyze`.
  * - `build`: the package root's lock is clean, the linter copies `sca/` into `build/`, and
  *   the agent builds it there and names what the build produced, or that it failed. The next
- *   hand-back compares what it named with the submitted XPI;
+ *   hand-back compares what it named with the submitted XPI.
  * - `rescue`: the package root's lock is vulnerable, and the agent makes the lock of the
  *   rescued copy in `rescued/` clean, builds a copy of it in `build/`, and names what the
  *   build produced, or that the rescue failed. The next hand-back audits the copy, checks
  *   what it named and compares it with the submitted XPI, and the rescue counts only where
- *   all three hold;
+ *   all three hold.
  * - `done`: the review may start here. A folder whose rescue failed or did not reproduce the
  *   XPI is `done` too, its roots back in `sca/`. A review start that failed leaves the folder here, and the next
  *   hand-back starts it again.

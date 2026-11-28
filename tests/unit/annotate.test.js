@@ -194,7 +194,7 @@ test("an id-less $extend fragment does not leak onto a different $extend block",
   ]);
 });
 
-// A schema may split one $extend target across several blocks; the overlay's single
+// A schema may split one $extend target across several blocks. The overlay's single
 // combined fragment must patch each property onto whichever block declares it, not
 // just the first matched block.
 test("patches a property across multiple $extend blocks of the same target", () => {

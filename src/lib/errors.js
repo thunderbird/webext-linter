@@ -35,7 +35,7 @@ export class LinterError extends Error {
     this.name = "LinterError";
     // The reason, as the enum singleton itself - not a string. A catch that wants to
     // absorb one specific class compares by reference (err.class === ERROR_CLASS.WIRING)
-    // or by boolean (err.class.wiring); neither has a string form to typo.
+    // or by boolean (err.class.wiring). Neither has a string form to typo.
     this.class = errorClass;
   }
 }
@@ -102,7 +102,7 @@ export function ioError(file) {
  * go on: the per-file loops that walk submission code catch this class, record the file,
  * and move on to the next one.
  * @param {string} reason  Why, in Babel's words.
- * @param {?number} line  Where in the parsed code, 1-based; null when Babel gave no place.
+ * @param {?number} line  Where in the parsed code, 1-based, or null when Babel gave no place.
  * @returns {LinterError}
  */
 export function walkError(reason, line) {

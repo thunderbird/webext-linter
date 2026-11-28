@@ -54,7 +54,7 @@ Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubm
 Suggested verdict: error
 Suggested response: The following location(s) run WebAssembly that is no file of the source archive - bytes written into the code or made at run time - in a way that cannot be accepted. Such a module is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. Have the release build compile a module from its source in the archive, in WebAssembly text, C or C++, with the npm packages wabt or @yowasp/clang: a module built that way is reviewed through its source. Or take it from a published release of a widely used package, as a dependency the lock file pins.
 Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubmission.html
- - [SCA] experiment/parent/ext-tally.js:7 - WebAssembly.instantiateStreaming - bytes the scan cannot place (the module files: experiment/tally.wasm); imports: { env: { memory } }
+ - [SCA] experiment/parent/ext-tally.js:7 - WebAssembly.instantiateStreaming - bytes the scan cannot place (the module files: experiment/tally.wasm). Imports: { env: { memory } }
 
 5) User-data exfiltration: Report a location below where the user's sensitive
    data, or anything computed from it on the user's machine, leaves the machine

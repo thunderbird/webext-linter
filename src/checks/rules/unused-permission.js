@@ -14,7 +14,7 @@
 //
 // Belongs here: only the wiring. The enumeration, token matching and
 // deterministic verdicts are enumerateUnusedPermissions
-// (src/lib/permissions.js); the tokens and wording are
+// (src/lib/permissions.js), and the tokens and wording are
 // assets/registry.yaml.
 
 import { enumerateUnusedPermissions } from "../../lib/permissions.js";

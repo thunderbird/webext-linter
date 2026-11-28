@@ -83,7 +83,7 @@ const demoFiles = () =>
 // ---- manifest.json helpers ----
 test("experiment helpers read paths, file refs and the subtree root", () => {
   assert.deepEqual(experimentApiPaths(DEMO_MANIFEST), ["demo"]);
-  // A multi-segment path joins with dots; an entry without paths falls back to key.
+  // A multi-segment path joins with dots. An entry without paths falls back to key.
   assert.deepEqual(
     experimentApiPaths({
       experiment_apis: {
@@ -294,7 +294,7 @@ test("loadAllowList collects file hashes and upstream API namespaces", () => {
 });
 
 // ---- verifyExperiments ----
-// The artifact carries content; what the add-on DECLARES is the record, passed beside it -
+// The artifact carries content. What the add-on DECLARES is the record, passed beside it -
 // the same split production makes (src/pipeline.js reads it once off the shipped XPI).
 const addon = (files) => ({ files });
 const demoRecord = manifestOf(DEMO_MANIFEST);
@@ -421,7 +421,7 @@ test("verifyExperiments: an unfetchable allow-list is a hard fail (throws)", asy
 });
 
 // ---- schema experiment-namespace registration ----
-test("resolveApi marks a registered new prefix as experiment; real APIs still win", () => {
+test("resolveApi marks a registered new prefix as experiment, but real APIs still win", () => {
   const s = buildSchemaIndex(
     loadSchemaFiles(path.join(here, "..", "schema-fixture"))
   );

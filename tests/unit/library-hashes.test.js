@@ -36,7 +36,7 @@ test("parseLibraryHashes maps each hash to its identified name@version", () => {
     name: "jquery",
     version: "3.6.0",
   });
-  // Multi-segment version is kept whole; the filename tail is dropped.
+  // Multi-segment version is kept whole. The filename tail is dropped.
   assert.deepEqual(map.get("b".repeat(64)), {
     name: "angularjs",
     version: "1.0.2",
@@ -130,7 +130,7 @@ test("a fresh hash DB is used without a request", async (t) => {
 
 // A partial/corrupt cached DB must not be used: it would silently review a real
 // library as authored code. isCompleteHashDb is the gate - a complete file ends with
-// a newline and parses to >= 1 entry; a mid-line truncation or an error/empty body
+// a newline and parses to >= 1 entry. A mid-line truncation or an error/empty body
 // fails it, so resolveLibraryHashes falls through to a re-download.
 test("isCompleteHashDb rejects a truncated or empty hash DB", () => {
   const complete = `${H} lib.1.0.0.lib.js\n`;

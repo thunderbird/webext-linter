@@ -1,6 +1,6 @@
 // A Finding is the single unit of output produced by every check. It is a pure
 // verdict record: where the check fired and the structured data to fill the
-// registry text - never prose. A check authors no user-facing string; it calls
+// registry text - never prose. A check authors no user-facing string: it calls
 // finding({ ...ctx.artifact.at(file, loc), item, hint }) only - the locus comes from
 // whatever holds the file, and is refused if it cannot say which artifact that is
 // (src/lib/artifacts.js assertLocus). The orchestrator stamps `ruleId` and `severity`
@@ -71,7 +71,7 @@ const SEVERITY_RANK = Object.fromEntries(
  *   (API / permission / manifest-key / host / symbol). It is machine-meaningful -
  *   it fills the response's `{{item}}` slot and is the dedup key (lib/util.js
  *   dedupe). For DISPLAY it is surfaced on the location line only when the message
- *   did not already name it (the response/instructions has no `{{item}}`; see
+ *   did not already name it (the response/instructions has no `{{item}}`, see
  *   `listItem`).
  * @property {string} artifact  WHERE this finding's subject is - "XPI", "SCA", or "NONE"
  *   (src/lib/artifacts.js). Answered by the HOLDER of the file and never worked out from
@@ -88,7 +88,7 @@ const SEVERITY_RANK = Object.fromEntries(
  *   that added it). Use `item` for the subject (the thing identified/keyed), `hint`
  *   for extra colour about it. THE TEST: a value is an `item` only if it is the
  *   finding's UNIQUE offending identity - what dedup would key on (an API name, a
- *   remote URL, a manifest.json key); everything else is a `hint`. A per-site descriptor
+ *   remote URL, a manifest.json key). Everything else is a `hint`. A per-site descriptor
  *   (a transmission method/channel) MUST stay `hint`: every site would otherwise
  *   carry the same `item` and collapse into one.
  * @property {Record<string, string|number>} [data]  Extra named values for
@@ -96,7 +96,7 @@ const SEVERITY_RANK = Object.fromEntries(
  *   finding's single `item`/subject (e.g. a source URL, an ajv message), data
  *   not prose. Never a second independent subject: one finding has one item.
  * @property {string} [ruleId]  Set only by the orchestrator, which stamps the check's id
- *   (runOneCheck); checks leave it unset.
+ *   (runOneCheck). Checks leave it unset.
  * @property {Severity} [severity]  Set by the orchestrator/lint channel, or by a
  *   check ONLY under a `severity: auto` registry entry (the check then owns each
  *   finding's severity). Under a fixed registry severity a check's value is
@@ -112,12 +112,12 @@ const SEVERITY_RANK = Object.fromEntries(
  * @property {string|null} item
  * @property {string|null} hint
  * @property {Record<string, string|number>|null} data  Resolution input (named
- *   slot values describing the item); stripped from JSON output.
+ *   slot values describing the item). Stripped from JSON output.
  * @property {string|null} message  Filled by the report resolver from the
- *   registry; never set by a check.
+ *   registry, never set by a check.
  * @property {boolean} listItem  Resolver flag: surface the SUBJECT (`item`) on the
  *   location line because the message did not consume `{{item}}` (else the subject
- *   would be invisible). This is the item-on-locus mechanism; `hint` (a DETAIL) is
+ *   would be invisible). This is the item-on-locus mechanism. `hint` (a DETAIL) is
  *   appended separately and unconditionally. Never set by a check.
  * @property {string|null} note  The REVIEWER's own words about this one case, attached
  *   when they answered its question in their own words instead of picking an answer
@@ -229,8 +229,8 @@ export function verdictKey(findings) {
     : "feedback";
 }
 
-/** Which artifact's findings come first. The shipped XPI leads because it is what runs;
- *  a claim about neither artifact is last, having no tree to sit in. */
+/** Which artifact's findings come first. The shipped XPI leads because it is what runs.
+ *  A claim about neither artifact is last, having no tree to sit in. */
 const ARTIFACT_RANK = {
   [ARTIFACT_XPI]: 0,
   [ARTIFACT_SCA]: 1,
@@ -281,7 +281,7 @@ export function sortFindings(findings) {
  *   section: a short title and (optionally) the instructions to carry out. Its
  *   text is resolved from the registry (see report/responses.js). The optional
  *   locus mirrors a Finding so escalated items list "file:line - item" beneath
- *   the message, grouped like Issues; standalone reminders carry none.
+ *   the message, grouped like Issues. Standalone reminders carry none.
  * @property {string} title
  * @property {string} [ruleId]  The owning check's id (as a Finding's), so a reported case
  *   can be resolved back to a finding of that check. A standalone registry manual-checks
@@ -304,22 +304,22 @@ export function sortFindings(findings) {
  * @property {string|null} [sentOnInstruction]  The wording an agent is handed for this case
  *   in the phase it was sent on to (`sent-on-instruction`), else null.
  * @property {string|null} [response]  Developer-facing wording (the registry
- *   `response`), printed under the instructions in the report; null when none.
+ *   `response`), printed under the instructions in the report, null when none.
  * @property {Record<string, string|number>|null} [data]  The slot values the item's
  *   texts were filled from, so a reported case can be resolved as a finding.
  * @property {string|null} [verdict]  The severity a reported case carries (the
  *   owning check's `severity`), printed above the response as the suggested
- *   verdict; null when settling the case produces no finding.
+ *   verdict, null when settling the case produces no finding.
  * @property {string|null} [file]
  * @property {{line?: number, column?: number}|null} [loc]
  * @property {string|null} [item]  The SUBJECT, surfaced on the locus when the
- *   instructions don't name it (see `listItem`); as a Finding.
+ *   instructions don't name it (see `listItem`), as a Finding.
  * @property {string|null} [hint]  A supplementary per-locus DETAIL appended after
  *   `file:line`, always - distinct from `item`/`listItem` (as a Finding's hint).
  * @property {boolean} [listItem]  Surface the SUBJECT (`item`) on the location line
- *   (the instructions did not consume `{{item}}`); set by the resolver.
+ *   (the instructions did not consume `{{item}}`). Set by the resolver.
  * @property {boolean} [extended]  True for a check that escalated to manual
- *   review (rendered under "Extended Code Review" or "Extended Manual Review"); false/absent for a
+ *   review (rendered under "Extended Code Review" or "Extended Manual Review"), false/absent for a
  *   registry manual-checks entry (rendered under "Standard Manual Review"). Set
  *   by the pipeline when it assembles the list.
  */

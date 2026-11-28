@@ -2,7 +2,7 @@
 // the Addon model: a file store, plus the views a review reads it through. One entry point
 // per kind: loadAddon for the built add-on, loadSourceArchive for the submitted source. It
 // stays on disk for the whole review, so the store keeps keys and reads bytes when something
-// asks (./store.js); nothing is held twice. What the add-on DECLARES is a separate question,
+// asks (./store.js). Nothing is held twice. What the add-on DECLARES is a separate question,
 // asked once for the shipped artifact (readWebExtManifest).
 //
 // The shipped add-on is read from the review's OWN copy of it: a packed archive is extracted
@@ -129,11 +129,11 @@ import { assertScaFolders } from "./package-root.js";
  *   field that tells absent from unparsable, which `json` cannot: it is null for both, and
  *   the two are different findings (manifest-missing, manifest-invalid-json) owed different
  *   words.
- * @property {?Manifest} json  Parsed; null when Thunderbird could not read the file (not
+ * @property {?Manifest} json  Parsed, null when Thunderbird could not read the file (not
  *   UTF-8 or UTF-16 text, or not JSON), and null when there was no file.
  * @property {string} text  The file as text, kept so a reader locating a token in the
  *   source does not re-read and re-parse the file.
- * @property {?string} error  Why the file cannot be read; null when `json` is the answer.
+ * @property {?string} error  Why the file cannot be read, null when `json` is the answer.
  * @property {?import("./manifest-loc.js").ManifestLoc} loc  Resolves a JSON path in manifest.json to
  *   its source line.
  * @property {(...path: (string|number)[]) => {file: string, loc: ?object,
@@ -169,7 +169,7 @@ import { assertScaFolders } from "./package-root.js";
  *   because a file beside the add-on has no add-on-relative spelling and a key set written there
  *   could not hold one. Always a VIEW (./store.js fileView), whatever the artifact: for a
  *   built XPI it holds every key the store has, because every file it holds is a file it
- *   ships; for a source archive it holds everything but the Experiment implementation, which
+ *   ships. For a source archive it holds everything but the Experiment implementation, which
  *   is its own view (scaViews). One shape either way, so a reader never has to know which
  *   kind of artifact produced it.
  *
@@ -188,32 +188,32 @@ import { assertScaFolders } from "./package-root.js";
  *   the package root's view of it (`packageRootFiles`, scaViews). Reach for it deliberately: a
  *   reader asking `store` is saying it wants the submission entire.
  * @property {string[]} nodeModules  Posix paths of node_modules directories
- *   skipped at load (their contents are never read); empty when none, and always empty
+ *   skipped at load (their contents are never read), empty when none, and always empty
  *   unless the load asked for it, which only loadSourceArchive does. committed-node-modules rejects each, and is the only
  *   thing in the review that knows the name: nothing else has to, because for every other
  *   artifact such a folder is content and is loaded as content. Set by loadAddon, so an
  *   add-on assembled as a view of an archive (scaViews) carries none.
  * @property {string[]} archives  Posix paths of committed binary archives
- *   (.zip/.xpi/... anywhere in the submission); empty when none. In SCA mode the
+ *   (.zip/.xpi/... anywhere in the submission), empty when none. In SCA mode the
  *   committed-build-artifact check rejects each. Recorded at load, spanning the whole
  *   --sca-extracted (before the source/experiment split), so one is caught wherever it sits. Set by
  *   loadAddon only.
  * @property {{path: string, cause: import("../lib/enum.js").SymlinkCause}[]} symlinks  Every symbolic link a SOURCE
- *   ARCHIVE holds, posix path and what its target turned out to be; empty when none, and
+ *   ARCHIVE holds, posix path and what its target turned out to be. Empty when none, and
  *   always empty for an XPI, which may not link at all and is refused at load instead. The
  *   cause is a FACT about the link, never a verdict - which links a source archive may
  *   carry is its check's policy. `internal` is a target inside the submission root,
  *   `outside` one beyond it, and `broken` one that resolves to nothing. Where an installed
  *   tree is recorded rather than read, a link named node_modules is that tree and is not
- *   here (see nodeModules); everywhere else every link is. Set by loadAddon only.
- * @property {string[]} directories  Posix paths of every directory the walk entered;
+ *   here (see nodeModules), but everywhere else every link is. Set by loadAddon only.
+ * @property {string[]} directories  Posix paths of every directory the walk entered,
  *   empty when none. The file keys cannot answer this: they name files, so a directory is
  *   visible there only as a prefix of one and an EMPTY directory not at all - which is why
  *   a reader asking "is this path a directory in the submission" asks here. A recorded
  *   installed tree is NOT among them: it is not walked, so nothing may resolve into it.
  *   Set by loadAddon only.
  * @property {string[]} dotFolders  Posix paths of a source archive's dot-folders, each
- *   read as empty (dotFolderAbove); always empty for an XPI. Set by loadAddon only.
+ *   read as empty (dotFolderAbove). Always empty for an XPI. Set by loadAddon only.
  */
 
 /**
@@ -233,7 +233,7 @@ import { assertScaFolders } from "./package-root.js";
  *   loadSourceArchive's source archive below.
  *
  *   `recordInstalledTrees` is off by default and describes a submitted SOURCE ARCHIVE,
- *   which asks for it by name; it applies to a folder read, since a source archive arrives
+ *   which asks for it by name. It applies to a folder read, since a source archive arrives
  *   extracted. It makes a node_modules directory a RECORDED path instead of
  *   content: its paths land in `nodeModules` and not one of its files is read. An installed
  *   tree is not part of a submission - the reviewer installs it - so reading it would review
@@ -379,7 +379,7 @@ export function manifestRecord(raw) {
     loc: buildManifestLoc(text),
     // WHERE in the shipped manifest.json, by the JSON path of the value it is about - and
     // the ONLY way to point into it. Not `at`, which is an artifact's question ("which
-    // file, in me"); this one answers "where inside the one file I am", so it names the
+    // file, in me"). This one answers "where inside the one file I am", so it names the
     // file itself and no caller spells it.
     //
     // ALWAYS the XPI's: the record is the shipped declaration, read once off the built
@@ -512,7 +512,7 @@ export function hasParentSegment(value) {
 /**
  * PARTITION a source code archive into the two parts a source review reads, as views
  * over the one store the archive was walked into (./store.js). Every file is held once,
- * by the store; a view adds the key set it holds. Neither view re-keys: both spell a file
+ * by the store. A view adds the key set it holds. Neither view re-keys: both spell a file
  * the way the submission does.
  *
  *   source      everything the archive holds, MINUS the Experiment subtree. The whole of
@@ -631,7 +631,7 @@ function addonTooLargeError() {
  * internals or quotes a file name out of the archive.
  *
  * It names the archive and NOTHING from inside it. The path is the caller's own (they typed
- * it); an entry name is the submission's text, and a refusal is not a place to start
+ * it). An entry name is the submission's text, and a refusal is not a place to start
  * escaping user data.
  * @param {string} zipPath
  * @returns {Error}
@@ -642,7 +642,7 @@ function unreadableArchiveError(zipPath) {
 
 /**
  * Extract a packed archive to `destDir`, entry by entry, applying the same refusals
- * a review of it applies; the validated bytes land on disk rather than in a Map.
+ * a review of it applies. The validated bytes land on disk rather than in a Map.
  *
  * Never AdmZip's own extractAllTo/extractEntryTo: those replay the archive's OWN
  * claims about each entry (its stored path, its stored Unix mode), which is exactly
@@ -664,8 +664,8 @@ function extractZip(zipPath, destDir) {
   // An archive whose entries do not name each file exactly once has no single meaning:
   // readers disagree on which copy wins (`unzip` and Gecko read the first), so whichever
   // we reviewed, another reader sees the other. adm-zip refuses an exact repeat when
-  // listing; namesCollide covers the spellings it does not. Refused before anything is
-  // written, like a name we will not take.
+  // listing, and namesCollide covers the spellings it does not. Refused before
+  // anything is written, like a name we will not take.
   let entries;
   try {
     entries = new AdmZip(zipPath).getEntries();

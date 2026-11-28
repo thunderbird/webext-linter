@@ -200,7 +200,7 @@ const CLASS_BY_EXPOSURE = [
  * with several possible values must be judged as, since any one of them is the
  * value it may take at runtime (see staticValues in src/parse/ast.js).
  * @param {import("../lib/enum.js").UrlClass[]} classes  The classes the expression
- *   could resolve to; may be empty.
+ *   could resolve to, possibly none.
  * @returns {import("../lib/enum.js").UrlClass}  LOCAL for an empty list.
  */
 export function worstUrlClass(classes) {

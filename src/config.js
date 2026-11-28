@@ -49,7 +49,7 @@ export const LIBRARY_HASHES_URL =
 /**
  * Directory where the fetched library hashes are cached (--cache-hash-db-dir).
  * The internal names (LIBRARY_HASHES_*, library-hashes.js) keep the accurate
- * "Mozilla dispensary hashes.txt" description; the user-facing --cache-* flag is
+ * "Mozilla dispensary hashes.txt" description. The user-facing --cache-* flag is
  * the discoverable label, mapped to the internal opts once, in cli.js.
  */
 export const LIBRARY_HASHES_CACHE = path.join(CACHE_ROOT, "mozilla-hash-db");
@@ -131,7 +131,7 @@ export const MAX_ENTRIES_PER_CATEGORY = 25;
  * Read from BOTH ends of that round trip, which is why it lives here: the answer's own
  * description states it to the reviewer (assets/registry.yaml fills it in), and
  * src/report/verdicts.js refuses an answer past it. A reviewer typing a sentence or a
- * short list never meets it; it is here so that a model pasting half a review does.
+ * short list never meets it. It is here so that a model pasting half a review does.
  */
 export const MAX_NOTE = 2000;
 
@@ -176,7 +176,7 @@ export const PROMPT_SKIPS = ["llm-skip-summary"];
  * The hosts vendor verification fetches a declared source from. A source on any
  * other host is untrusted, never requested. Each names a version or tag, so a byte
  * comparison is stable, though a release asset can be re-uploaded under its tag. A
- * github.com/.../blob URL is rewritten to raw.githubusercontent.com first; a
+ * github.com/.../blob URL is rewritten to raw.githubusercontent.com first. A
  * github.com/.../tree/ folder is fetched as the repo archive ZIP and a
  * .../releases/download/<tag>/<file> asset as declared, both from github.com.
  */
@@ -296,7 +296,7 @@ export const VENDOR_FETCH_MAX_BYTES = 12 * 1024 * 1024;
  *
  * Both routes answer the same question - are these the bytes published at that
  * path - so this is only ever a question of which costs less. One tarball is a
- * single request but the whole package; N files are N requests but only what the
+ * single request but the whole package. N files are N requests but only what the
  * add-on ships. At two entries the tarball already removes a request, and a lone
  * entry never pays a whole package for one file.
  */
@@ -343,7 +343,7 @@ export const VENDOR_OSV_API = "https://api.osv.dev/v1/query";
  */
 export const VENDOR_OSV_BATCH_API = "https://api.osv.dev/v1/querybatch";
 
-/** OSV single-advisory endpoint; an id is appended to hydrate a batch hit. */
+/** OSV single-advisory endpoint. An id is appended to hydrate a batch hit. */
 export const VENDOR_OSV_VULN_API = "https://api.osv.dev/v1/vulns/";
 
 /**
@@ -353,7 +353,7 @@ export const VENDOR_OSV_VULN_API = "https://api.osv.dev/v1/vulns/";
 export const VENDOR_OSV_BATCH_SIZE = 200;
 
 /**
- * Packages enumerated from one lock file. Real trees run to a few thousand; past
+ * Packages enumerated from one lock file. Real trees run to a few thousand. Past
  * this the submission is not something a reviewer builds by hand anyway.
  */
 export const VENDOR_LOCK_MAX_PACKAGES = 10000;

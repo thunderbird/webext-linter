@@ -15,7 +15,7 @@
 /** Extensions treated as JavaScript source: the ESM/CJS variants (Gecko loads a
  *  background.scripts entry by PATH, so a .cjs script is executable code and must be
  *  parsed and content-scanned like any .js), plus the TypeScript and JSX authored source
- *  a source code archive ships (the parser strips types; see src/parse/ast.js). This set is
+ *  a source code archive ships (the parser strips types, see src/parse/ast.js). This set is
  *  the source filter (collectJsSources), so a suffix missing here means the file is never
  *  parsed by ANY check - be inclusive: an over-inclusive guess costs one parse, an
  *  under-inclusive one silently skips review. A compiled XPI contains few of these. */
@@ -59,7 +59,7 @@ export const CODE_EXTENSIONS = new Set([
 ]);
 
 /** Binary archive extensions. A committed archive in a source submission is build
- *  output / a decoy, never authored source; the committed-build-artifact check rejects
+ *  output / a decoy, never authored source. The committed-build-artifact check rejects
  *  one anywhere in --sca-extracted, and unused-files flags one shipped in the XPI. */
 export const ARCHIVE_EXTENSIONS = new Set([
   ".zip",
@@ -92,7 +92,7 @@ export const AGENT_READ_EXTENSIONS = new Set([
 ]);
 
 /** Text that is data, not code: what a file of one of these holds is read as data by
- *  whatever loads it, never run. Text has no magic bytes, so it is named here; media are
+ *  whatever loads it, never run. Text has no magic bytes, so it is named here, while media are
  *  told by their content instead (fileKind). */
 export const TEXT_DATA_EXTENSIONS = new Set([
   ".json",
@@ -175,7 +175,7 @@ export const FILE_KIND = Object.freeze({
 
 /**
  * What kind of file a file is, from its name and the content type its magic bytes name.
- * It does the common work and returns the kind; each check that asks decides what the kind
+ * It does the common work and returns the kind, and each check that asks decides what the kind
  * means for it (unreviewed-source, unrecognized-file-type). No list of languages is kept:
  * what the review does not read is everything this does not name.
  * @param {string} file  The add-on-relative path.

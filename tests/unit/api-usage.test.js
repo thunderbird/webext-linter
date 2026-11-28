@@ -93,7 +93,7 @@ test("follows a whole-object API alias (direct, ||, ternary)", () => {
 
 // A namespace captured into a local (const m = browser.messages) is followed, so
 // method calls through it resolve to their full path (m.archive -> messages.archive).
-// Feature-detection shims do this; without it the function-level permission
+// Feature-detection shims do this. Without it the function-level permission
 // (messagesMove) is never credited. The capture site also yields the bare namespace.
 test("follows a namespace captured into a local", () => {
   const res = parseApiUsage(`const m = browser.messages; m.archive([1]);`);
@@ -121,7 +121,7 @@ test("follows a guarded multi-hop namespace capture (shim shape)", () => {
   assert.ok(!res.limitations.some((l) => /aliased/.test(l.reason)));
 });
 
-// A literal bracket capture (browser["messages"]) resolves like a dotted one; a
+// A literal bracket capture (browser["messages"]) resolves like a dotted one. A
 // multi-hop capture (root alias -> namespace alias) resolves the full path too.
 test("resolves literal-computed and multi-hop namespace captures", () => {
   const lit = parseApiUsage(`const m = browser["messages"]; m.list();`);
@@ -164,7 +164,7 @@ test("terminates on a cyclic capture chain", () => {
   assert.equal(res.usages.length, 0);
 });
 
-// `A && B` is B when A is truthy; the presence guard (A) is never the alias value.
+// `A && B` is B when A is truthy. The presence guard (A) is never the alias value.
 // `const m = browser && makeThing()` must NOT credit the LHS root (resolving the RHS
 // only, which does not resolve here) - so no phantom browser.* usage.
 test("&& resolves the value (RHS), not the presence guard (LHS)", () => {

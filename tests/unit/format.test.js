@@ -128,7 +128,7 @@ test("manual review splits into code, manual, then standard sections", () => {
 });
 
 // Manual review uses the Issues grouping: items sharing a "Title: instructions"
-// body collapse into one entry, each locus listed beneath as "- file:line"; a
+// body collapse into one entry, each locus listed beneath as "- file:line". A
 // standalone reminder (no locus) renders as the wrapped body alone.
 test("Manual review groups by message and lists each item's locus", () => {
   const exfil = (file, line) => ({
@@ -385,7 +385,7 @@ test("JSON output escapes format characters and line separators", () => {
 // The pre-sweep list is an INSTRUCTION to a reader, not a statement about the add-on, so
 // it says nothing this document is for - and the document is an upload filter ATN can
 // auto-reject against. What a sweep FINDS does reach here, as a finding of the check that
-// owns it; the asking never does.
+// owns it. The asking never does.
 test("JSON output omits the pre-sweep list (ATN auto-verification)", () => {
   const r = review();
   r.meta.preSweep = SWEEP;
@@ -503,7 +503,7 @@ test("a locus segment that repeats another is not printed, but is still recorded
   assert.equal(locus({ file: null, item: null, hint: "why" }).line, " - why");
 });
 
-test("issues render under Issues/JSON; manual items under Manual review", () => {
+test("issues render under Issues/JSON, manual items under Manual review", () => {
   const r = {
     findings: [
       {
@@ -604,7 +604,7 @@ test("Issues are grouped by severity under headings with continuous numbering", 
 });
 
 // Findings that share an identical message collapse to ONE numbered entry, the
-// prose shown once with each location listed beneath it; a distinct message is
+// prose shown once with each location listed beneath it. A distinct message is
 // its own entry. JSON stays ungrouped (grouping is a text-layout concern).
 test("Issues group findings by identical message into one entry", () => {
   const mk = (message, file, line) => ({
@@ -676,7 +676,7 @@ test("Issues print a location line only when it carries something", () => {
   };
   // Nothing to say -> no line at all.
   assert.deepEqual(body(mk({})), []);
-  // A hint alone still has to reach the reader; it leads the line by itself.
+  // A hint alone still has to reach the reader. It leads the line by itself.
   assert.deepEqual(body(mk({ hint: "added in Thunderbird 137" })), [
     " - added in Thunderbird 137",
   ]);
@@ -790,7 +790,7 @@ test("warnings/info only glue the 'feedback' intro to the first heading", () => 
   assert.ok(!out.includes("REJECTED-MSG"));
 });
 
-test("an error among warnings shows only 'rejected'; later headings stay plain", () => {
+test("an error among warnings shows only 'rejected', and later headings stay plain", () => {
   const out = formatText(
     withReview(
       [mkFinding("error", "e"), mkFinding("warning", "w", "b.js", 2)],
@@ -990,7 +990,7 @@ test("Issues add no marker for a list of 25 or fewer", () => {
   assert.ok(!issues.includes("excluded from this list"));
 });
 
-// Manual review caps a grouped locus list the same way; the standalone reminder
+// Manual review caps a grouped locus list the same way. The standalone reminder
 // (no locus) in the same report is unaffected.
 test("Manual review caps a grouped locus list at 25 with a marker", () => {
   const manualReview = Array.from({ length: 30 }, (_, i) => ({
@@ -1492,7 +1492,7 @@ test("the report's authored prose is required, by the names that index it", () =
     (doc) => (doc["issue-headings"].fatal = "Fatal"),
     /issue-headings authors `fatal`, which no report can reach/
   );
-  // A map that is there but unusable is its shape's answer; a map that is GONE is asked
+  // A map that is there but unusable is its shape's answer. A map that is GONE is asked
   // once, of a whole registry (assertRequiredSections) - a partial one is a fragment on
   // purpose, so the shape pass says nothing about a section nobody authored.
   bad((doc) => (doc["verdict-intros"] = []), /verdict-intros authors no prose/);
@@ -1948,7 +1948,7 @@ test("collapse:subject keeps a case a reviewer wrote about", () => {
     },
   });
   const issues = out.split("── Found Issues ──")[1].split("── Summary ──")[0];
-  // Each distinct answer keeps its own line; only the unanswered cases fold.
+  // Each distinct answer keeps its own line. Only the unanswered cases fold.
   assert.match(
     issues,
     /^ - a\.js:1 - host\.example\.com \(reviewer said THIS\)$/m
@@ -2146,7 +2146,7 @@ test("the JSON report guards meta as it guards findings", () => {
   assert.equal(out.meta.reviewed, true);
 });
 
-// One sentence, three renderers. They agreed by copy before; now they agree by
+// One sentence, three renderers. They agreed by copy before. Now they agree by
 // construction, and this says so - a fourth copy would show up here.
 test("the schema sentence is the same in every renderer that names it", () => {
   const meta = {

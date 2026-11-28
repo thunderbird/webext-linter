@@ -10,7 +10,7 @@ import { tarballHashes, tarballFileHashes } from "../../src/vendor/tarball.js";
 import { normalizedSha256 } from "../../src/normalize/hash.js";
 import { makeTgz } from "./tarball-fixture.js";
 
-// Every regular file is hashed; the in-archive path is irrelevant (membership is by
+// Every regular file is hashed. The in-archive path is irrelevant (membership is by
 // content), so a `package/`-prefixed entry hashes to the bare bundled file's hash.
 test("tarballHashes hashes each regular file by content", () => {
   const tgz = makeTgz({

@@ -403,7 +403,7 @@ test("every to-do carries both wordings, and the phase picks between them", () =
   assert.equal(finding.instructions, null);
 
   // And the phase is what picks. The same three to-dos, handed to a person, carry the
-  // question and a label counting it; handed to the agent, the instructions instead.
+  // question and a label counting it, and handed to the agent, the instructions instead.
   const todos = items.filter((x) => x.kind === "todo");
   const asked = entriesFor(todos, phase("ask"));
   assert.deepEqual(
@@ -461,7 +461,7 @@ test("a question's locus carries the artifact label the report gives it", () => 
 });
 
 // The registry authors its instructions wrapped, and those wraps are the YAML's layout,
-// not the sentence's. The report already flattens them for its entry body; a question
+// not the sentence's. The report already flattens them for its entry body. A question
 // asked with them intact would reach the reviewer broken across lines mid-clause.
 test("a question flattens the instructions the registry wrapped", () => {
   const manual = [
@@ -513,7 +513,7 @@ test("a question's locus is the locus line the report prints", () => {
 // hold the material to write a different one - while an item settled by reading the add-on
 // carries the instructions its reader follows and no question at all.
 //
-// Both wordings sit on the item (reviewItems); the SEPARATION is made here, when a phase
+// Both wordings sit on the item (reviewItems). The SEPARATION is made here, when a phase
 // hands it out, which is why this is asserted against the entries and not the item.
 test("each phase hands over what settling it needs, and no more", () => {
   const findings = [mkFinding("unused-files", "error", "DEAD", "junk.txt", 1)];
@@ -772,7 +772,7 @@ test("the authored answer order is the order a question offers", () => {
 
 // ---- what a reviewer answered ----
 // A question offers the answers the registry authors, and the reviewer either picks one or
-// types instead. The verdict file carries what they gave, verbatim; turning that into a
+// types instead. The verdict file carries what they gave, verbatim. Turning that into a
 // verdict is the linter's job. Typed words are a report carrying them: they reach the
 // developer on the case's LOCATION line, while the response paragraph above stays the
 // registry's word for word.

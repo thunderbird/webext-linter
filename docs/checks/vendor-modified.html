@@ -23,7 +23,7 @@
         When a check first asks for the vendor reading, every trusted and pinned VENDOR source is fetched once
         and compared against the packaged file. The comparison tolerates
         end-of-line differences. A single-file source is byte-compared against
-        the fetched copy; a whole-package tarball source is matched by hashing
+        the fetched copy, and a whole-package tarball source is matched by hashing
         each file inside it. A file that matches is recorded as verified, or as untrusted when its package is not widely
         used. One that does not match is recorded as modified. This check reads those
         results, narrates the verified files as passes, and turns each modified

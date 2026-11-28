@@ -85,7 +85,7 @@ function settleAnswer(answer, asked, ref, choices) {
   }
   const picked = pickedChoice(answer, choices);
   if (picked) {
-    // The registry spells what each answer settles the item with; crossing it here is
+    // The registry spells what each answer settles the item with. Crossing it here is
     // what lets a reviewer's label and a verb be compared as the same kind of thing.
     return { verdict: verbNamed(picked.verdict), note: null };
   }
@@ -155,20 +155,20 @@ export function pickedChoice(answer, choices) {
  * Blank lines go. They separate nothing once each line is its own bullet, and a trailing
  * one would print an empty item.
  * @param {string} text
- * @returns {string}  The lines, joined by "\n"; "" when nothing was written.
+ * @returns {string}  The lines, joined by "\n", or "" when nothing was written.
  */
 function reviewerNote(text) {
   const lines = String(text ?? "")
     .split("\n")
     .map((line) =>
       displayLine(line)
-        // A bullet is a marker followed by space; a dash that runs into its text is part
+        // A bullet is a marker followed by space. A dash that runs into its text is part
         // of it ("-5 icons are missing").
         .replace(/^[-*\u2022]\s+/, "")
         .trim()
     )
     // A line that is nothing but a bullet is what a reviewer who started an item and
-    // thought better of it leaves behind; it says nothing, so it is not an item.
+    // thought better of it leaves behind. It says nothing, so it is not an item.
     .filter((line) => line !== "" && !/^[-*\u2022]+$/.test(line));
   return lines.join("\n");
 }
@@ -273,8 +273,8 @@ export function applyVerdicts({
             item.target,
             ref,
             registry,
-            // The marker is authored as the list item its response needs, bullet and all;
-            // a location line opens with a bullet of its own, so it is normalised exactly
+            // The marker is authored as the list item its response needs, bullet and all.
+            // A location line opens with a bullet of its own, so it is normalised exactly
             // as a reviewer's own answer is.
             note ?? (fallback ? reviewerNote(fallback) : null)
           )

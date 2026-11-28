@@ -2,7 +2,7 @@
 // The vendor audit behind ctx.vendor() (src/vendor/verify.js auditGithub) tried to prove
 // an npm identity for every github-sourced VENDOR entry, by content-hash matching
 // the bundled bytes against the repo-name candidate, and audited the ones it could. The entries
-// it could NOT resolve are recorded on the vendor reading's `unaudited`; this check just
+// it could NOT resolve are recorded on the vendor reading's `unaudited`, and this check just
 // reads that and surfaces one info per entry, so the reviewer knows the library
 // went unaudited and the developer is nudged toward an npm-hosted source.
 // Deterministic, no network: a pure reader of the shared store.

@@ -17,7 +17,7 @@ test("a fully-unused nested tree collapses to its top-most folder", () => {
   assert.deepEqual(collapseUnused(unused, all), ["dead/"]);
 });
 
-test("one kept (non-unused) file under a folder blocks its collapse; sub-folders still fold", () => {
+test("one kept (non-unused) file under a folder blocks its collapse, but sub-folders still fold", () => {
   const all = [
     "dead/keep.js", // NOT unused
     "dead/sub/b.js",

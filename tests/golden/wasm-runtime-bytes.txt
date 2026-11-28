@@ -20,7 +20,7 @@ Continue manual review for the following checks:
 Suggested verdict: error
 Suggested response: The following location(s) run WebAssembly that is no file of the add-on - bytes written into the code or made at run time - in a way that cannot be accepted. Such a module is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. A module that does more than compute must be a published release of a widely used package, shipped as a file and declared in your VENDOR file.
 Read more: https://webextension-api.thunderbird.net/en/mv3/guides/vendoring.html
- - background.js:17 - WebAssembly.instantiate - bytes written into the code; imports: { env: { memory } }
+ - background.js:17 - WebAssembly.instantiate - bytes written into the code. Imports: { env: { memory } }
 
 ── Standard Code Review ──
 

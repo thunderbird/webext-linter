@@ -47,7 +47,7 @@ export default {
       escalations.push({
         ...at,
         item: extname(file) || "no extension",
-        // A binary's own type says what it is; a text file has none to say.
+        // A binary's own type says what it is, and a text file has none to say.
         ...(contentType ? { hint: contentType } : {}),
       });
     }

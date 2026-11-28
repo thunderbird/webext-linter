@@ -12,7 +12,7 @@ The merge matches a namespace by `namespace`, a type by `id` **or** `$extend` (a
 manifest `$extend` block has no id), and a member by `name`. It then:
 
 - **overwrites per enum value** - an enum-value annotation replaces an existing one
-  rather than duplicating; and
+  rather than duplicating, and
 - **appends** a fragment property's or member's `annotations` onto the loaded
   node's, **deduping** identical entries (so it stays idempotent and joins any
   `version_added` the published schema already carries rather than clobbering it).
@@ -42,7 +42,7 @@ Supplies the `web_api` annotation on the `manifest.OptionalPermission` enum valu
 for the permissions the `browser.*` schema cannot gate because their capability
 lives on a Web/DOM API (`navigator.*`): `clipboardRead`, `clipboardWrite`,
 `geolocation`. Each lists the receiver + methods whose call proves the permission
-used; the permission grounding reads it via `SchemaIndex.permissionWebApis` (see
+used. The permission grounding reads it via `SchemaIndex.permissionWebApis` (see
 `_collectPermissionWebApis` in `src/schema/index.js`) and the AST match in
 `src/parse/web-api-calls.js`.
 
@@ -58,7 +58,7 @@ Adds a `required_permissions` annotation
 `$extend: "WebExtensionManifest"` block): the permission(s) a declared key requires,
 which the `browser.*` API gate never covers (`compose_scripts` → `compose`,
 `message_display_scripts` → `messagesModify`). `SchemaIndex.manifestKeyPermissions`
-(see `_collectManifestKeyPermissions`) reads it; the missing-/unused-permission
+(see `_collectManifestKeyPermissions`) reads it, and the missing-/unused-permission
 grounding (`analyzePermissions` in `src/lib/permissions.js`) grounds a
 declared key's permission as used and flags an undeclared one as missing.
 
@@ -71,5 +71,5 @@ tests/unit/rules.test.js).
 
 Adds `note` annotations onto API members (e.g. `tabs.query`), each with an optional
 `min_strict_version`/`max_strict_version` bound. They record a version-dependent fact
-about the member for the API docs. `SchemaIndex.memberNotes` reads them back; no check
+about the member for the API docs. `SchemaIndex.memberNotes` reads them back, and no check
 consumes one today.

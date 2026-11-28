@@ -16,7 +16,7 @@
 //
 // Belongs here: turning those bytes into a package.json object and a normalized list of what it
 // declares. Does NOT belong here: what a declaration MEANS - pinned, supported, covered by
-// the lock - which is resolve.js, locks.js and the checks respectively; and the policy of
+// the lock - which is resolve.js, locks.js and the checks respectively, and the policy of
 // when a lock is owed, which is the check that asks.
 
 import { parseJson } from "../util/json.js";

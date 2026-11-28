@@ -9,7 +9,7 @@
 // resolving each usage. Does NOT belong here: any verdict - deprecation, version
 // bounds, unknown/unsupported, required permissions - those stay in the consuming
 // checks, which read the shared `res`. Extracting the usage itself is
-// src/parse/api-usage.js; the schema walk is src/schema/index.js.
+// src/parse/api-usage.js, and the schema walk is src/schema/index.js.
 
 import { buildReachability } from "./reachability.js";
 import { SchemaIndex } from "../schema/index.js";

@@ -104,7 +104,7 @@ test("directive order never changes the answer", () => {
 });
 
 // script-src-elem governs <script> elements, so 'unsafe-inline' there allows inline
-// script whatever script-src says; eval is never script-src-elem's to allow.
+// script whatever script-src says, but eval is never script-src-elem's to allow.
 test("each kind of script is governed by its own directive", () => {
   const r = csp(
     "script-src 'self'; script-src-elem 'self' 'unsafe-inline' 'unsafe-eval'"
@@ -122,7 +122,7 @@ test("each kind of script is governed by its own directive", () => {
   );
 });
 
-// A directive declared twice keeps its first declaration; names and keywords are read
+// A directive declared twice keeps its first declaration. Names and keywords are read
 // without regard to case.
 test("a repeated directive keeps its first declaration, case does not matter", () => {
   assert.equal(
@@ -134,8 +134,8 @@ test("a repeated directive keeps its first declaration, case does not matter", (
 });
 
 // A nonce, a hash or 'strict-dynamic' makes a browser ignore 'unsafe-inline' in the same
-// list. A nonce or hash counts in the form Gecko parses (a base64 value, a closing quote);
-// one that does not parse is dropped and cancels nothing. The value itself is not checked.
+// list. A nonce or hash counts in the form Gecko parses (a base64 value, a closing quote).
+// One that does not parse is dropped and cancels nothing. The value itself is not checked.
 test("'unsafe-inline' beside a nonce, hash or 'strict-dynamic' allows nothing", () => {
   for (const cancel of [
     "'nonce-abc'",
@@ -348,7 +348,7 @@ test("a local scheme a script or worker may come from is reported", () => {
   );
 });
 
-test("a sandbox policy's local schemes are not read; MV3 extension_pages is", () => {
+test("a sandbox policy's local schemes are not read, but MV3 extension_pages is", () => {
   assert.deepEqual(
     analyzeCsp({
       manifest_version: 2,

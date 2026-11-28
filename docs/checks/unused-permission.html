@@ -51,17 +51,17 @@
           <strong>obfuscated first-party code</strong> - an API name built at runtime
           (string concatenation) or a mangled property read hides a gated call from
           both the API-usage walker and the token scan, so found-nowhere no longer
-          means unused;
+          means unused.
         </li>
         <li>
           a file that <strong>failed to parse</strong> - it yields no API usages
           and no limitations, which is indistinguishable from a clean, empty file
-          unless it is checked for explicitly;
+          unless it is checked for explicitly.
         </li>
         <li>
           <strong>unresolved API surface</strong> - a computed or dynamic member
           chain, or a destructured alias, could spell a gated call without its token
-          appearing anywhere;
+          appearing anywhere.
         </li>
         <li>
           <strong>no API-usage view at all</strong> - a context with no visibility

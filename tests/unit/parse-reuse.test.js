@@ -59,7 +59,7 @@ for (const [name, run] of REUSERS) {
 }
 
 // scanWebApiCalls returns a Set (not {hits, parseError}), so it is outside the
-// REUSERS loop; prove its reuse with a hit that could only come from the supplied
+// REUSERS loop. Prove its reuse with a hit that could only come from the supplied
 // AST, never from re-parsing CLEAN_CODE (which has no web-api call).
 test("scanWebApiCalls reuses a supplied parse instead of re-parsing code", () => {
   const sigs = [

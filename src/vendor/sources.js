@@ -35,9 +35,9 @@ import { isVersion } from "../lib/util.js";
  * @property {?string} rawUrl  The raw URL to fetch (blob URLs rewritten to raw).
  * @property {?("npm"|"github")} kind  Source family, for popularity.
  * @property {?string} pkg  npm package name (npm kind).
- * @property {?string} version  npm version, when given (npm kind); else null.
+ * @property {?string} version  npm version, when given (npm kind), else null.
  * @property {?string} repo  "owner/repo" (github kind).
- * @property {?string} ref  Git ref (version tag or commit) (github kind); else
+ * @property {?string} ref  Git ref (version tag or commit) (github kind), else
  *   null. The npm-resolution audit derives the version from this.
  * @property {?string} subpath  For a github /tree/ DIRECTORY source: the path
  *   within the repo whose files are the upstream set (rawUrl is the repo ZIP
@@ -84,8 +84,8 @@ function isFullSha(ref) {
 // the host is accepted here rather than listed in config.
 const GITHUB_INPUT_HOST = "github.com";
 
-// Per-host URL parsers. The keys are the only hosts classifySource will parse;
-// each value turns the path segments into a VendorSource. Trust is still gated on
+// Per-host URL parsers. The keys are the only hosts classifySource will parse.
+// Each value turns the path segments into a VendorSource. Trust is still gated on
 // VENDOR_TRUSTED_HOSTS below - this table only knows how to read each host's URL
 // shape, not whether the host is allowed.
 const HOST_PARSERS = {
@@ -133,7 +133,7 @@ const HOST_PARSERS = {
       const raw = `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${rest.join("/")}`;
       return github(`${owner}/${repo}`, ref, raw);
     }
-    // A directory: /tree/<ref>/<subpath> -> the repo ZIP archive; only files
+    // A directory: /tree/<ref>/<subpath> -> the repo ZIP archive. Only files
     // under <subpath> are the upstream set (a folder declaration, see verifyFolder).
     if (type === "tree" && segs.length >= 4) {
       const archive = `https://github.com/${owner}/${repo}/archive/${ref}.zip`;

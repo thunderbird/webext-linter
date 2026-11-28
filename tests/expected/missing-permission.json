@@ -1,5 +1,5 @@
 {
-  "_comment": "move() requires accountsRead + messagesMove; only messagesRead is declared.",
+  "_comment": "move() requires accountsRead + messagesMove, but only messagesRead is declared.",
   "expect": {
     "missing-permission": ["background.js:3", "background.js:3"]
   }

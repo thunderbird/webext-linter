@@ -277,8 +277,8 @@ function sourceReview(dir) {
       recursive: true,
     }
   );
-  // Its VENDORS.md sends the review to GitHub for the vendored file, which no cache answers;
-  // what these tests read is the held warning, which does not need it.
+  // Its VENDORS.md sends the review to GitHub for the vendored file, which no cache answers.
+  // What these tests read is the held warning, which does not need it.
   fs.rmSync(path.join(dir, "src", "VENDORS.md"));
   return [
     path.join(dir, "xpi"),

@@ -60,7 +60,7 @@ export { MAX_HINT, resultShape };
  * repaired: a result nothing can be done with is a sweep half applied.
  *
  * The extra-field check matters more than it looks. A result says WHERE something is and
- * names it in a phrase; where it lands and how it reads to a developer are the linter's,
+ * names it in a phrase. Where it lands and how it reads to a developer are the linter's,
  * from the owning check's registry entry. A result that set its own severity or response
  * would be an agent wording the report.
  * A result is also held to the tree it was found in: its file, named by its absolute path,
@@ -139,7 +139,7 @@ export function checkedResult(where, raw, root, lineCounts = new Map()) {
   }
   if (typeof raw.hint === "string" && raw.hint.length > MAX_HINT) {
     throw new Error(
-      `${at} has a ${raw.hint.length}-character hint - a hint names what sits at that location in at most ${MAX_HINT} characters; the response a developer reads is the linter's`
+      `${at} has a ${raw.hint.length}-character hint - a hint names what sits at that location in at most ${MAX_HINT} characters. The response a developer reads is the linter's`
     );
   }
   return {

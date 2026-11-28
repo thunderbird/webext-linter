@@ -2,11 +2,11 @@
 // cannot be reviewed as-is. Flags such a JS file - that is NOT a recognized
 // third-party library (those are missing-library's job) - so the reviewer can
 // require the original source. Obfuscation is recognized structurally, by the AST
-// shape of a known obfuscator family (see src/lib/obfuscation.js); it cannot
+// shape of a known obfuscator family (see src/lib/obfuscation.js). It cannot
 // catch every obfuscator (high precision, partial recall). Every match is a
 // deterministic finding: the families it is drawn from are pinned there precisely so
 // that a match needs no second opinion, and their names appear only in the --verbose
-// log. A file that is merely minified (not obfuscated) is minified-code's job; a file
+// log. A file that is merely minified (not obfuscated) is minified-code's job, and a file
 // that is both is reported here, since obfuscation is the stronger signal.
 //
 // Asked of EVERY artifact the review has (`input: all`, via perArtifact). Obfuscation is
@@ -41,11 +41,11 @@ export default {
     const findings = [];
     for (const c of await classifyAddonJs(ctx)) {
       if (c.library || c.untrusted) {
-        // a recognized library is missing-library's concern; an untrusted (not-popular)
+        // a recognized library is missing-library's concern, and an untrusted (not-popular)
         // identified match is untrusted-library / untrusted-minified-library's.
         continue;
       }
-      // A merely-minified (not obfuscated) file is minified-code's finding; here
+      // A merely-minified (not obfuscated) file is minified-code's finding, and here
       // it notes a pass. Only an obfuscated file is flagged.
       ctx.note?.(
         ctx.artifact.at(c.file),

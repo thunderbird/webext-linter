@@ -117,7 +117,7 @@ test("resolves a root named directly on the global object", () => {
   );
 });
 
-// The polyfill shim re-binds the root name itself; the binding's initializer
+// The polyfill shim re-binds the root name itself. The binding's initializer
 // still resolves back to a root, so the shim must not blind the resolution.
 // The self-reference on the left is unprovable (the cycle guard nulls it), so
 // resolution lands on the fallback operand - which root wins is irrelevant,
@@ -180,7 +180,7 @@ test("resolves a multi-hop guarded shim capture", () => {
 });
 
 // A local named like a root (a function parameter, a require result) is NOT the
-// API global; the index is scope-aware where literal-name matching cannot be.
+// API global. The index is scope-aware where literal-name matching cannot be.
 test("a shadowed root name does not resolve", () => {
   assert.deepEqual(
     resolvedCalls(`

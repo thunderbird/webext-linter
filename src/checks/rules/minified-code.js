@@ -35,7 +35,7 @@ export default {
     const findings = [];
     for (const c of await classifyAddonJs(ctx)) {
       if (c.library || c.obfuscation.fail || c.untrusted) {
-        // library -> missing-library; obfuscated -> obfuscated-code; untrusted (a
+        // library -> missing-library, obfuscated -> obfuscated-code, untrusted (a
         // not-popular CDN match) -> untrusted-minified-library if unreadable, else
         // untrusted-library.
         continue;

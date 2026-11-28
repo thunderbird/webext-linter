@@ -3,7 +3,7 @@
 // (src/lib/bundled.js) identifies a bundled third-party library by the raw
 // SHA-256 of its bytes against this map - a true content lookup, not a name/UMD
 // guess. It downloads the upstream hashes.txt into the cache dir (reused while it is no
-// older than CACHE_MAX_AGE_DAYS; a pre-seeded cache keeps offline runs deterministic).
+// older than CACHE_MAX_AGE_DAYS, and a pre-seeded cache keeps offline runs deterministic).
 //
 // Belongs here: the fetch/cache IO and the line parser. Does NOT belong here: the
 // raw hashing of add-on files (src/normalize/hash.js rawSha256) or the library
@@ -62,7 +62,7 @@ export async function resolveLibraryHashes({
       );
       return { text, source: "cache" };
     }
-    debug(`Cached library hashes look incomplete; re-downloading: ${cached}`);
+    debug(`Cached library hashes look incomplete, re-downloading: ${cached}`);
   }
 
   const url = LIBRARY_HASHES_URL;
@@ -74,7 +74,7 @@ export async function resolveLibraryHashes({
     async (res) => {
       if (!res.ok) {
         // Stamped with the status so the rate gate can tell a refusal from an answer
-        // (src/util/net.js); only a 404 keeps this wording.
+        // (src/util/net.js). Only a 404 keeps this wording.
         throw withHttpStatus(
           new Error(
             `Failed to download library hashes: HTTP ${res.status} ${res.statusText} (${url}).`
@@ -110,7 +110,7 @@ export async function resolveLibraryHashes({
  * usual truncation - does not), and it parses to at least one entry (an empty file or
  * an HTML/error body parses to zero). A partial DB must never be used - see the
  * resolveLibraryHashes header. (A truncation landing exactly on a line boundary would
- * still pass; atomic cache writes make that vanishingly rare, and it is the last gap
+ * still pass, but atomic cache writes make that vanishingly rare, and it is the last gap
  * short of a size/checksum the source does not publish.)
  * @param {string} text
  * @returns {boolean}
@@ -128,7 +128,7 @@ export function isCompleteHashDb(text) {
  * "angularjs.1.0.2.angular.min.js") into {name, version}: the name is the first
  * dotted segment, the version is the following run of version-looking segments
  * (each starting with a digit), and the filename tail is dropped. Best-effort -
- * the value is only for the report; the hash match is what decides library-ness.
+ * the value is only for the report. The hash match is what decides library-ness.
  * @param {string} spec
  * @returns {{name: string, version: string}}
  */
@@ -147,7 +147,7 @@ function identify(spec) {
 /**
  * Parse dispensary hashes.txt into a `sha256 -> {name, version}` map. Each line
  * is "<sha256> <name>.<version>.<filename>". A bare `map.has(hash)` answers
- * library-or-not; the value names the matched release for the finding.
+ * library-or-not, and the value names the matched release for the finding.
  * @param {string} text
  * @returns {Map<string, {name: string, version: string}>}
  */

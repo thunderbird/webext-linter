@@ -39,7 +39,7 @@
         manifest walk (role-blind &mdash; any declared file with an unrecognized
         suffix) and the <code>&lt;script&gt;</code> walk (a script target with an
         unrecognized suffix). Only files that are actually reachable are
-        reported; a reference in dead code never runs. The check reads the built
+        reported, since a reference in dead code never runs. The check reads the built
         XPI (<code>input: xpi</code>), so in a source-code submission it can
         surface a file the developer&rsquo;s packaging step emitted.
       </p>

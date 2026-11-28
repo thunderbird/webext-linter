@@ -7,7 +7,7 @@
 // opposite thing, for the opposite reader.
 //
 // EVERY item is rendered, including one the page had no room to print. The cap bounds the
-// PAGE; a phase that asked about only the printed ones would settle those and let the rest
+// PAGE: a phase that asked about only the printed ones would settle those and let the rest
 // pass unexamined. The two still number identically, because the numbering counts every
 // item on both sides.
 //
@@ -97,7 +97,7 @@ export function reviewItems({
       item: t.item ?? null,
       hint: t.hint ?? null,
       // WHICH artifact `file` is in, carried from the finding or the escalated case.
-      // The path stays relative here, as the report prints it; what an agent is handed
+      // The path stays relative here, as the report prints it. What an agent is handed
       // is resolved against this when the entry is rendered (handback.js entriesFor),
       // because only there is a path being given to something that will open it.
       artifact: t.artifact ?? null,

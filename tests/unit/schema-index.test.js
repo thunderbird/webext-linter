@@ -48,7 +48,7 @@ test("permission union merges $extend additions across files", () => {
 
 // The pristine fixture carries no `web_api` data - it comes only from the local
 // schema annotations, merged in at setup. After merging, a permission enum value's
-// `web_api` annotation is exposed keyed by permission name; permissions without the
+// `web_api` annotation is exposed keyed by permission name. Permissions without the
 // annotation (or not in this fixture's enum) are absent.
 test("permissionWebApis exposes the merged web_api annotation", () => {
   assert.equal(schema.permissionWebApis.size, 0);
@@ -109,7 +109,7 @@ test("manifestKeyPermissions reads required_permissions annotations with bounds"
 // The bundled extensionScripts.json overlay is what delivers those permissions in
 // production (the published schema lacks the field). Exercise the full
 // load -> applySchemaAnnotations -> $extend-merge -> read chain with the REAL
-// overlay: without it the keys carry no permissions; with it they are grounded.
+// overlay: without it the keys carry no permissions. With it they are grounded.
 test("the bundled extensionScripts overlay grounds manifest-key permissions end-to-end", () => {
   const files = () => ({
     "manifest.json": [
@@ -144,7 +144,7 @@ test("the bundled extensionScripts overlay grounds manifest-key permissions end-
     [["compose"]]
   );
   const md = idx.manifestKeyPermissions.get("message_display_scripts");
-  // Two version-partitioned entries: 154+ needs messagesModify; <=153 needs both
+  // Two version-partitioned entries: 154+ needs messagesModify, <=153 needs both
   // messagesModify AND scripting (scripting's requirement was dropped in 154).
   assert.deepEqual(
     md.map((e) => e.permissions),
@@ -370,7 +370,7 @@ test("annotation helpers read version_added and deprecation", () => {
 
 // fileLoaderMethods: a function with an extension-relative-path parameter (a
 // rel-url format string, directly or reached through $ref / array items /
-// object properties) is a file-loader; a plain string or a generic "url" is not.
+// object properties) is a file-loader. A plain string or a generic "url" is not.
 test("derives fileLoaderMethods from rel-url-format parameters", () => {
   const idx = new SchemaIndex({
     "x.json": [

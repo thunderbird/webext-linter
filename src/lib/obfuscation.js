@@ -8,7 +8,7 @@
 //
 // The families we ask about are PINNED (PINNED_FAMILIES below), and that is the
 // module's central decision. The library ships more detectors than we consult and
-// gains new ones in minor releases; a family we have not reviewed decides nothing,
+// gains new ones in minor releases. A family we have not reviewed decides nothing,
 // so an upstream addition can neither reject an add-on nor reach a reviewer. The
 // pinning has a price, paid deliberately: a pinned family the library no longer
 // has is a verdict we can no longer produce, so it throws rather than quietly

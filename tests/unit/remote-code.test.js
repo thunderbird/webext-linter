@@ -24,8 +24,8 @@ import { getEvalScan } from "../../src/lib/eval-scan.js";
 import { formatNote } from "../../src/checks/registry.js";
 
 // ---- url classifier ----
-// http(s), protocol-relative //, ftp and wss URLs classify as remote; data:/blob:
-// as embedded; relative paths, moz-extension: and other schemes, fragments and ""
+// http(s), protocol-relative //, ftp and wss URLs classify as remote, data:/blob:
+// as embedded, relative paths, moz-extension: and other schemes, fragments and ""
 // as local.
 test("classifyUrl distinguishes remote / embedded / local", async () => {
   for (const u of [
@@ -106,7 +106,7 @@ test("HTML scan flags a remote object data and embed src as content", async () =
 });
 
 // ---- CSS ----
-// A remote @import and a remote url() are reported (kinds import/url); a local
+// A remote @import and a remote url() are reported (kinds import/url). A local
 // @import and a relative font url() are ignored.
 test("CSS scan flags remote @import and url(), not local", async () => {
   const refs = scanCssRemoteRefs(
@@ -223,7 +223,7 @@ function types(code) {
 }
 
 // Static import, dynamic import() and importScripts() with remote URLs all flag
-// (import as remote-import, importScripts as remote-importscripts); a relative
+// (import as remote-import, importScripts as remote-importscripts). A relative
 // "./local.js" import does not.
 test("JS scan flags remote imports / importScripts", async () => {
   assert.ok(
@@ -241,8 +241,8 @@ test("JS scan flags remote imports / importScripts", async () => {
 });
 
 // Dynamic-code sinks are detected: eval (eval), new Function and bare Function()
-// (function-constructor), and setTimeout with a string body (string-timer);
-// setTimeout with an arrow function is not a string-timer.
+// (function-constructor), and setTimeout with a string body (string-timer),
+// but setTimeout with an arrow function is not a string-timer.
 test("JS scan flags eval / Function / string timers", async () => {
   assert.ok(types(`eval("x");`).includes("eval"));
   assert.ok(
@@ -260,7 +260,7 @@ test("JS scan flags eval / Function / string timers", async () => {
 // getEvalScan reports dynamic-execution hits only for code OUTSIDE the pure
 // WebExtension tree. A WebExtension file (here the manifest.json's background entry)
 // cannot run eval & friends without a permissive CSP - reported separately by
-// csp-unsafe-* - so its hits are dropped; a non-WebExtension file (here an
+// csp-unsafe-* - so its hits are dropped. A non-WebExtension file (here an
 // unreferenced privileged-style file, outside the tree) keeps all four hit types,
 // including the ambiguous fetch().then(eval) that feeds remote-eval.
 test("getEvalScan scopes hits to non-WebExtension files", async () => {
@@ -279,7 +279,7 @@ test("getEvalScan scopes hits to non-WebExtension files", async () => {
     }
   );
   const hits = (await getEvalScan(withManifest(ctx))).hits;
-  // Every hit is from the non-WebExtension file; the WebExtension file is exempt.
+  // Every hit is from the non-WebExtension file. The WebExtension file is exempt.
   assert.ok(hits.length > 0);
   assert.ok(
     hits.every((h) => h.file === "exp.js"),
@@ -316,14 +316,14 @@ test("JS scan flags a script src with a loosely spelled remote scheme", () => {
 
 // A remote <script> inside an HTML string passed to document.write/innerHTML is
 // flagged remote-script-html, including when an attribute value contains '>'
-// (an AST/HTML parse case a regex cannot see); a local src is not flagged.
+// (an AST/HTML parse case a regex cannot see). A local src is not flagged.
 test("JS scan detects a remote script in injected HTML, even with '>' in an attr", async () => {
   assert.ok(
     types(
       `document.write('<script src="https://cdn.example.com/x.js"></script>');`
     ).includes("remote-script-html")
   );
-  // '>' inside data-x would truncate a regex match; the HTML parse reads the tag whole.
+  // '>' inside data-x would truncate a regex match. The HTML parse reads the tag whole.
   assert.ok(
     types(
       `el.innerHTML = '<script data-x="a>b" src="https://cdn.example.com/x.js">';`
@@ -698,7 +698,7 @@ test("HTML scan matches rel by whitespace token, not substring", async () => {
          <link rel="x-preload" as="script" href="https://cdn/c.js">`
   );
   const remote = refs.filter((r) => r.klass.remote);
-  // Only the real "stylesheet" token counts; "stylesheet-x"/"x-preload" are
+  // Only the real "stylesheet" token counts. "stylesheet-x"/"x-preload" are
   // single non-keyword tokens and must not match.
   assert.equal(remote.length, 1);
   assert.equal(remote[0].kind, REF_KIND.CSS);
@@ -718,7 +718,7 @@ test("HTML scan flags remote module/script preload links", async () => {
          <link rel="preconnect" href="https://cdn">`
   );
   const remote = refs.filter((r) => r.klass.remote);
-  // modulepreload + preload-as-script => script; preload-as-style => css.
+  // modulepreload + preload-as-script => script, preload-as-style => css.
   // icon / preconnect are not sources and must be ignored.
   assert.equal(remote.filter((r) => r.kind.css).length, 1);
   assert.equal(remote.filter((r) => r.kind.script).length, 2);
@@ -796,7 +796,7 @@ test("csp-unsafe-eval / csp-unsafe-inline flag the CSP, allow wasm-unsafe-eval",
 });
 
 // A local scheme a script or worker may come from is one finding per scheme, at the
-// content_security_policy line, the scheme as its item; a clean policy gives none.
+// content_security_policy line, the scheme as its item. A clean policy gives none.
 test("csp-local-script-source flags blob: and the other local schemes", async () => {
   const bad = fakeCtx(
     {},
@@ -954,7 +954,7 @@ test("formatNote renders a padded verdict tag and the site", async () => {
     formatNote("manifest.json", null, "CSP 'unsafe-eval'", VERDICT.UNSURE),
     "• [unsure]  manifest.json - CSP 'unsafe-eval'"
   );
-  // The widest tag, [skipped], sets the column; the others pad to align to it.
+  // The widest tag, [skipped], sets the column. The others pad to align to it.
   assert.equal(
     formatNote("manifest.json", null, "not an Experiment", VERDICT.SKIPPED),
     "• [skipped] manifest.json - not an Experiment"
@@ -962,7 +962,7 @@ test("formatNote renders a padded verdict tag and the site", async () => {
   // The verdict is an enforced contract: a non-VERDICT (here a raw string) is a
   // programmer error.
   assert.throws(() => formatNote("f.js", null, "x", "nope"), /VERDICT/);
-  // An artifact label (SCA review) prefixes the site; "" (XPI review) adds nothing.
+  // An artifact label (SCA review) prefixes the site. "" (XPI review) adds nothing.
   assert.equal(
     formatNote("bg.js", { line: 4 }, "fetch x", VERDICT.FAIL, "SCA"),
     "• [fail]    [SCA] bg.js:4 - fetch x"
@@ -1050,7 +1050,7 @@ test("remote-resources still flags a remote load in a declared but unverified fi
 // A submission can say two contradictory things about one file - a not-popular FOLDER
 // declaration covering it, plus its own declaration against a source that verifies.
 // applyUnverifiedVendor DELETES the not-popular row, so the results alone no longer
-// carry the contradiction; the untrusted list is what still remembers it. Reading
+// carry the contradiction. The untrusted list is what still remembers it. Reading
 // only the results would tell the reviewer both "reviewed as authored code" and
 // "matched upstream" about one file, with the exempting half winning.
 test("remote-resources refuses the exemption for a file marked untrusted", async () => {
@@ -1079,7 +1079,7 @@ test("an undecidable site in a verified vendored file asks the other question to
   assert.equal((await vendoredRemote.run(ctx)).escalations.length, 1);
 });
 
-// The scanners can report one site twice; the findings lane dedupes, and a reviewer
+// The scanners can report one site twice. The findings lane dedupes, and a reviewer
 // should be asked once too.
 test("vendored-remote-resources dedupes its escalations like the findings", async () => {
   const dup = `<link rel="stylesheet" href="https://cdn.example/a.css"><link rel="stylesheet" href="https://cdn.example/a.css">`;

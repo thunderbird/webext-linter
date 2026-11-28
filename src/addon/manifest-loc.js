@@ -23,7 +23,7 @@ import { lineIndex } from "../lib/util.js";
 
 /**
  * Build a position index over the manifest.json source. Tolerant of comments and
- * trailing commas (JSONC); on text it cannot parse into a tree every lookup returns
+ * trailing commas (JSONC). On text it cannot parse into a tree every lookup returns
  * null, so callers degrade gracefully.
  * @param {string} text  The manifest.json source (BOM already stripped).
  * @returns {ManifestLoc}

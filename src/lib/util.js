@@ -343,7 +343,7 @@ export function versionInBounds(manifest, min, max) {
   // Truncate v to each bound's component count before comparing, so "153" covers
   // every 153.* point release rather than only the exact "153". The min/max guards
   // are deliberately asymmetric for an unparsable/absent v (which counts as oldest):
-  // min FAILS on a null v - the `!(v && ...)` makes a null v fall through to false;
+  // min FAILS on a null v - the `!(v && ...)` makes a null v fall through to false, and
   // max SATISFIES on a null v - the leading `v &&` short-circuits it to pass.
   if (minV && !(v && cmpVersion(v.slice(0, minV.length), minV) >= 0)) {
     return false;
@@ -668,7 +668,7 @@ function yamlKeyOf(line) {
  * xpi-lock-file-missing, xpi-lock-file-invalid. squared()'s blanket
  * bracket substitution is correct and unchanged for every other check - free-form text (an
  * add-on name, a banned-library reason) has no "must stay visually exact" requirement the
- * way a comparison operator does; `[`/`]` there is display noise, not lost meaning.
+ * way a comparison operator does, so `[`/`]` there is display noise, not lost meaning.
  *
  * Unconditional - every occurrence, not just ones shaped like an HTML tag. A narrower rule
  * isn't airtight anyway: classifyDeps admits a "range" by absence of `:`/`/`, not by

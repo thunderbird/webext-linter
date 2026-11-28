@@ -53,7 +53,7 @@ export function parsed(jsSources, { schema, nonAuthored } = {}) {
 /**
  * The manifest.json record a loaded artifact carries, built the way manifestRecord does
  * (src/addon/load.js) - so a hand-built fixture hands the checks the shape production hands
- * them. Give it the parsed object; the text is derived unless a test needs particular bytes
+ * them. Give it the parsed object. The text is derived unless a test needs particular bytes
  * (a token's line, a trailing comma, a duplicate key).
  * @param {?object} json  The parsed manifest.json.
  * @param {string} [text]  The raw manifest.json bytes, when they matter.
@@ -148,7 +148,7 @@ export function withManifest(ctx) {
     ctx.artifact.kind = kind;
     ctx.artifact.at = locusMinter(kind);
   }
-  // Every artifact a check can be routed to is classified; a test that set no classification
+  // Every artifact a check can be routed to is classified. A test that set no classification
   // of its own gets the one the review would compute without known library hashes or a
   // vendor audit.
   if (ctx.artifact.files && ctx.artifact.bundled === undefined) {

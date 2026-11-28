@@ -35,7 +35,7 @@ export function normalizedSha256(buf) {
 /**
  * Raw SHA-256 (hex) of the exact bytes - NO EOL normalization. The known-library
  * hash database (dispensary) hashes each release file's raw bytes, so a bundled
- * copy is matched byte-for-byte; a CRLF/whitespace-altered copy will not match.
+ * copy is matched byte-for-byte, and a CRLF/whitespace-altered copy will not match.
  * @param {Buffer} buf
  * @returns {string}
  */

@@ -2,12 +2,12 @@
 // files under a declared subpath, so a vendored FOLDER can be verified by membership
 // - the same shape as the tarball matcher (src/vendor/tarball.js), but path-scoped.
 // A github `/tree/<ref>/<subpath>` source (a directory in a repo) is resolved to the
-// repo archive ZIP (src/vendor/sources.js); only the files inside <subpath> are the
+// repo archive ZIP (src/vendor/sources.js). Only the files inside <subpath> are the
 // upstream set.
 //
 // ZIP (not .tar.gz) because adm-zip is already a dependency and gives clean entry
-// paths; the hand-rolled tar reader (tarball.js) skips PAX long-name entries, so a
-// .tar.gz could not be reliably path-filtered. A github archive has a single
+// paths, and the hand-rolled tar reader (tarball.js) skips PAX long-name entries, so
+// a .tar.gz could not be reliably path-filtered. A github archive has a single
 // top-level directory (`<repo>-<ref>/`), stripped before the subpath compare.
 //
 // Belongs here: the ZIP read + subpath filter + hashing. Does NOT belong here:
@@ -26,7 +26,7 @@ import { trimEndOf } from "../util/text.js";
  * archive. The archive's single top-level directory (`<repo>-<ref>/`) is stripped
  * before matching, so `subpath` is repo-relative ("" includes every file).
  * @param {Buffer} zipBuf  The downloaded archive .zip bytes.
- * @param {string} [subpath]  Repo-relative directory; "" includes the whole repo.
+ * @param {string} [subpath]  Repo-relative directory, "" includes the whole repo.
  * @returns {Set<string>}  Normalized content hashes (see src/normalize/hash.js).
  * @throws if the buffer is not a valid ZIP, an entry hides its size (src/util/zip.js), or
  *   the unpacked subpath exceeds the cap.

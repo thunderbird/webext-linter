@@ -4,7 +4,7 @@
 // item). The entry's `response` is the frame: `{{item}}` is filled with the
 // finding's item and each named `{{slot}}` with the matching `data` value - so
 // the check authors no prose, and `data` only adds detail ABOUT the one item
-// (never a second subject; one finding has one item). A manual ref resolves to a
+// (never a second subject: one finding has one item). A manual ref resolves to a
 // {title, instructions} pair. `{{item}}` and `{{slot}}` are the only injection
 // points, so all prose lives in the registry.
 //
@@ -93,7 +93,7 @@ function fill(template, item, data) {
  * and any `data` values into the response's named `{{slot}}`s. Mutates in place.
  *
  * Also sets `listItem` - the item-on-locus mechanism, which is NOT the same as a
- * `hint`. `item` is the finding's SUBJECT; when the response has NO `{{item}}`
+ * `hint`. `item` is the finding's SUBJECT. When the response has NO `{{item}}`
  * placeholder the subject is not in the prose, so the report surfaces it on the
  * location line ("file:line - item", src/report/format.js). A `hint` (a separate
  * DETAIL, e.g. a version or URL) is always appended after that, so a finding with

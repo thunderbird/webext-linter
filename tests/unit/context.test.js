@@ -1,6 +1,6 @@
 // Unit tests for the sibling-ctx builders' assembly contract: they NEVER compute. Each
 // artifact's data comes from its getters (src/review/products.js), which the builders hand
-// on as they are; the builders project the shared review env and swap the per-artifact
+// on as they are. The builders project the shared review env and swap the per-artifact
 // fields. What the extraction pass extracts (and which files it skips) is tested in
 // extract.test.js, and the getters in products.test.js.
 
@@ -25,7 +25,7 @@ const addonWith = (files, nonAuthored = []) => ({
 });
 
 // The shared review env the pipeline builds ONCE and hands to both builders. A test overrides
-// only what it exercises; the rest are the review-level defaults.
+// only what it exercises. The rest are the review-level defaults.
 const envWith = (over = {}) => ({
   schema: { s: 1 },
   options: {},
@@ -222,7 +222,7 @@ test("buildScaCtx puts the archive on ctx.artifact, with its sources", async () 
 // files. What keeps a check away from the artifact it was not routed to is the routing, not a
 // projection. The shipped answers still arrive from the env rather than off the artifact, and
 // no credentials are on the ctx.
-test("ctx.artifact is the loaded artifact itself; the shipped answers come from env", () => {
+test("ctx.artifact is the loaded artifact itself, and the shipped answers come from env", () => {
   const xpi = addonWith({ "app.js": "export const x = 1;" });
   const env = envWith({ manifest: shippedRecord });
   const xpiCtx = buildXpiCtx(xpi, dataFor(xpi), env);
@@ -245,7 +245,7 @@ test("ctx.artifact is the loaded artifact itself; the shipped answers come from 
 // of their own - they ask ctx.manifest and nothing else.
 test("a manifest.json check reads the record, not the routed files", async () => {
   const xpi = addonWith({ "a.js": "export const x = 1;" });
-  // An artifact that ships no manifest.json still carries a record; `present` says so.
+  // An artifact that ships no manifest.json still carries a record. `present` says so.
   const env = envWith({ manifest: noManifest() });
   const xpiCtx = buildXpiCtx(xpi, dataFor(xpi), env);
   assert.ok(

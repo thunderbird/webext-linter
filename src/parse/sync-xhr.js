@@ -1,6 +1,6 @@
 // Finds synchronous-XHR call sites: a `.open(method, url, false)` member call
 // whose third argument is an explicit boolean async flag. Only the explicit
-// boolean shape is judged; the hit carries the flag's value so the caller can
+// boolean shape is judged. The hit carries the flag's value so the caller can
 // narrate sync (false) as a fail and async (true) as a pass.
 //
 // Belongs here: matching the `.open(...)` shape and reporting the async flag.
@@ -17,7 +17,7 @@ import { parseJs, traverse, nodeLoc, isMemberLike } from "./ast.js";
  *   instead of re-parsing it.
  * @returns {{hits: {line: number, column: number, async: boolean}[],
  *   parseError: string|null}}  `async` is the third-argument boolean literal's
- *   value (sync XHR is `async === false`); the loc is the `open` property.
+ *   value (sync XHR is `async === false`). The loc is the `open` property.
  */
 export function scanSyncXhr(code, lineOffset = 0, parsed) {
   const { ast, parseError } = parsed ?? parseJs(code);

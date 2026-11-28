@@ -1,5 +1,5 @@
 // Build a tiny gzipped tar (ustar) in memory for the vendor-tarball tests. Not a
-// test file (no `*.test.js`), so the runner does not execute it; both
+// test file (no `*.test.js`), so the runner does not execute it. Both
 // tarball.test.js and vendor-verify.test.js import makeTgz from here.
 
 import zlib from "node:zlib";

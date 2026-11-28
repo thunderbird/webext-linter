@@ -2,7 +2,7 @@
 // annotated schema cannot gate through a browser.* member - navigator.* calls
 // like navigator.clipboard.readText() (clipboardRead) or
 // navigator.geolocation.getCurrentPosition() (geolocation). The schema names the
-// receiver + methods per permission (its `web_api` annotation); this walk reports
+// receiver + methods per permission (its `web_api` annotation). This walk reports
 // which permissions actually have a matching call, so the permission grounding can
 // mark them used. Matching an invocation (not a bare `if (navigator.clipboard)`
 // feature-check) is deliberate - only real use grounds a permission.
@@ -91,7 +91,7 @@ export function scanWebApiCalls(code, signatures, parsed) {
   // "<receiver> <method>" -> permission, so a call resolves in one lookup (a space
   // never collides - receivers are dotted paths, methods are identifiers). The
   // receiver alone is ambiguous (navigator.clipboard serves both clipboardRead and
-  // clipboardWrite); the method disambiguates.
+  // clipboardWrite). The method disambiguates.
   const byCall = new Map();
   for (const { permission, receiver, methods } of signatures) {
     for (const method of methods) {

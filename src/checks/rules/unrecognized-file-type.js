@@ -1,5 +1,5 @@
 // A packaged file the add-on LOADS (declared in the manifest.json, or via a <script src>) that
-// is of no kind the review reads or knows to be no code (src/util/files.js fileKind; a
+// is of no kind the review reads or knows to be no code (src/util/files.js fileKind, and a
 // <script src> target needs a JavaScript suffix) - the browser executes/uses it, but no check
 // could classify it, so it went unreviewed. The backstop that makes the JS suffix list safe: an
 // un-enumerated suffix stops being a silent gap and becomes a loud finding.

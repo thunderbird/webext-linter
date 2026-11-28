@@ -45,7 +45,7 @@ const FILES = {
 };
 
 test("flags only the module <script src> that lacks type=module", async () => {
-  // background.js's tag (line 2) is flagged; the type=module tag (ok.js), the
+  // background.js's tag (line 2) is flagged. The type=module tag (ok.js), the
   // classic script, and the inline import are all left alone.
   assert.deepEqual(
     await run(FILES, { background: { page: "background.html" } }),

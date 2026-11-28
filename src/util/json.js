@@ -92,7 +92,7 @@ export function parseJson(input) {
  * @returns {*}  The parsed value, or undefined.
  */
 export function parseExtensionJson(input) {
-  // Bytes lose their one BOM in decoding; a string is the file's text with its BOM, if any.
+  // Bytes lose their one BOM in decoding, but a string is the file's text with its BOM, if any.
   // Never two: a second U+FEFF is text, and JSON.parse refuses it, as Thunderbird does.
   const text =
     typeof input === "string"

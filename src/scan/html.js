@@ -122,7 +122,7 @@ export function scanHtmlInlineCssRefs(html) {
       }
     }
     // A style= attribute: a bare declaration list, read inside a rule as the browser
-    // reads it (an `@import` there is followed by nothing, so only url() arises); the
+    // reads it (an `@import` there is followed by nothing, so only url() arises), and the
     // refs are attributed to the element's own line.
     const styleAttr = el.attr("style");
     if (styleAttr) {

@@ -16,7 +16,7 @@
 // through one per-AST index (`apiBasesOf`): a single scoped traverse maps each
 // chain base that denotes an API object to {root, prefix}, where prefix is the
 // captured segment path (browser.messages -> ["messages"]). A chain base is
-// usually an identifier; a root named on the global object is the exception and
+// usually an identifier. A root named on the global object is the exception and
 // is indexed under the member node that names it.
 // Scanners look nodes up by identity instead of matching literal names, so an
 // alias is understood the same way everywhere - and a shadowed local named
@@ -51,8 +51,8 @@ export { API_ROOTS };
  * @property {"browser"|"messenger"|"chrome"} root  The real API global a chain
  *   base resolves back to.
  * @property {string[]} prefix  The captured segment path between the root and the
- *   base (browser.messages -> ["messages"]; a whole-object alias, and a root named
- *   on the global object, -> []).
+ *   base (browser.messages -> ["messages"], a whole-object alias and a root named
+ *   on the global object -> []).
  */
 
 // Identifiers that denote the global object itself: `globalThis.browser` is the
@@ -75,7 +75,7 @@ const EMPTY = new Map();
  * in `x.foo.bar`, or the `globalThis.browser` in `globalThis.browser.foo.bar`,
  * which names a root through the global object rather than through a binding.
  * Built lazily by one scoped traverse and cached per AST, so all scanners of the
- * same parse share a single resolution; consumers hold plain nodes (no Babel
+ * same parse share a single resolution. Consumers hold plain nodes (no Babel
  * path/scope needed) and look them up by identity.
  *
  * Only a global-object member earns an entry of its own - every other member chain
@@ -201,7 +201,7 @@ function isChainBase(path) {
  * The API target an initializer expression resolves to, or null. Handles the common
  * Thunderbird feature-detection alias shapes AND a namespace captured into a local
  * (the shapes in the module header). Resolution is by structure, back to a real
- * root: a member access appends its static property name to the prefix; a
+ * root: a member access appends its static property name to the prefix, and a
  * computed/dynamic property gives up (null).
  * @param {object} node  An expression node (a VariableDeclarator init).
  * @param {object} scope  The declarator's scope, for resolving nested identifiers.
@@ -221,7 +221,7 @@ export function aliasTarget(node, scope, seen) {
       // A BOUND root name is not the global: resolve the binding like any other
       // alias, so the polyfill shim `var browser = browser || chrome` (the
       // declarator re-binds the name to an expression that resolves back to a
-      // root; the seen guard breaks the self-reference) still counts, while a
+      // root, and the seen guard breaks the self-reference) still counts, while a
       // shadowed local (e.g. a function parameter named browser - not a
       // resolvable declarator) yields null.
       return aliasedTarget(binding, scope, seen);
@@ -247,7 +247,7 @@ export function aliasTarget(node, scope, seen) {
     case "ParenthesizedExpression":
       return aliasTarget(node.expression, scope, seen);
     case "LogicalExpression":
-      // ||/?? -> either operand carries the value; && -> the RHS is the value
+      // ||/?? -> either operand carries the value. && -> the RHS is the value
       // (`_api && _api.messages`), the LHS is just the presence guard.
       if (node.operator === "||" || node.operator === "??") {
         return (
@@ -256,7 +256,7 @@ export function aliasTarget(node, scope, seen) {
         );
       }
       if (node.operator === "&&") {
-        // `A && B` is B when A is truthy; A is the value only on short-circuit
+        // `A && B` is B when A is truthy, and A is the value only on short-circuit
         // (the API is absent), so the presence guard (LHS) is never the alias.
         return aliasTarget(node.right, scope, seen);
       }
@@ -275,7 +275,7 @@ export function aliasTarget(node, scope, seen) {
  * Resolve a binding to the API target its initializer aliases, or null. Only a
  * `const/let/var x = <init>` whose id is a plain identifier counts (destructuring
  * does not - that stays a coverage-gap limitation). Recurses through multi-hop
- * captures (`_m` -> `_api.messages`, `_api` -> browser); `seen` (keyed by binding
+ * captures (`_m` -> `_api.messages`, `_api` -> browser). `seen` (keyed by binding
  * name) guarantees termination - each binding is resolved at most once, and bindings
  * are finite, so a cycle bottoms out at null.
  * @param {object} binding  A Babel scope binding (or undefined).

@@ -26,7 +26,7 @@
         sandbox.content_security_policy in MV2) is not read: a sandboxed page runs without the
         extension's privileges, and the review allows eval there. The shared dynamic-execution scan reads the policy directive by directive,
         by name, so the order they are written in does not matter. Eval is
-        governed by script-src, falling back to default-src; the scan records
+        governed by script-src, falling back to default-src, and the scan records
         whether that directive allows 'unsafe-eval'. The keyword anywhere else
         (style-src, or script-src-elem, which governs script elements and not
         eval) does not fire. A directive Thunderbird would drop - one holding a

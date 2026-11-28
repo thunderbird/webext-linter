@@ -15,7 +15,7 @@
 //
 // The stages are the pipeline's own functions, called as they were before. They keep their
 // working state on the artifact (addon.vendor, addon.bundled), where the functions they call
-// look for it; a check never reads it there, only through the getters (a test holds the
+// look for it. A check never reads it there, only through the getters (a test holds the
 // checks and their accessors to that).
 //
 // Belongs here: the stages, their order and dependencies, memoizing them, and narrating each
@@ -162,10 +162,10 @@ export function deriveApiUsages(jsSources) {
  * - the vendor reading exists on the REVIEW TARGET only (the XPI in an XPI review, the
  *   archive in a source review): a VENDOR file or package.json is read from the artifact
  *   the review is of, and a copy shipped inside the XPI of a source review is a second,
- *   unverified answer nothing reads;
+ *   unverified answer nothing reads.
  * - the classification and the parse exist on every artifact: what an artifact's bytes ARE
- *   is a fact about it, and the input:xpi checks read the shipped XPI in both modes;
- * - the build review and the check of the lock's install sources exist on the archive only;
+ *   is a fact about it, and the input:xpi checks read the shipped XPI in both modes.
+ * - the build review and the check of the lock's install sources exist on the archive only.
  * - the content types exist on every artifact: what a file IS is a fact about its bytes.
  * A getter for data an artifact never has throws: a check that reads it was routed wrong,
  * and a silent empty answer would read as a clean submission.
@@ -207,7 +207,7 @@ export function reviewData({ opts, schema, manifest, xpi, archive, target }) {
   const scaTypes = stage(null, [], () => contentTypesOf(archive));
 
   // THE SHIPPED XPI: in an XPI review its vendor reading first, which DISCOVERS the vendored
-  // files the classification then marks non-authored; in a source review the classification
+  // files the classification then marks non-authored. In a source review, the classification
   // alone.
   const xpiClassified = stage(
     "Verifying vendored libraries",

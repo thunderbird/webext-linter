@@ -3,7 +3,7 @@
 // A phase answering with `words` hands back whatever a person wrote, and a sentence that
 // happens to spell a verb is still a sentence - so text arriving from a hand-back may never
 // be compared to a verb. It is compared ONCE, here, at the point the phase that accepted it
-// says its answers are verdicts; what comes out is a Verb, and every question after that
+// says its answers are verdicts. What comes out is a Verb, and every question after that
 // ("is this the one that moves an item?") is asked by identity.
 //
 // One declaration, so the registry's validation, the loop's routing and the apply step

@@ -38,7 +38,7 @@ const libHashes = (addon, ...keys) =>
 const MINIFIED = `var a=0;${"a=a+1;".repeat(250)}`;
 // The SAME geometry (one long line, >= 1024 bytes) but a single DATA literal, not code:
 // one statement, so it is readable data, NOT minified. Line geometry alone would flag
-// it; statement density is what keeps it readable source.
+// it. Statement density is what keeps it readable source.
 const DATA_BLOB = `var data=[${"1,".repeat(700)}1];`;
 // A readable file whose one long line is a single string payload (an inline icon): also
 // one statement -> not minified, and it must stay scannable authored code.
@@ -122,9 +122,9 @@ test("a long-line file that is a single data literal is not minified", async () 
 // in every mode and artifact: it joins the skip set and minified-code REJECTS it -
 // never scanned as authored (a source-code submission's promise is readable source, so
 // a minified file there is rejected too). A hash-identified library is real third-party
-// code and stays excluded (driving missing-library, not minified-code); obfuscated and
+// code and stays excluded (driving missing-library, not minified-code). Obfuscated and
 // VENDOR-declared files likewise stay excluded.
-test("a minified non-library is non-authored and rejected; identified libraries stay excluded", async () => {
+test("a minified non-library is non-authored and rejected, but identified libraries stay excluded", async () => {
   const LIB_JS = `${MINIFIED}\n//jq`; // minified geometry + distinct bytes
   const addon = addonWith({
     "blob.js": MINIFIED, // minified by geometry, not a known library
@@ -422,7 +422,7 @@ test("a short stylesheet keeps the floor, a short script does not", async () => 
   assert.equal(classified.find((c) => c.file === "chunk.js").minified, true);
 });
 
-// A script with a src= attribute is a separate file and is classified as one; only
+// A script with a src= attribute is a separate file and is classified as one. Only
 // bodies reach here, and a page with none yields nothing.
 test("classifyInlineScripts yields nothing for a page with no inline body", async () => {
   assert.deepEqual(
@@ -461,7 +461,7 @@ test("an inline body is read when its type declares JS, or when it parses", asyn
 });
 
 // The parse hint is the SOURCE's, never the container's path. A Vue <script lang="ts">
-// lives in a .vue; parsed as plain JS it fails, maxLineStatements gives up, and an
+// lives in a .vue. Parsed as plain JS it fails, maxLineStatements gives up, and an
 // ordinary component is reported as packed code.
 test("classifyInlineScripts parses a .vue block by its lang, not the .vue path", async () => {
   const ts =

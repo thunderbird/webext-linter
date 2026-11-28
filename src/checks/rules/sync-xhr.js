@@ -4,7 +4,7 @@
 // It reads the review target (`input: source`): the XPI in an XPI review, the archive in a
 // source review. There the XPI is build output - bundled, minified, transformed - whose files
 // cannot be tied back to the source, so its libraries cannot be told from the developer's own
-// code; the source is where the developer's code is read.
+// code. The source is where the developer's code is read.
 //
 // Belongs here: skipping non-authored code, then narrating each explicit-async
 // open() site (sync = fail, async = pass) and emitting a finding for the sync ones.

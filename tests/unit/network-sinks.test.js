@@ -14,7 +14,7 @@ import { srcText } from "../../src/parse/ast.js";
 
 const one = (code) => scanNetworkSinks(code).hits[0];
 
-// Non-TLS schemes (http/ws/ftp) are cleartext; their TLS variants are not. The
+// Non-TLS schemes (http/ws/ftp) are cleartext. Their TLS variants are not. The
 // host is parsed from the scheme://host authority.
 test("scanNetworkSinks marks cleartext schemes and extracts the host", () => {
   const http = one('fetch("http://api.example.com/collect");');
@@ -213,7 +213,7 @@ test("a destination's host is the one the browser's URL parser reads", () => {
 // moz-extension:// resource: a LOCAL destination (no host), never an outbound
 // transmission or exfil channel. getURL resolves the argument against the extension
 // base, so a fully-static relative argument (literal or uninterpolated template)
-// stays local; alias-aware, mirroring the remote-code scanner.
+// stays local. Alias-aware, mirroring the remote-code scanner.
 test("a getURL(<relative>) destination is local, not an outbound sink", () => {
   for (const code of [
     'fetch(browser.runtime.getURL("data.json"));',
@@ -236,7 +236,7 @@ test("a getURL(<relative>) destination is local, not an outbound sink", () => {
 // (`const url = getURL("a.json"); fetch(url)`). A reassigned binding must NOT
 // resolve - the later value could be remote, so it stays conservatively
 // dynamic - and a shadowing local must not leak the outer binding's URL.
-test("a variable bound to getURL(<relative>) is local; reassignment is not", () => {
+test("a variable bound to getURL(<relative>) is local, but reassignment is not", () => {
   for (const code of [
     'const url = browser.runtime.getURL("data.json"); fetch(url);',
     "const api = globalThis.browser ?? globalThis.chrome;" +
@@ -423,7 +423,7 @@ test("createElement('form') + action + submit() is an overt sink to the action",
 });
 
 // The action set via setAttribute, a dynamic (configurable) destination, and
-// requestSubmit() are all covered; a dynamic action resolves to "dynamic" so
+// requestSubmit() are all covered. A dynamic action resolves to "dynamic" so
 // data-exfiltration still escalates it.
 test("form action via setAttribute / dynamic URL / requestSubmit are covered", () => {
   const attr = one(

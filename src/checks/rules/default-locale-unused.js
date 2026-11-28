@@ -1,4 +1,4 @@
-// A default_locale manifest.json key must name a folder in _locales/; Thunderbird refuses to
+// A default_locale manifest.json key must name a folder in _locales/. Thunderbird refuses to
 // load the add-on otherwise ("must correspond to a directory in _locales/"). Errors when
 // default_locale names no such folder - including when the add-on ships no _locales at all,
 // and when the value is not a string, which Thunderbird cannot read as a locale - locating
@@ -38,7 +38,7 @@ export default {
       return { findings: [] };
     }
     const folders = localeMessages(ctx).map((l) => l.locale);
-    // Thunderbird reads it as a locale name; anything else it cannot load at all.
+    // Thunderbird reads it as a locale name. Anything else it cannot load at all.
     if (
       typeof declared === "string" &&
       folders.some((f) => localeKey(f) === localeKey(declared))

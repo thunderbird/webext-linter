@@ -7,7 +7,7 @@
 // once per review, the same "compute once, checks read it" pattern as getEvalScan /
 // getOutboundSinks.
 //
-// The scan CLASSIFIES and records; it does not report. Each site carries the text the
+// The scan CLASSIFIES and records, but it does not report. Each site carries the text the
 // Activity feed narrates it with, and the owning check emits the note - so the feed
 // attributes a site to the check that acts on it, rather than to whichever check
 // happened to trigger the shared walk first.

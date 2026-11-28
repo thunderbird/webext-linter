@@ -67,7 +67,7 @@ test("every media sample is no code, by its content type", async () => {
   }
 });
 
-test("fileKind names code, agent-read source, archives and text; the rest is unknown", () => {
+test("fileKind names code, agent-read source, archives and text, and the rest is unknown", () => {
   const cases = [
     ["src/a.ts", FILE_KIND.CODE],
     ["page.html", FILE_KIND.CODE],
@@ -117,7 +117,7 @@ test("fileKind names code, agent-read source, archives and text; the rest is unk
   // Text has no magic bytes: the text formats file-type names are judged by their name.
   assert.equal(fileKind("data.xml", "application/xml"), FILE_KIND.NO_CODE);
   assert.equal(fileKind("subs.vtt", "text/vtt"), FILE_KIND.UNKNOWN);
-  // A PDF is no code; an archive stays an archive whatever its content type.
+  // A PDF is no code. An archive stays an archive whatever its content type.
   assert.equal(fileKind("manual.pdf", "application/pdf"), FILE_KIND.NO_CODE);
   assert.equal(fileKind("pkg.zip", "application/zip"), FILE_KIND.ARCHIVE);
 });

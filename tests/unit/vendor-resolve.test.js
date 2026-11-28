@@ -542,13 +542,13 @@ test("declaredFiles expands a folder declaration to the files under it", () => {
       "library.js"
     )
   );
-  // A folder covering nothing yields nothing; whether the declaration names something
+  // A folder covering nothing yields nothing. Whether the declaration names something
   // absent is missing-vendor-file's question.
   assert.deepEqual(declaredFiles(addon, { path: "gone", kind: "folder" }), []);
 });
 
 // A FILE declaration is returned as declared, packaged or not - this helper only
-// answers which files a declaration covers; expanding a file declaration is not its
+// answers which files a declaration covers. Expanding a file declaration is not its
 // job.
 test("declaredFiles leaves a file declaration alone", () => {
   const addon = fakeAddon({ "lib/a.js": "a" });

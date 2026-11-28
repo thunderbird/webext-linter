@@ -51,7 +51,7 @@ const SOURCE_ARCHIVE_EXTENSIONS = new Set([
  * The files of a submission, as absolute paths: the built add-on, and the source it was built
  * from where one was submitted (no `source` key where there is none).
  *
- * The add-on is the one file named .xpi; the source is the one ARCHIVE beside it. This
+ * The add-on is the one file named .xpi, and the source is the one ARCHIVE beside it. This
  * never opens that archive - the linter extracts it afterwards - so the name is all there is
  * to go on.
  *

@@ -1,5 +1,5 @@
 // One place to fetch under a hard timeout. A bare fetch() with no timeout hangs the whole
-// review on a half-open connection, silently and forever; every answer is one the review
+// review on a half-open connection, silently and forever. Every answer is one the review
 // needs, so a stalled fetch must fail loud (a throw that main() turns into exit 2), not
 // hang.
 //
@@ -36,17 +36,17 @@
 // It is also where OUR OUTGOING RATE is held down, and for the same reason it is the
 // only place that fetches: a host meters us by IP across every stage of the review, and
 // no single caller can see what the others have spent. A gate anywhere above this would
-// be one each caller had to remember to pass through; here it cannot be bypassed.
+// be one each caller had to remember to pass through. Here it cannot be bypassed.
 //
 // The TESTS switch the network off (WEBEXT_LINTER_NO_NETWORK=1, set by tests/offline.js):
 // a test is answered by a seeded cache, never by a host. The switch is read once, when this
 // module loads, and nothing can turn it back on. While it is on, fetch is never called. Each
-// cache asks for a URL in four steps: a real value it keeps is returned; with the network
-// off, an entry seeding the host's response (`seeded`, a SeededResponse) is played through
-// everything below in place of fetch - the timeout, the retries, the body read, the decision
-// above; with the network on, the request goes over the wire and a seeded entry never
-// surfaces (seededResponse); and a success, played or live, is kept, while a 404 or a
-// failure never is. No cache ever writes a seeded entry. With the network off, a request
+// cache asks for a URL in four steps. First, a real value it keeps is returned. With the
+// network off, an entry seeding the host's response (`seeded`, a SeededResponse) is played
+// through everything below in place of fetch - the timeout, the retries, the body read, the
+// decision above. With the network on, the request goes over the wire and a seeded entry
+// never surfaces (seededResponse). Last, a success, played or live, is kept, while a 404 or
+// a failure never is. No cache ever writes a seeded entry. With the network off, a request
 // with nothing seeded throws, and with it on, a seeded response handed here is refused.
 // With no host to wait on, a request then also runs under a short timeout
 // (NETWORK_OFF_TIMEOUT_MS), as it runs unpaced.
@@ -325,7 +325,7 @@ function refusalReason(err) {
  * A date already PAST is not the same thing, though it also comes to zero. That one is an
  * instruction - "you may come back now" - from a host that named a moment and has since
  * passed it, so it is obeyed like any other named time, immediately and once. The
- * difference is not the number; it is that one host said when and the other did not.
+ * difference is not the number. It is that one host said when and the other did not.
  * @param {?string} header  The raw header value, or null.
  * @returns {?number}
  */
@@ -365,7 +365,7 @@ export function httpError(res) {
  * for a package it has no download data for, and retrying it would multiply our load to
  * re-learn the same thing.
  *
- * Nor is a TIMEOUT. A refusal is a host declining; a timeout is a host not responding,
+ * Nor is a TIMEOUT. A refusal is a host declining, but a timeout is a host not responding,
  * and retrying it multiplies the slowest failure the tool has - the mandatory setup
  * downloads wait a minute each, and four of those is a review that looks hung.
  *
@@ -571,7 +571,7 @@ async function issue(url, consume, timeoutMs, init, seeded) {
       return await consume(res);
     } catch (err) {
       // The body is read under the same timer, so a host that sent headers and then
-      // stalled gave no answer either; nor did one whose body broke off or would not
+      // stalled gave no answer either, and nor did one whose body broke off or would not
       // decode, which fetch reports as a TypeError. Anything else consume throws is its
       // reading of the response - a status, or a verdict on bytes that did arrive - and
       // stays the caller's.
@@ -659,7 +659,7 @@ function failureReason(err) {
 
 /**
  * A request failed before any response. Decide whether the network is gone, and
- * throw NetworkGoneError if it is; return quietly when only that one load failed. A probe
+ * throw NetworkGoneError if it is, or return quietly when only that one load failed. A probe
  * that fails short of proving the network gone (refused, timed out) still says nothing
  * good about the request, which is reported as having had no answer - against its own
  * URL, not the control point's.

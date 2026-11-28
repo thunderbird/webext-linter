@@ -68,7 +68,7 @@ export function manualBody(m) {
 
 /**
  * Which of the three to-do sections an item is listed under. An escalation a reviewer
- * can settle by reading the code is a code review step; one needing information from
+ * can settle by reading the code is a code review step, and one needing information from
  * outside the package, an action only a person can take, or a decision a person must
  * own is a manual one. The standard list is the checks done by hand on every
  * submission, escalated or not.
@@ -120,7 +120,7 @@ export function isQuestion(x) {
  * @property {boolean} folded  Whether it is the second kind: another case's line stands
  *   for it, so it is not one of the ones an "and N more" marker speaks for.
  * @property {number} collapsed  How many OTHER cases this one's line stands for, when its
- *   entry collapses on the subject; 0 everywhere else. The renderer appends it to the
+ *   entry collapses on the subject, 0 everywhere else. The renderer appends it to the
  *   line, so the count a reader sees is the one counted here.
  * @property {object} target  The Finding or ManualItem itself.
  */
@@ -149,10 +149,10 @@ export function orderReview(findings, manual = []) {
     // first case keeps its line and carries a count of the others, the rest do not print.
     // Decided HERE, with the cap, because both answer the same question - does this item's
     // line print - and one answer in one place is what keeps what prints and what is asked
-    // together. The renderer prints what this decided; it decides nothing.
+    // together. The renderer prints what this decided. It decides nothing.
     //
     // This is NOT the entry grouping, which is settled above and reads only the body and
-    // whether an item has a locus at all. Grouping decides what is ONE entry; this decides
+    // whether an item has a locus at all. Grouping decides what is ONE entry. This decides
     // which of that entry's lines print. Nothing here changes what was found, what is
     // asked, or what a verdict can settle - every case stays in the sequence either way.
     const keeperOf = new Map();
@@ -166,7 +166,7 @@ export function orderReview(findings, manual = []) {
       // said the same thing - a differing detail is a different case, and a differing
       // NOTE is a person having written something about this one that is theirs alone.
       // The display cap does lose a note, and that is settled (26 cases of one check is
-      // not a review anyone finishes); this must not, because two places for one host is
+      // not a review anyone finishes). This must not, because two places for one host is
       // an ordinary submission.
       const subject = JSON.stringify([m.item, m.hint, m.note]);
       const keeper = keeperOf.get(subject);

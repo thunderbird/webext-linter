@@ -29,7 +29,7 @@
         package it records as installed, at any depth, declared or not, is
         queried against the OSV vulnerability database in one batch. Whether a
         package is declared is the lock file's own record of what the
-        submission's package files ask for; this check takes the ones nothing
+        submission's package files ask for, and this check takes the ones nothing
         declares. Whether a package is build-time only comes from
         the lock file itself - npm's own dev markers, or, for a pnpm lock that
         has none, whether the package is reachable from the project's production

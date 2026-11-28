@@ -37,7 +37,7 @@ export function getOutboundSinks(ctx) {
  * How a sink reads on a locus line: the channel the check names it by, followed by
  * the destination as the developer wrote it, so a reviewer sees WHERE the data goes
  * without opening the file. A sink that names no destination (`fetch()`,
- * `window.open()`) keeps the channel alone. Truncated for display; the text is the
+ * `window.open()`) keeps the channel alone. Truncated for display. The text is the
  * add-on's own, so it is shown and nothing more.
  * @param {FileSink} sink
  * @param {string} label  What this check calls the channel ("fetch()", "a page

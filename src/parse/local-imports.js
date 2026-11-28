@@ -2,9 +2,9 @@
 // `import`/`export ... from`, dynamic `import()`, `require()`, and
 // `importScripts()` - whose source is a local (non-remote) path. The
 // reachability analysis resolves these relative to the importing file. The
-// remote-resources check owns the remote/embedded sources; this is its local
-// complement. A non-literal source sets `hasDynamic` (a runtime-built module
-// path that can't be resolved statically).
+// remote-resources check owns the remote/embedded sources, and this is its
+// local complement. A non-literal source sets `hasDynamic` (a runtime-built
+// module path that can't be resolved statically).
 //
 // Belongs here: extracting the local module-source paths from a script's own
 // ES/CommonJS loaders, as raw reference-graph input.

@@ -50,7 +50,7 @@ test("schema-directed loader with a dynamic file value sets hasDynamic", () => {
 
 // Without a schema, a derived loader yields nothing (it is not in the bridge),
 // while bridge loaders still work - the bridge is schema-independent.
-test("derived loaders need the schema; bridge loaders do not", () => {
+test("derived loaders need the schema, but bridge loaders do not", () => {
   const code = `
     messenger.messageDisplayScripts.register({ js: [{ file: "a.js" }] });
     browser.runtime.getURL("page.html");
@@ -59,7 +59,7 @@ test("derived loaders need the schema; bridge loaders do not", () => {
 });
 
 // Bridge getURL: a literal argument is a (root-relative) ref across all three
-// API roots; a non-literal argument sets hasDynamic; non-getURL calls are
+// API roots. A non-literal argument sets hasDynamic, and non-getURL calls are
 // ignored.
 test("bridge getURL extracts literal paths and flags dynamic ones", () => {
   assert.deepEqual(
@@ -94,8 +94,8 @@ test("bridge collects file/files in tabs/scripting executeScript & insertCSS", (
   assert.deepEqual(paths(code), ["a.js", "b.js", "c.js", "d.css"]);
 });
 
-// The details object can be the trailing argument (after a tabId placeholder);
-// scanning every object argument means an empty leading {} does not mask it.
+// The details object can be the trailing argument (after a tabId placeholder).
+// Scanning every object argument means an empty leading {} does not mask it.
 test("bridge reads file from the details object, not a leading {}", () => {
   assert.deepEqual(
     paths(`browser.tabs.executeScript({}, { file: "real.js" });`),
@@ -128,7 +128,7 @@ test("bridge extracts tabs.create url and *.setPopup paths", () => {
 });
 
 // Each ref is tagged with the directory its path resolves against at runtime:
-// getURL and scripting.* are root-relative ("root"); EVERY other loader (the MV2
+// getURL and scripting.* are root-relative ("root"). EVERY other loader (the MV2
 // tabs.* injection trio, tabs.create / windows.create url, menus icons,
 // *.setPopup, ...) resolves against the calling document, so it is "page". The
 // resolver (reachability / bundled-files) uses this tag to pick the base, so the

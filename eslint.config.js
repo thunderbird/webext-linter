@@ -7,9 +7,9 @@
 // files do not, so a good file reads as absent and every caller's empty case
 // swallows it silently. That shipped four times in four readers before this rule
 // existed. src/util/json.js is the only permitted call site, with two readers: parseJson
-// for plain JSON (a package file, a lock, our own state; null for every failure), and
+// for plain JSON (a package file, a lock, our own state, null for every failure), and
 // parseExtensionJson for a file Thunderbird's extension loader reads (manifest.json, an
-// Experiment schema, _locales messages; `//` comments allowed, undefined on failure).
+// Experiment schema, _locales messages, `//` comments allowed, undefined on failure).
 const ONE_PARSER = {
   selector: "MemberExpression[object.name='JSON'][property.name='parse']",
   message:

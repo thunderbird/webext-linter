@@ -1,4 +1,4 @@
-// `debugger` statements left in shipped code. Every one ESCALATES; this check never
+// `debugger` statements left in shipped code. Every one ESCALATES. This check never
 // rejects and never clears. A `debugger` is acceptable only when something keeps it from
 // running for ordinary users, and an enclosing `if` does not establish that: a condition
 // on runtime data - a message, a tab, a user setting - still fires in normal use, so

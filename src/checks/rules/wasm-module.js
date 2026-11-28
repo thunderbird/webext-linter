@@ -7,10 +7,10 @@
 // a verified VENDOR entry) raises no case: its module and its published glue are trusted, as a
 // recognised JavaScript library is, and a judgment of it would judge its authors, which the
 // developer cannot change. Every other module is a black box. The case names the places the
-// code names the file, by its file name; the agent finds every place the file is run, and
+// code names the file, by its file name. The agent finds every place the file is run, and
 // judges the module once, there, by the black-box rules (assets/registry.yaml).
-// A module file nothing runs is cleared; unused-files reports it in the XPI. A module the code
-// runs from bytes that are no file of the artifact is wasm-runtime-code's. A module
+// A module file nothing runs is cleared, and unused-files reports it in the XPI. A module the
+// code runs from bytes that are no file of the artifact is wasm-runtime-code's. A module
 // Experiment code runs is judged as any other, where it runs.
 //
 // It reads the artifact under review (`input: source`): the XPI in an XPI review, the archive

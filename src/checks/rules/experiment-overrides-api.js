@@ -2,7 +2,7 @@
 // Thunderbird API or graft a new member onto a built-in namespace. For each
 // experiment_apis-declared API path, resolve it against the schema: a genuinely
 // new API is "experiment" (registered) or "unknown-namespace" (top-level absent
-// from the real schema); anything else means the path collides with a built-in,
+// from the real schema). Anything else means the path collides with a built-in,
 // which is a violation.
 //
 // Belongs here: deciding which declared experiment API paths collide with a

@@ -37,7 +37,7 @@ flowchart TD
   A["An authored JS source"] --> B{"Is it authored code,<br/>not a bundled library?"}
   B -- no --> S([skip])
   B -- yes --> R{"Outside the pure WebExtension tree?<br/>WebExtension code is CSP-gated"}
-  R -- "no, WebExtension code" --> S2([skip - cannot run without a<br/>permissive CSP; see csp-unsafe-eval])
+  R -- "no, WebExtension code" --> S2([skip - cannot run without a<br/>permissive CSP, see csp-unsafe-eval])
   R -- yes --> C["Shared dynamic-execution scan"]
   C --> D{"Any hit tagged as an<br/>eval call?"}
   D -- no --> OK([no finding])

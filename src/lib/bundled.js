@@ -3,7 +3,7 @@
 // TRUE content-hash match against the known-library database (a file whose raw
 // sha256 is a known release is the library, identified by name@version - see
 // src/lib/library-hashes.js). `minified` is a structural signal (statement density,
-// see src/lib/minified.js); `obfuscated` is a structural match against a known
+// see src/lib/minified.js), and `obfuscated` is a structural match against a known
 // obfuscator family (see src/lib/obfuscation.js).
 //
 // The classification keys off the raw shipped bytes (the library hash, and each
@@ -43,9 +43,9 @@ import { isMinified, isMinifiedJs } from "./minified.js";
 /** @typedef {{file: string, library: boolean, minified: boolean,
  *   obfuscation: import("./enum.js").Verdict, untrusted?: boolean, libraryId?: LibraryId,
  *   cdn?: {url: string, type?: string, popular?: boolean}}} BundleTag  `library` is set by a
- *   content-hash match against the known-library database; `libraryId` names the
+ *   content-hash match against the known-library database, and `libraryId` names the
  *   matched release (for the missing-library finding). `minified` is the raw
- *   minified-by-geometry verdict; a minified non-library is non-authored and the CDN
+ *   minified-by-geometry verdict. A minified non-library is non-authored and the CDN
  *   identifier considers it for a jsDelivr match. `obfuscation` is the VERDICT from
  *   src/lib/obfuscation.js: FAIL (a pinned family matched its structure - the
  *   obfuscated-code finding, non-authored) or PASS. `cdn` is set later
@@ -53,9 +53,9 @@ import { isMinified, isMinifiedJs } from "./minified.js";
  *   it holds the jsDelivr source URL (and its type) for the find-lib-on-cdn finding
  *   plus `popular` - whether the matched package cleared the popularity trust bar.
  *   A POPULAR match ALSO sets `library`/`libraryId` (vendored-family, like a hash
- *   match); a NOT-popular one sets `untrusted` instead (identified but not exempt -
+ *   match), and a NOT-popular one sets `untrusted` instead (identified but not exempt -
  *   see markUntrusted), keeping `libraryId` for the OSV audit - but only when the
- *   package name matches the file's name; a mismatched not-popular match is
+ *   package name matches the file's name. A mismatched not-popular match is
  *   discarded like a miss (a vendored copy inside an unrelated package - see
  *   src/lib/cdn-lookup.js). */
 /** @typedef {{file: string, library: boolean, libraryId?: LibraryId,
@@ -86,11 +86,11 @@ import { isMinified, isMinifiedJs } from "./minified.js";
  * which are then reviewed), and vendored files are declared third-party. Reachability still
  * follows their edges, since dropping a loader would wrongly orphan what it loads.
  *
- * The `library` tag is a content-hash match (libraryHashes); the matched release
+ * The `library` tag is a content-hash match (libraryHashes), and the matched release
  * is named on tag.libraryId, which missing-library surfaces and which
  * auditIdentifiedLibraries (src/vendor/verify.js) OSV-audits so an undeclared
  * vulnerable bundle is caught. The hash recognizes a library shipped as its published
- * bytes; a minified or obfuscated bundle of one does not match, and falls to the
+ * bytes. A minified or obfuscated bundle of one does not match, and falls to the
  * CDN lookup and the untrusted family instead.
  *
  * Every mode and caller shares this one path - there is no separate precomputed-verdict
@@ -230,7 +230,7 @@ const UNVERIFIED_OUTCOMES = new Set([
  * reaches the same answer either way.
  * @param {Addon} addon
  * @param {{file: string, source?: string, name?: string, unreadable: boolean}} entry
- *   `name` is the display id (e.g. "lodash 4.17.21"); `source` the upstream URL.
+ *   `name` is the display id (e.g. "lodash 4.17.21"), `source` the upstream URL.
  */
 export function markUntrusted(addon, { file, source, name, unreadable }) {
   const bundled = addon?.bundled;
@@ -239,7 +239,7 @@ export function markUntrusted(addon, { file, source, name, unreadable }) {
   }
   bundled.untrusted.push({ file, source, name, unreadable });
   if (unreadable) {
-    bundled.nonAuthored.add(file); // unreadable -> not scanned; the reject asks for source
+    bundled.nonAuthored.add(file); // unreadable -> not scanned, so the reject asks for source
   } else {
     bundled.nonAuthored.delete(file); // readable -> reviewed as authored code
   }
@@ -436,7 +436,7 @@ export function isObfuscatedFirstParty(c) {
  * and its obfuscation verdict (a recognized obfuscator's AST structure, via
  * obfuscationVerdict). Library detection is NOT here - it is a true content-hash match
  * against the known-library database, done in classifyBundled. Pure (bytes + filename
- * only; both detectors parse `text` internally, offline).
+ * only, and both detectors parse `text` internally, offline).
  * @param {string} text
  * @param {string} file
  * @param {{detectObfuscation?: boolean}} [opts]  `detectObfuscation: false` asks the
@@ -444,7 +444,7 @@ export function isObfuscatedFirstParty(c) {
  * @returns {{minified: boolean, obfuscation: import("./enum.js").Verdict}}
  */
 function classify(text, file, { detectObfuscation = true } = {}) {
-  // Obfuscation is JS-only (a stylesheet is never obfuscated in this sense); isMinified
+  // Obfuscation is JS-only (a stylesheet is never obfuscated in this sense), and isMinified
   // handles both JS (statement density) and CSS (packed rules).
   return {
     minified: isMinified(text, file),

@@ -1,7 +1,7 @@
 // Reports a bundled third-party library that is not declared in VENDOR.md - the
 // backup for a forgotten declaration. The classifier identifies it by a content
 // HASH match against the known-library database (so we know the exact library and
-// version, named on the finding); a declared/vendored file is excluded before
+// version, named on the finding). A declared/vendored file is excluded before
 // tagging, so everything that reaches here is undeclared. Info severity: a
 // hash-identified library is a precise, byte-verified release, so "not declared"
 // is advisory, not a blocker. A bundle the hash DB does not recognize is NOT a
@@ -12,7 +12,7 @@
 // (named with its libraryId) per such file.
 //
 // Does NOT belong here: the hash lookup and the VENDOR.md exclusion (->
-// src/lib/bundled.js, classifyAddonJs; the DB itself ->
+// src/lib/bundled.js, classifyAddonJs, and the DB itself ->
 // src/lib/library-hashes.js), the minified-without-library verdict (->
 // minified-code.js) and the obfuscated-without-library verdict (->
 // obfuscated-code.js), authored wording (-> assets/registry.yaml), severity (->
@@ -36,7 +36,7 @@ export default {
         ? `${c.libraryId.name} ${c.libraryId.version}`
         : null;
       // A CDN-identified library (c.cdn) is also `library`, but it has its own
-      // check (find-lib-on-cdn, which suggests the jsDelivr VENDOR entry); exclude
+      // check (find-lib-on-cdn, which suggests the jsDelivr VENDOR entry). Exclude
       // it here so it is not reported twice. Only Mozilla hash-DB matches remain.
       const mozillaLib = c.library && !c.cdn;
       ctx.note?.(

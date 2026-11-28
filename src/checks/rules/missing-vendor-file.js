@@ -3,7 +3,7 @@
 // dependency whose file is absent is intentionally ignored (dependencies are
 // installed/bundled at build time and the submission may predate the build - see
 // verifyPackage in src/vendor/verify.js). resolveVendor recorded these on
-// the vendor reading's `missing`; this check only reads them. Deterministic, no network.
+// the vendor reading's `missing`, and this check only reads them. Deterministic, no network.
 //
 // Belongs here: turning each missing VENDOR entry into a finding and a note.
 // Does NOT belong here: the VENDOR parse (-> src/normalize/vendor.js) and the
@@ -26,7 +26,7 @@ export default {
     if (!missing.length) {
       return { findings: [] };
     }
-    // The missing path is the location (listed under the entry); the VENDOR file
+    // The missing path is the location (listed under the entry), and the VENDOR file
     // name fills the message's {{item}}. The source URL rides on the feed note.
     const vendorName = readVendorFile(artifact)?.name ?? "VENDOR";
     const findings = [];

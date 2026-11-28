@@ -9,13 +9,13 @@
 //   - `name`: a module file named by a literal - `fetch("x.wasm")`,
 //     `fetch(runtime.getURL("x.wasm"))`, `new URL("x.wasm", import.meta.url)`, or the
 //     `arrayBuffer()` of such a fetch - kept as its file name alone: the folders around it
-//     and a query or fragment say nothing a match needs;
+//     and a query or fragment say nothing a match needs.
 //   - `code`: bytes written into the code - an array of numbers, or a string holding a
-//     module in base64 (it starts "AGFzbQ", the module's magic bytes);
+//     module in base64 (it starts "AGFzbQ", the module's magic bytes).
 //   - `module`: a module compiled elsewhere (`new WebAssembly.Instance` always is one), whose
-//     bytes are judged where they were compiled;
+//     bytes are judged where they were compiled.
 //   - `remote`: the fetch of a literal remote URL, or the `arrayBuffer()` of one, kept whole:
-//     remote code, which remote-resources reports (src/lib/remote-refs.js);
+//     remote code, which remote-resources reports (src/lib/remote-refs.js).
 //   - null: anything else, bytes the scan cannot place.
 // A one-step `const` binding is followed for each.
 //

@@ -1,7 +1,7 @@
 // Unit tests for the guarded enum (src/lib/enum.js): the VERDICT value/container
 // split by case, and the invariants that make the type safe. A value is opaque (no
-// string form, its name hidden from reflection); comparison is by reference; the two
-// cross-case accesses (VERDICT.fail, v.FAIL) throw; and - the load-bearing one - a
+// string form, its name hidden from reflection), comparison is by reference, the two
+// cross-case accesses (VERDICT.fail, v.FAIL) throw, and - the load-bearing one - a
 // verdict can NEVER be string-compared (`v == "fail"`, String(v), `${v}` all throw),
 // so code cannot silently regress to string checks. Also covers the container's
 // strictness and the console.log debug rendering (string -> VERDICT, hostile input
@@ -41,7 +41,7 @@ test("cross-case and unknown access throws", () => {
 // THE load-bearing invariant: a verdict has no string form, so it can never be
 // string-compared or serialized. Every coercion path throws - String(), template,
 // JSON, `.state`, and (the subtle one) loose equality. Lose any of them and code can
-// silently compare `v == "fail"`; this test is the tripwire.
+// silently compare `v == "fail"`. This test is the tripwire.
 test("a verdict cannot be string-compared or serialized", () => {
   const v = VERDICT.FAIL;
   assert.throws(() => v == "fail", ReferenceError);

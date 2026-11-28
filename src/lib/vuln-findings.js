@@ -4,16 +4,16 @@
 // vendor-vulnerable-dev (SCA declared build deps, its devVulnerabilities), and the two
 // indirect ones (its treeVulnerabilities / treeDevVulnerabilities), read via ctx.vendor().
 // The OSV audit ran once, when the vendor reading was first asked for (src/vendor/verify.js),
-// which recorded each vulnerable package with the file + token to anchor it; this maps each recorded
-// vulnerability to a finding, anchored at its declaration line - a package.json or VENDOR
-// file line in a built XPI, the package's lock entry in a source review. Deterministic,
-// no network.
+// which recorded each vulnerable package with the file + token to anchor it. This maps each
+// recorded vulnerability to a finding, anchored at its declaration line - a package.json or
+// VENDOR file line in a built XPI, the package's lock entry in a source review.
+// Deterministic, no network.
 //
 // vendor-vulnerable is severity:auto, so the finding's severity is set here
 // from the advisory's OSV band: high / critical -> error, moderate / medium ->
 // warning, everything else (low / unknown) -> info. A malicious-package advisory arrives
 // as critical (src/vendor/verify.js vulnRecord). Every vulnerability reaching
-// this mapper is reported; none are dropped. The three source-review entries declare a
+// this mapper is reported, and none are dropped. The three source-review entries declare a
 // flat error instead, which the registry stamps over what is set here - their audit
 // only ever records high and critical, so there is no band left to map.
 //

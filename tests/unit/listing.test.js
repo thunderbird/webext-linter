@@ -85,7 +85,7 @@ test("an unread field is null, never none", () => {
   );
 });
 
-// The collector writes "none" only for what the site showed it has not; a download that
+// The collector writes "none" only for what the site showed it has not. A download that
 // failed, or one not yet tried, says nothing about the listing.
 test("only an icon the site showed to be missing is no icon", () => {
   const noIcon = (files) =>

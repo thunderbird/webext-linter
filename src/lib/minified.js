@@ -30,8 +30,8 @@ const LONG_LINE = 500;
 
 // Statement starts on a single line at or above which the line is packed code, not a
 // data literal. Measured over real files: data blobs and the false-positive shapes
-// (data: URI, i18n array, JSON-as-JS) top out at 4 statements on their busiest line;
-// the smallest real minified library (imurmurhash.min) packs 33; typical bundles pack
+// (data: URI, i18n array, JSON-as-JS) top out at 4 statements on their busiest line,
+// the smallest real minified library (imurmurhash.min) packs 33, and typical bundles pack
 // hundreds. 10 sits in that gap with margin on both sides.
 const MINIFIED_LINE_STMTS = 10;
 
@@ -81,8 +81,8 @@ export function isMinified(text, file) {
   }
   // CSS has no statements. A long line is minification ONLY if it survives stripping
   // the one thing that makes readable CSS long: a payload (a `data:` font in url(), a
-  // quoted string) or a comment. A real minified stylesheet stays long (packed rules);
-  // a stylesheet whose only long line is one data URI collapses below the gate.
+  // quoted string) or a comment. A real minified stylesheet stays long (packed rules),
+  // but a stylesheet whose only long line is one data URI collapses below the gate.
   return longestLine(stripCssPayloads(text)) > LONG_LINE;
 }
 
@@ -108,7 +108,7 @@ function longestLine(text) {
  * The most statement starts on any single line of `text`. Fail-closed: source we cannot
  * parse (already past the long-line gate) stays minified, so unparseable packed code is
  * not waved through - errorRecovery makes this rare. Source Babel parses but cannot walk
- * (a walkError, src/parse/ast.js) is answered the same way; the extraction pass, which
+ * (a walkError, src/parse/ast.js) is answered the same way, and the extraction pass, which
  * walks every source, records that file for the review.
  * @param {string} text @param {string} [file] @returns {number}
  */

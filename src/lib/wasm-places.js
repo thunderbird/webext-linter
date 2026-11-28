@@ -7,8 +7,9 @@
 // A module file is told by its content type (src/util/files.js fileKind), whatever its name.
 // Its ground is the trusted release it is: its classification tag (the known-library hash,
 // or a popular jsDelivr hit, src/lib/bundled.js and cdn-lookup.js), or its verified VENDOR
-// source; null where it has none, which makes it a black box. A trusted release raises no case
-// (wasm-module), and neither does a place in a trusted library's own code (wasm-runtime-code).
+// source, or null where it has none, which makes it a black box. A trusted release raises no
+// case (wasm-module), and neither does a place in a trusted library's own code
+// (wasm-runtime-code).
 //
 // A place names a module file where its bytes come from a literal (src/parse/wasm-sites.js)
 // whose file name is the module file's, compared case-folded. Only the name is compared: the

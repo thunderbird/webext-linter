@@ -34,7 +34,7 @@ const APP_VERSION_RE = /"applicationVersion"\s*:\s*"([^"]*)"/;
  * source - the single reader that both the full parse (loadSchemaFiles) and the
  * cheap applicationVersion peek walk, so the zip/dir layout handling lives in one
  * place. A directory may hold the files directly or under a schema-files/ subdir
- * (test fixtures use the flat form); a zip yields only schema-files/ entries.
+ * (test fixtures use the flat form), and a zip yields only schema-files/ entries.
  * @param {string} source  Path to a .zip, a repo dir, or a dir of *.json.
  * @returns {Generator<[string, string]>}
  */

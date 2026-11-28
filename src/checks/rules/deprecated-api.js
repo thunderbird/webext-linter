@@ -12,7 +12,7 @@
 // schema over the WebExtension tree (-> src/lib/api-resolution.js),
 // extracting browser.* usage (-> src/parse/api-usage.js), reading schema
 // annotations (deprecation -> src/schema/index.js). Flagging an API added after
-// the supported version range - the strict-min/strict-max-version-api checks; an
+// the supported version range - the strict-min/strict-max-version-api checks. An
 // API absent or marked unsupported (version_added: false) - unknown-api. Authored
 // wording -> assets/registry.yaml. Severity -> that registry entry, stamped by
 // runChecks (src/checks/registry.js). Report formatting -> src/report/format.js.

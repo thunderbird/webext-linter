@@ -253,7 +253,7 @@ test("a manifest-reading check names WHY there is no manifest, absent vs unparsa
 });
 
 // ---- sync-xhr ----
-// Only the explicit async=false third arg to open() is a synchronous XHR;
+// Only the explicit async=false third arg to open() is a synchronous XHR, and
 // async=true and an omitted third arg (defaults to async) must not flag.
 test("sync-xhr flags open(..., false), not async/omitted", async () => {
   assert.equal(
@@ -351,8 +351,8 @@ test("async-onmessage flags every event that answers with its return value", asy
   );
 });
 
-// Only an async callback on runtime.onMessage flags (it breaks sendResponse);
-// a sync onMessage listener and an unrelated async addEventListener do not.
+// Only an async callback on runtime.onMessage flags (it breaks sendResponse).
+// A sync onMessage listener and an unrelated async addEventListener do not.
 test("async-onmessage flags an async runtime.onMessage listener only", async () => {
   assert.equal(
     (
@@ -451,7 +451,7 @@ test("minimize-host-permissions flags broad required host patterns only", async 
       )
     )
   ).findings;
-  assert.equal(out.length, 2); // all_urls + *://*/* ; example.com is scoped
+  assert.equal(out.length, 2); // all_urls + *://*/*, but example.com is scoped
 });
 
 // ---- code sanity (ESLint) ----
@@ -494,7 +494,7 @@ test("code-sanity flags an empty block, not an empty function body", async () =>
 });
 
 // Third-party / minified / obfuscated / VENDOR.md code is not linted (its
-// findings are noise); the same code under an authored filename is.
+// findings are noise). The same code under an authored filename is.
 test("code-sanity skips non-authored code, lints authored code", async () => {
   const redecl = "var a = 1;\n".repeat(200); // ~2KB, trips no-redeclare, short lines
   const ctxFor = (file, lib = false) => {
@@ -581,7 +581,7 @@ test("missing-library flags hash-identified libraries, not undeclared/readable/V
   );
 });
 
-// minified-code flags minified (but not obfuscated) NON-library code; a file the
+// minified-code flags minified (but not obfuscated) NON-library code. A file the
 // hash DB recognizes as a library is deferred to missing-library, obfuscated code
 // to obfuscated-code, and readable code is left alone.
 test("minified-code flags minified non-library JS only", async () => {
@@ -614,7 +614,7 @@ test("minified-code flags minified non-library JS only", async () => {
 // file (that is minified-code's job). A file that is BOTH minified and obfuscated
 // is reported here only (obfuscation is the stronger signal), so it never yields
 // two findings.
-test("obfuscated-code flags obfuscated JS; minified-only routes elsewhere", async () => {
+test("obfuscated-code flags obfuscated JS, but minified-only routes elsewhere", async () => {
   // Array-replacement obfuscation on short lines: obfuscated (recognized by
   // structure), NOT minified-by-geometry.
   const obf =
@@ -803,7 +803,7 @@ test("unparsable-file flags parse failures", async () => {
   assert.equal(unparsable.length, 1);
   assert.equal(unparsable[0].file, "broken.js");
   assert.equal(unparsable[0].severity, null);
-  // The "could not be parsed" wording lives in the registry; the check emits the
+  // The "could not be parsed" wording lives in the registry. The check emits the
   // parser error as data.
   assert.match(unparsable[0].data.detail, /Unexpected token/);
 });
@@ -949,7 +949,7 @@ test("where a check runs: the route says it, or the condition says what a route 
     ]
   );
   // A listing that says the submission is a theme has its description judged by the theme's
-  // own check, which asks for no screenshot; every other listing by missing-atn-description.
+  // own check, which asks for no screenshot. Every other listing by missing-atn-description.
   // Exactly one of the two runs, in either mode, wherever a listing was read.
   for (const listingTheme of [false, true]) {
     for (const sca of [false, true]) {
@@ -1041,9 +1041,9 @@ test("where a check runs: the route says it, or the condition says what a route 
 
   // Neither: these run in both modes. minified-code because a minified file is
   // non-authored and rejected whether it ships in a built XPI or sits in a source
-  // submission's source; the vendor/library family because a source archive may carry its
+  // submission's source. The vendor/library family because a source archive may carry its
   // own VENDOR file, verified the same way (verifyVendorDeclarations), and the CDN/hash
-  // identification runs on the source too; unused-files because it describes the shipped
+  // identification runs on the source too. unused-files because it describes the shipped
   // XPI (dead files the build ships), like bundled-files / minimize-WAR.
   for (const id of [
     "minified-code",
@@ -1572,7 +1572,7 @@ test("the shape pass accepts the emptiness the registry authors", async () => {
   };
   const phase = (doc, name) =>
     doc["llm-phases"].phases.find((p) => p.name === name);
-  // The shipped registry authors all three already; these say so out loud.
+  // The shipped registry authors all three already. These say so out loud.
   assert.equal(phase(loadRegistry().doc, "spawn").intro, "");
   assert.deepEqual(phase(loadRegistry().doc, "spawn").verbs, []);
   assert.equal(phase(loadRegistry().doc, "spawn")["verb-prose"], undefined);
@@ -2074,14 +2074,14 @@ test("a response worded per review mode is all-or-nothing, and never beside a ba
 // The shipped-vs-review-target artifact is chosen in ONE place - runChecks routes
 // each check to its artifact's context on the registry `input` (source = the review
 // target, xpi = the built XPI). A check reads only ctx.artifact and the orchestrator
-// hands it the correct one; no ctx field or helper exposes the other artifact, so
+// hands it the correct one. No ctx field or helper exposes the other artifact, so
 // the guarantee is structural (not a source scan). These tests pin the dangerous
 // set and prove the routing reaches the escalation too.
 
 // Every check declares a valid input, and the (rare, dangerous) input:xpi set is
 // pinned to exactly the structure checks. A new or flipped check trips this test
 // rather than silently reading the wrong artifact.
-test("every check declares a valid input; the input:xpi set is exactly the pinned structure checks", async () => {
+test("every check declares a valid input, and the input:xpi set is exactly the pinned structure checks", async () => {
   const checks = await everyCheck(loadRegistry());
   for (const c of checks) {
     assert.ok(
@@ -2179,7 +2179,7 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
   ]);
   // input: sca reads the submitted source archive (minus the Experiment and a recorded
   // node_modules). The one build-review check (build-review, which reads
-  // ctx.buildReview()) plus the deterministic build-policy checks; extending
+  // ctx.buildReview()) plus the deterministic build-policy checks. Extending
   // this set is deliberate too.
   const sca = checks
     .filter((c) => c.input === "sca")
@@ -2256,7 +2256,7 @@ test("an input:xpi check escalates over its routed (XPI) addon", async () => {
   );
 });
 
-// ---- build review: build-review (SCA; reads ctx.buildReview(), produced by
+// ---- build review: build-review (SCA, reads ctx.buildReview(), produced by
 // analyzeBuild) ----
 
 const scaCtx = (review) =>
@@ -2365,7 +2365,7 @@ test("build-registry-redirect rejects any registry setting in .npmrc", async () 
     "https://npm.pkg.github.com"
   );
   one(await run("registry=${NPM_REG}"), "${NPM_REG}");
-  // npm's `[]` array-append syntax sets the same registry config -> also rejected;
+  // npm's `[]` array-append syntax sets the same registry config -> also rejected.
   // `registry[0]=` is NOT honored by npm, so it stays clean.
   one(await run("registry[]=https://evil/"), "https://evil/");
   one(await run("@acme:registry[]=https://x/"), "https://x/");
@@ -2430,7 +2430,7 @@ test("build-registry-redirect reads the root .npmrc and ignores a nested one", a
 // ---- committed-node-modules (SCA deterministic: no committed node_modules) ----
 
 // Each node_modules directory the loader recorded (never read) becomes an error finding
-// anchored at that directory; none recorded -> no finding.
+// anchored at that directory. None recorded -> no finding.
 test("committed-node-modules flags each recorded node_modules directory", async () => {
   const run = async (nodeModules) =>
     (
@@ -2861,7 +2861,7 @@ test("sca-lock-file-missing fires whenever a source ships a package.json and no 
 // ---- sca-lock-file-multiple (SCA deterministic: one lock, so the audit and the build agree) ----
 
 // Every check reads the governing lock while the build installs from the lock it finds, so a
-// source that commits more than one is reported at each of them; one lock, or none, is not.
+// source that commits more than one is reported at each of them. One lock, or none, is not.
 test("sca-lock-file-multiple reports each lock when more than one is committed", async () => {
   const run = async (names) => {
     const files = Object.fromEntries(names.map((n) => [n, "{}"]));
@@ -2886,7 +2886,7 @@ test("sca-lock-file-multiple reports each lock when more than one is committed",
 
 // ---- sca-lock-file-invalid (SCA deterministic: the lock must be readable) ----
 
-// Whether a lock is readable is unreadableLock (tests/unit/lock-coverage.test.js); this rule
+// Whether a lock is readable is unreadableLock (tests/unit/lock-coverage.test.js). This rule
 // reports it at the lock, saying which of the two it was. A readable lock that disagrees
 // with package.json is left to the package manager at the build.
 test("sca-lock-file-invalid reports an unreadable lock at the lock, and nothing else", async () => {
@@ -2966,7 +2966,7 @@ test("manual checks have unique, doc-backed check ids distinct from rule ids", a
 
 // ---- unused-permission (producer of permissions to vet) ----
 // It always enumerates the declared NAMED permissions a reachable API call does
-// not provably require, one escalation each (anchored to the manifest.json line); host
+// not provably require, one escalation each (anchored to the manifest.json line). Host
 // match patterns are skipped. Same-bodied cases auto-group into the one by-hand
 // reminder.
 test("unused-permission lists the unprovable declared named permissions", async () => {
@@ -3170,7 +3170,7 @@ test("unused-permission locates a bare token in a non-authored bundle (raw scan)
 // NOT match) and the tabs-vs-scripting precision. It also covers the split dispatch
 // (compose's dotted tokens via api-usage AND cookies' bare token via the atom scan in one
 // run) and the per-line dedup (two injection calls on one line collapse to one site).
-test("unused-permission resolves dotted injection tokens via api-usage; bare tokens via atoms", async () => {
+test("unused-permission resolves dotted injection tokens via api-usage, bare tokens via atoms", async () => {
   const manifest = {
     manifest_version: 3,
     permissions: ["compose", "messagesModify", "activeTab", "cookies"],
@@ -3224,7 +3224,7 @@ test("unused-permission resolves dotted injection tokens via api-usage; bare tok
       .find((e) => e.item === perm)
       .occurrences.map((o) => o.line)
       .sort((a, b) => a - b);
-  // Only the resolved injection CALLS (lines 2, 3, and 6 - deduped to one) count; the
+  // Only the resolved injection CALLS (lines 2, 3, and 6 - deduped to one) count. The
   // comment (1), bare identifier (4), and local property read (5) contribute nothing.
   for (const p of ["compose", "messagesModify", "activeTab"]) {
     assert.deepEqual(linesOf(p), [2, 3, 6], p);
@@ -3301,7 +3301,7 @@ test("message_display_scripts version-filters scripting on the 154 boundary", as
   const pre = await run("128.0");
   assert.ok(pre.includes("messagesModify"));
   assert.ok(pre.includes("scripting"));
-  // 154+: only messagesModify is required; scripting is out of bounds.
+  // 154+: only messagesModify is required, and scripting is out of bounds.
   const post = await run("154.0");
   assert.ok(post.includes("messagesModify"));
   assert.ok(!post.includes("scripting"));
@@ -3562,7 +3562,7 @@ test("unused-permission drops permissions proved used by static analysis", async
 // messages.archive call proves messagesMove and messages.delete proves messagesDelete,
 // so neither is flagged unused. This is the credit path the shim/wrapper fix relies on
 // (the parser resolving a captured-namespace call to these segments is covered in
-// api-usage.test.js; here it is driven from the already-resolved segments).
+// api-usage.test.js, and here it is driven from the already-resolved segments).
 test("unused-permission credits function-level permissions (archive/delete)", async () => {
   const manifest = {
     manifest_version: 3,
@@ -3622,7 +3622,7 @@ test("unused-permission escalates unlimitedStorage (gates no API)", async () => 
     apiUsages: [],
   };
   const out = await unusedPermissionProducer.run(withManifest(ctx));
-  // Both escalate now; nothing is hand-exempt.
+  // Both escalate now. Nothing is hand-exempt.
   assert.deepEqual(
     out.escalations.map((e) => e.item),
     ["unlimitedStorage", "tabs"]
@@ -3669,7 +3669,7 @@ test("deprecated-api hint is the schema deprecation message, not a doc link", as
 });
 
 // ---- unknown-api: version_added:false is unsupported ----
-// The schemas carry no `unsupported` key; a documented-but-unavailable Firefox
+// The schemas carry no `unsupported` key. A documented-but-unavailable Firefox
 // API is marked `version_added: false`. unknown-api must flag it (and only it).
 test("unknown-api flags version_added:false as unsupported", async () => {
   const local = buildSchemaIndex({
@@ -3784,7 +3784,7 @@ test("unknown-api escalates a shim rather than settling it", async () => {
   });
   const out = await unknownApi.run(
     withManifest({
-      schema, // `messages` is a real namespace; `nope`/`alsoNope` are not
+      schema, // `messages` is a real namespace, but `nope`/`alsoNope` are not
       artifact: {
         manifest: manifestOf({ background: { scripts: ["bg.js"] } }),
         files: new Map([["bg.js", Buffer.from("")]]),
@@ -3817,7 +3817,7 @@ test("unknown-api: every shape around an absent namespace escalates, none reject
     const { usages } = parseApiUsage(src);
     const out = await unknownApi.run(
       withManifest({
-        schema, // `messages` is a real namespace; `nope` is not
+        schema, // `messages` is a real namespace, but `nope` is not
         artifact: {
           manifest: manifestOf({ background: { scripts: ["bg.js"] } }),
           files: new Map([["bg.js", Buffer.from(src)]]),
@@ -3883,7 +3883,7 @@ test("unknown-api: an aliased unknown member is listed at each site", async () =
   const { usages } = parseApiUsage(src);
   const out = await unknownApi.run(
     withManifest({
-      schema, // messages is a known namespace; messages.nope is an unknown member
+      schema, // messages is a known namespace, but messages.nope is an unknown member
       artifact: {
         manifest: manifestOf({ background: { scripts: ["bg.js"] } }),
         files: new Map([["bg.js", Buffer.from(src)]]),
@@ -3899,9 +3899,9 @@ test("unknown-api: an aliased unknown member is listed at each site", async () =
 });
 
 // ---- api-resolution: the shared usage resolution ----
-// resolveApiUsages resolves each reachable, non-bare browser.* usage once;
+// resolveApiUsages resolves each reachable, non-bare browser.* usage once, and
 // unknownApis is the subset the schema does not recognize (what unknown-api flags).
-test("resolveApiUsages resolves reachable usages once; unknownApis is the unrecognized subset", async () => {
+test("resolveApiUsages resolves reachable usages once, and unknownApis is the unrecognized subset", async () => {
   const local = buildSchemaIndex({
     files: {
       t: [
@@ -3939,7 +3939,7 @@ test("resolveApiUsages resolves reachable usages once; unknownApis is the unreco
     ],
   });
   const resolved = await resolveApiUsages(ctx);
-  assert.equal(resolved.length, 2); // bg.js's 2 non-bare usages; bare + unreachable dropped
+  assert.equal(resolved.length, 2); // bg.js's 2 non-bare usages, bare + unreachable dropped
   assert.ok(
     !resolved.some((u) => u.file === "orphan.js"),
     "an unreachable file's usages are excluded"
@@ -4285,7 +4285,7 @@ test("a non-existent namespace: strict-min ignores it, unknown-api raises it", a
 
 // ---- permission analysis: dead files are ignored ----
 // A usage counts only when its file actually runs. messages.get needs
-// 'messagesRead'; in a live background script that is a missing-permission
+// 'messagesRead'. In a live background script that is a missing-permission
 // finding, but the same call in an unreferenced (dead) file raises nothing.
 const GET_USAGE = [{ segments: ["messages", "get"], line: 3, column: 0 }];
 
@@ -4342,7 +4342,7 @@ test("missing-permission fires for a permission reached only via a namespace ali
   assert.ok(items.includes("messagesRead"));
 });
 
-// usedPermissions records the permissions a REACHABLE call provably requires; a
+// usedPermissions records the permissions a REACHABLE call provably requires. A
 // usage only in a dead file does not count (same reachability gate as above).
 test("usedPermissions tracks reachable requirements, not dead-file ones", async () => {
   const ctx = (file) => ({
@@ -4391,7 +4391,7 @@ test("unused-permission omits permissions a reachable call requires", async () =
     apiUsages: [{ file: "bg.js", usages: GET_USAGE }],
   };
   const out = await unusedPermissionProducer.run(withManifest(ctx));
-  // messagesRead is proven used -> not escalated; tabs has no proven need -> kept.
+  // messagesRead is proven used -> not escalated, but tabs has no proven need -> kept.
   assert.deepEqual(
     out.escalations.map((e) => e.item),
     ["tabs"]
@@ -4754,8 +4754,8 @@ test("trademark-violation anchors the finding on the name line with the name", a
 });
 
 // ---- core-symbol-in-webext (privileged globals in pure WebExtension code) ----
-// A GLOBAL reference to a core symbol (Services, ChromeUtils, Cc/Ci, ...) is flagged;
-// a property of that name, an object key, and a name shadowed by a local binding or
+// A GLOBAL reference to a core symbol (Services, ChromeUtils, Cc/Ci, ...) is flagged.
+// A property of that name, an object key, and a name shadowed by a local binding or
 // import are the developer's own and are exempt. (The Experiment-tree exemption is
 // covered by the core-symbol-webext golden fixture, which builds real reachability.)
 test("core-symbol-in-webext flags global core symbols, not locals/imports/properties", async () => {
@@ -4781,7 +4781,7 @@ test("core-symbol-in-webext flags global core symbols, not locals/imports/proper
       )
     ).findings;
   // A bare global core reference is flagged (the root, not the property). The symbol
-  // rides on `item`; the resolver surfaces it on the collapsed locus line (golden).
+  // rides on `item`. The resolver surfaces it on the collapsed locus line (golden).
   assert.deepEqual(
     (await run(`Services.wm.getMostRecentWindow("x");`)).map((f) => f.item),
     ["Services"]
@@ -4812,7 +4812,7 @@ test("core-symbol-in-webext flags global core symbols, not locals/imports/proper
 
 // ---- strict_max_version (Experiment vs not) ----
 // Only relevant when experiments are allowed: an allowed Experiment lacking a
-// strict_max_version errors; one that pins a max, a non-Experiment, and (key)
+// strict_max_version errors. One that pins a max, a non-Experiment, and (key)
 // any Experiment when experiments are NOT allowed all stay silent.
 test("experiment-missing-strict-max-version flags an allowed Experiment lacking a max", async () => {
   const run = async (manifest) =>
@@ -4850,7 +4850,7 @@ test("experiment-missing-strict-max-version flags an allowed Experiment lacking 
 });
 
 // Every Experiment submission escalates one whole-add-on manual review (a
-// locus-less reminder, no findings); a non-Experiment escalates nothing.
+// locus-less reminder, no findings). A non-Experiment escalates nothing.
 test("experiment-manual-review escalates one reminder for an Experiment only", async () => {
   const run = async (manifest) =>
     await experimentManualReview.run(
@@ -4871,7 +4871,7 @@ test("experiment-manual-review escalates one reminder for an Experiment only", a
 
 // experiment-unknown-api escalates a single reminder ONLY when the add-on is an
 // Experiment AND calls an API the schema does not recognize (a likely schema-namespace
-// typo); a non-Experiment or a clean Experiment escalates nothing.
+// typo). A non-Experiment or a clean Experiment escalates nothing.
 test("experiment-unknown-api escalates only for an Experiment with unrecognized API usage", async () => {
   const local = buildSchemaIndex({
     files: {
@@ -4932,8 +4932,8 @@ test("experiment-unknown-api escalates only for an Experiment with unrecognized 
   );
 });
 
-// A non-Experiment that pins strict_max_version warns and surfaces the value;
-// the legacy applications.gecko key counts too, and an Experiment or a missing
+// A non-Experiment that pins strict_max_version warns and surfaces the value.
+// The legacy applications.gecko key counts too, and an Experiment or a missing
 // max stays silent.
 test("non-experiment-strict-max-version flags only a non-Experiment that pins a max", async () => {
   const run = async (manifest) =>
@@ -5084,7 +5084,7 @@ test("missing-library / obfuscated-code note a verdict per classified file", asy
 });
 
 // ---- Tier 2 status notes (one deterministic verdict per check) ----
-// These checks decide one thing about the manifest.json/submission; each reports its
+// These checks decide one thing about the manifest.json/submission. Each reports its
 // outcome to the feed - pass/fail, or skipped-with-reason when it does not apply
 // (so a bare check header is never ambiguous). unsure = the deterministic
 // decision to escalate, never an answer to it.
@@ -5440,7 +5440,7 @@ test("loadRegistry rejects a check declared twice", async () => {
 // The phase sections ARE the control flow: runChecks looks each one up BY NAME. So renaming
 // or misspelling one in registry.yaml would not fail loudly - it would yield an empty phase,
 // and the review would silently run without every check in it. loadRegistry asserts the
-// shipped registry declares them all; this pins that no phase can quietly become empty (a
+// shipped registry declares them all. This pins that no phase can quietly become empty (a
 // typo makes loadRegistry throw, and this test fail).
 test("every phase of the shipped registry is declared and populated", async () => {
   const byPhase = await loadChecks(loadRegistry());
@@ -5472,7 +5472,7 @@ test("assertRequiredSections rejects a section missing from the registry", async
 });
 
 // loadChecks validates the severity token: error/warning/info/auto are allowed,
-// anything else is a loud config error (the module exists; only the severity is
+// anything else is a loud config error (the module exists, but only the severity is
 // bad - so this is distinct from the missing-module failure above).
 test("loadChecks accepts severity: auto", async () => {
   const tmp = path.join(os.tmpdir(), `auto-registry-${process.pid}.yaml`);
@@ -5567,7 +5567,7 @@ test("a fixed-severity check cannot override its finding severity", async () => 
   };
   const out = await runOneCheck(withManifest({}), check, "[1/1]");
   assert.equal(out.findings.length, 1);
-  assert.equal(out.findings[0].severity, "warning"); // entry wins; check ignored
+  assert.equal(out.findings[0].severity, "warning"); // entry wins, check ignored
 });
 
 // severity:hold-or-error stamps the HOLD, not the error. Which of the two a finding
@@ -5650,7 +5650,7 @@ test("--warnings-as-errors publishes every warning as an error", async () => {
 // becomes (src/report/verdicts.js asFinding), so a case cannot be asked about in one band
 // and settled in another.
 //
-// A policy reads the authored registry; it never rewrites it. That is what keeps
+// A policy reads the authored registry. It never rewrites it. That is what keeps
 // assertEntries deciding what an entry MAY declare - a warning entry stays ineligible to
 // abort a review under any policy (assertEarlyExit) - and what lets one document be read
 // under two policies at once.
@@ -6084,7 +6084,7 @@ test("data-exfiltration labels each locus with the method and destination", asyn
 });
 
 // How a sink reads on a locus line. A destination is appended to the channel the
-// check names it by; one with no destination to name keeps the channel alone - no
+// check names it by. One with no destination to name keeps the channel alone - no
 // dangling separator, nothing invented to fill the slot. A long destination is
 // truncated, since a locus is one line. Tested on the helper itself: a sink with no
 // destination classifies LOCAL, and every check filters those out before display,
@@ -6122,7 +6122,7 @@ test("scanNetworkSinks classifies channel, destination, appended data", async ()
 
 // carriesData resolves the payload's chain base through the shared api-base
 // index: a whole-object alias and a captured data-API namespace (the API is the
-// capture's prefix) count as user data; a shadowed local named like a root does
+// capture's prefix) count as user data. A shadowed local named like a root does
 // not.
 test("scanNetworkSinks carriesData follows aliases and captured namespaces", async () => {
   const one = (code) => scanNetworkSinks(code).hits[0];
@@ -6152,7 +6152,7 @@ test("scanNetworkSinks carriesData follows aliases and captured namespaces", asy
 
 // ---- cleartext-transmission ----
 // Any overt transmission to a remote host over a non-TLS scheme is an error,
-// with or without a payload; encrypted (https/wss) and local destinations are
+// with or without a payload. Encrypted (https/wss) and local destinations are
 // fine, and a URL channel is data-exfiltration's.
 test("cleartext-transmission flags overt http/ws/ftp remote sends only", async () => {
   // On `input: all`, so the body runs once per artifact this review has - one here.
@@ -6205,7 +6205,7 @@ test("privacy-policy escalates one case per transmission site", async () => {
   assert.equal(typeof single[0].loc?.line, "number");
 
   // Two sites of ONE host are two cases. Collecting hosts kept only the first, so the
-  // second site could never be listed or answered; the collapse is the report's job.
+  // second site could never be listed or answered. The collapse is the report's job.
   const sameHost = await esc(
     'fetch("https://a.example.com/x");\nfetch("https://a.example.com/y");'
   );
@@ -6346,7 +6346,7 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
 });
 
 // ---- native-messaging ----
-// Keyed purely on the declared permission (required or optional); no JS scan.
+// Keyed purely on the declared permission (required or optional). No JS scan.
 test("native-messaging escalates on the declared permission", async () => {
   const esc = async (manifest) =>
     (
@@ -6372,7 +6372,7 @@ test("native-messaging escalates on the declared permission", async () => {
 });
 
 // ---- default-locale-missing / default-locale-unused ----
-// A _locales directory requires a default_locale key and vice versa; either one
+// A _locales directory requires a default_locale key and vice versa. Either one
 // alone breaks loading. The two checks split the two directions.
 test("default-locale checks flag the two load-breaking directions", async () => {
   const ctx = (files, manifest) => ({
@@ -6491,8 +6491,8 @@ test("default-locale-unused reports a default_locale naming no _locales folder",
 
 // ---- addon-icon-missing ----
 // No defined add-on icon (absent `icons`, empty/blank values, or a malformed
-// non-object) gets one advisory with no location; a declared icon passes; themes
-// and dictionaries are exempt; an unparsed manifest.json is skipped.
+// non-object) gets one advisory with no location. A declared icon passes. Themes
+// and dictionaries are exempt. An unparsed manifest.json is skipped.
 test("addon-icon-missing flags an extension with no defined add-on icon", async () => {
   const ctx = (manifest) => ({ artifact: { manifest: manifestOf(manifest) } });
   const out = (
@@ -6627,7 +6627,7 @@ test("unrecognized-manifest-key accepts a key declared by an experiment's bundle
 
 // ---- background-module ----
 // A background script using static import/export needs the background declared
-// "type": "module"; module syntax in a non-background file is ignored.
+// "type": "module". Module syntax in a non-background file is ignored.
 test("background-module flags module syntax without type: module", async () => {
   const n = async (code, background) =>
     (await backgroundModule.run(withManifest(jsCtx(code, { background }))))
@@ -6647,7 +6647,7 @@ test("background-module flags module syntax without type: module", async () => {
 
 // unrecognized-file-type: the backstop for the JS suffix list. reachability's
 // manifest.json walk and <script> walk record any LIVE referenced packaged file whose suffix is
-// not in RECOGNIZED_EXTS (a file the browser loads but no check could classify); the check
+// not in RECOGNIZED_EXTS (a file the browser loads but no check could classify). The check
 // reports them. input: xpi. A helper builds a routed-to-the-artifact ctx with reachability
 // inputs (files + shipped manifest.json + parsed sources).
 // A real image and a real font, as their magic bytes name them: reachability tells media by
@@ -6713,7 +6713,7 @@ test("unrecognized-file-type flags a <script src> that is not JS (unknown OR rec
       options_ui: { page: "page.html" },
     }
   );
-  // logic.data + mod.txt flagged (loaded as code, not JS); ok.js is JS, not flagged.
+  // logic.data + mod.txt flagged (loaded as code, not JS), but ok.js is JS, not flagged.
   assert.deepEqual(await urtFiles(ctx), ["logic.data", "mod.txt"]);
 });
 
@@ -7228,7 +7228,7 @@ test("a check that cannot reach error on its own may not abort the review", asyn
 // authoritative copy is fixed regardless of route - always the built XPI's - while a
 // source archive holds a DIFFERENT file of the same name, a pre-build template. So an
 // artifact refuses to mint a locus in it, and the record is the only way in. That refusal
-// is the contract; this asserts it fires rather than re-reading the source for the shape
+// is the contract. This asserts it fires rather than re-reading the source for the shape
 // it forbids.
 test("an artifact refuses to point into the shipped manifest.json", async () => {
   const xpi = addonOf({ "manifest.json": "{}" }, ARTIFACT_XPI);
@@ -7599,7 +7599,7 @@ test("unsafe-html skips a non-authored file", async () => {
 });
 
 // A declared Experiment schema that is packaged but unreadable is reported once, at the
-// file, however many entries name it; one that is not packaged is bundled-files' finding.
+// file, however many entries name it. One that is not packaged is bundled-files' finding.
 test("experiment-schema-invalid reports a packaged schema Thunderbird cannot read", async () => {
   const ctx = withManifest({
     artifact: {

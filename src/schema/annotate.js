@@ -4,13 +4,13 @@
 // Thunderbird comm-central annotations use. It carries entries the published
 // schema does not yet have, pending the upstream update, in four shapes:
 //   - the `web_api` permission grounding on a permission enum value (navigator.*
-//     calls the browser.* schema cannot gate) -> SchemaIndex.permissionWebApis;
+//     calls the browser.* schema cannot gate) -> SchemaIndex.permissionWebApis,
 //   - a `required_permissions` annotation on a manifest-key property naming the
 //     permission(s) that key requires (extensionScripts.json: compose_scripts ->
 //     compose, message_display_scripts -> messagesModify) ->
-//     SchemaIndex.manifestKeyPermissions;
+//     SchemaIndex.manifestKeyPermissions,
 //   - a `note` annotation on a namespace function/event (tabs.json's version-bounded
-//     tabs.query notes) -> SchemaIndex.memberNotes;
+//     tabs.query notes) -> SchemaIndex.memberNotes,
 //   - a native schema field on a manifest-type property the published schema omits
 //     (theme.json's ThemeManifest.icons patternProperties).
 //
@@ -122,7 +122,7 @@ function applyTypes(dstNs, srcNs) {
         const node = enumNode(dstType, value);
         if (node) {
           node.enums ??= {};
-          node.enums[value] = meta; // overwrite per value; never duplicates
+          node.enums[value] = meta; // overwrite per value, never duplicates
         }
       }
       // Merge a fragment property onto the matching loaded property: APPEND its

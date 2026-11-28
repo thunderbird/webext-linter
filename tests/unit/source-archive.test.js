@@ -127,7 +127,7 @@ test("an archive inside the source, beside other files, stays packed", async () 
 });
 
 // A dot-folder is kept but written empty, whether the archive names the folder itself or only
-// what is in it; a dotfile is a file and is written.
+// what is in it. A dotfile is a file and is written.
 test("a dot-folder is extracted empty, and a dotfile is kept", async () => {
   const zip = new AdmZip();
   zip.addFile("src/main.js", Buffer.from("x;\n"));

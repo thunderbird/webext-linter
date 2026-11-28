@@ -45,7 +45,7 @@ test("unknown option errors cleanly (no -- separator hint)", () => {
   assert.doesNotMatch(r.stderr, /To specify a positional argument/);
 });
 
-// None of these flag strings is a valid option; passing any of them is an
+// None of these flag strings is a valid option. Passing any of them is an
 // "Unknown option" error (exit 2). Guards the CLI surface against their return.
 test("unrecognized cache/cdn flag strings are unknown options", () => {
   for (const flag of [
@@ -227,10 +227,10 @@ test("--cache-clear deletes every cache directory --help names", () => {
   }
 });
 
-// A pipeline hard-fail the review could not run through (here a missing add-on; an
-// unusable schema or a failed schema download take the same path) exits 2 and
-// states "verify failed" on stderr - distinct from a completed review that found
-// error findings.
+// A pipeline hard-fail the review could not run through (here a missing add-on,
+// and an unusable schema or a failed schema download take the same path) exits 2
+// and states "verify failed" on stderr - distinct from a completed review that
+// found error findings.
 test("a pipeline hard-fail aborts: exit 2 and 'verify failed' on stderr", () => {
   const r = run(["/no/such/addon.xpi", ...OFFLINE_FLAGS]);
   assert.equal(r.code, 2);

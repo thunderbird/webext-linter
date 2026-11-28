@@ -3,7 +3,7 @@
 // @babel/traverse's CommonJS default export, and the node -> finding-loc
 // helper. Submission code is untrusted and often partial, so parsing is
 // error-recovering and a fatal failure is reported, never thrown. A recovered AST
-// can still be one Babel's walker refuses; `traverse` throws that as a walkError
+// can still be one Babel's walker refuses. `traverse` throws that as a walkError
 // (src/lib/errors.js), about the one file, for the per-file loops to record.
 //
 // Belongs here: the only direct import of @babel/parser and @babel/traverse in
@@ -130,7 +130,7 @@ function withoutPosition(message) {
 
 /**
  * The Babel plugins for a parse hint (a filename or a bare extension). The base
- * set applies to every source; TypeScript and JSX are enabled by extension so
+ * set applies to every source. TypeScript and JSX are enabled by extension so
  * authored framework source parses (type syntax is stripped, not checked). `.ts`
  * and `.tsx` differ deliberately: with `jsx` on, TSX mode disables `<T>`
  * angle-bracket type assertions, so a `.ts` file keeps them and a `.tsx` file
@@ -334,7 +334,7 @@ function pathBeforeQuery(prefix) {
 
 // How many values one expression may resolve to before it counts as dynamic. A
 // ternary branches the value set and a "+" multiplies the branches on each side,
-// so a chain of them grows exponentially; past this bound the expression is
+// so a chain of them grows exponentially. Past this bound the expression is
 // reported unresolved rather than half-enumerated.
 const MAX_STATIC_VALUES = 32;
 

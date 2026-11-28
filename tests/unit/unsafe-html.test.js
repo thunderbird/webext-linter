@@ -35,7 +35,7 @@ test("flags static (non-empty) HTML content too", async () => {
 });
 
 // The ONLY exempt writes are an empty-string / null clear (no content) and
-// insertAdjacentHTML with an empty argument; textContent is never a sink.
+// insertAdjacentHTML with an empty argument, and textContent is never a sink.
 test("exempts only an empty/null clear and textContent", async () => {
   assert.equal(scanUnsafeHtml(`el.innerHTML = "";`).hits.length, 0);
   assert.equal(scanUnsafeHtml("el.innerHTML = ``;").hits.length, 0);

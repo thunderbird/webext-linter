@@ -1,5 +1,5 @@
 // The home for the codebase's guarded enums. `guarded` is the single home for the
-// "guarded singleton" policy; `makeEnum` builds a whole enum from it; each enum the
+// "guarded singleton" policy. `makeEnum` builds a whole enum from it, and each enum the
 // review needs is declared and exported here (VERDICT, URL_CLASS, OVERTNESS, REF_KIND,
 // SYMLINK_CAUSE, REVIEW_MODE, ERROR_CLASS).
 //
@@ -9,12 +9,12 @@
 
 /**
  * One guard for both an enum's values and its container - the single home for the
- * "guarded singleton" policy: the target is frozen and any write throws; a symbol
+ * "guarded singleton" policy: the target is frozen and any write throws, a symbol
  * (Symbol.toPrimitive, util.inspect.custom, iterator) passes straight through so
- * console.log/inspection works; every string access is answered by `resolve`, which
+ * console.log/inspection works, and every string access is answered by `resolve`, which
  * returns a value or throws a ReferenceError. What `resolve` accepts is the ONLY
  * difference between a value and its container.
- * @param {object} target  The backing object (frozen here); empty for a value,
+ * @param {object} target  The backing object (frozen here), empty for a value,
  *   the singletons for a container.
  * @param {(t: object, prop: string) => unknown} resolve  Answers a string access.
  * @returns {object}  The guarded proxy.
@@ -38,14 +38,14 @@ const INSPECT = Symbol.for("nodejs.util.inspect.custom");
 /**
  * Build a guarded enum from a list of lowercase member names. The two access paths
  * are split by case, so they can never be confused: the container is keyed by
- * UPPERCASE name (ENUM.FOO) and hands back the shared member value; a member is an
+ * UPPERCASE name (ENUM.FOO) and hands back the shared member value, and a member is an
  * opaque singleton whose only readable properties are its LOWERCASE name-booleans
  * (m.foo is true iff it is `foo`). So ENUM.FOO is the value, m.foo is the test, and
  * the cross-accesses both throw: ENUM.foo (no lowercase key) and m.FOO (no uppercase
  * accessor). The name lives only in the closure - unreachable by string reflection,
  * spread, or any coercion hook, so the value has no string form usable in code. The
  * member's ONLY own property is a non-enumerable util.inspect hook that renders
- * `<ENUM(label) = NAME>` for console.log; it is symbol-keyed and non-enumerable, so
+ * `<ENUM(label) = NAME>` for console.log. It is symbol-keyed and non-enumerable, so
  * spread stays `{}` and String()/`${}`/`==` still throw. `label` names the enum in
  * error and debug text.
  * @param {string[]} names  Lowercase member names.
@@ -77,15 +77,15 @@ function makeEnum(names, label = "enum member") {
 }
 
 /** @typedef {{fail: boolean, pass: boolean, unsure: boolean, skipped: boolean,
- *   info: boolean}} Verdict  An opaque guarded singleton; only its five LOWERCASE
+ *   info: boolean}} Verdict  An opaque guarded singleton: only its five LOWERCASE
  *   booleans are readable (any other access throws). Compare by reference
- *   (v === VERDICT.FAIL) or by boolean (v.fail); render by switching over it
+ *   (v === VERDICT.FAIL) or by boolean (v.fail), and render by switching over it
  *   (report/verdict-label.js). */
 
 /**
  * The canonical status values - shared, immutable, reusable across the review.
  * FAIL/PASS/UNSURE are the three judgment verdicts a check can reach about what it
- * looked at; SKIPPED/INFO are feed-note statuses only.
+ * looked at. SKIPPED/INFO are feed-note statuses only.
  * @type {{FAIL: Verdict, PASS: Verdict, UNSURE: Verdict, SKIPPED: Verdict,
  *   INFO: Verdict}}
  */
@@ -95,7 +95,7 @@ export const VERDICT = makeEnum(
 );
 
 /** @typedef {{remote: boolean, embedded: boolean, local: boolean,
- *   dynamic: boolean}} UrlClass  An opaque guarded singleton; only its four
+ *   dynamic: boolean}} UrlClass  An opaque guarded singleton: only its four
  *   LOWERCASE booleans are readable (any other access throws). Compare by reference
  *   (c === URL_CLASS.REMOTE) or boolean (c.remote). */
 
@@ -103,7 +103,7 @@ export const VERDICT = makeEnum(
  * How a URL / destination is loaded: REMOTE (network), EMBEDDED (inline
  * data:/blob:), LOCAL (bundled/relative), or DYNAMIC (built at runtime, no literal
  * URL to classify). src/scan/url.js classifyUrl produces REMOTE/EMBEDDED/LOCAL from
- * a literal string; DYNAMIC is assigned by the network-sink scanner when there is no
+ * a literal string. DYNAMIC is assigned by the network-sink scanner when there is no
  * literal URL.
  * @type {{REMOTE: UrlClass, EMBEDDED: UrlClass, LOCAL: UrlClass, DYNAMIC: UrlClass}}
  */
@@ -113,7 +113,7 @@ export const URL_CLASS = makeEnum(
 );
 
 /** @typedef {{overt: boolean, covert: boolean}} Overtness  An opaque guarded
- *   singleton; only its two LOWERCASE booleans are readable (any other access
+ *   singleton: only its two LOWERCASE booleans are readable (any other access
  *   throws). Compare by reference (c === OVERTNESS.OVERT) or boolean (c.overt). */
 
 /**
@@ -125,7 +125,7 @@ export const URL_CLASS = makeEnum(
 export const OVERTNESS = makeEnum(["overt", "covert"], "overtness");
 
 /** @typedef {{script: boolean, css: boolean, content: boolean, resource: boolean,
- *   import: boolean, url: boolean}} RefKind  An opaque guarded singleton; only its
+ *   import: boolean, url: boolean}} RefKind  An opaque guarded singleton: only its
  *   six LOWERCASE booleans are readable (any other access throws). Compare by
  *   reference (k === REF_KIND.SCRIPT) or boolean (k.script). */
 
@@ -142,7 +142,7 @@ export const REF_KIND = makeEnum(
 );
 
 /** @typedef {{internal: boolean, outside: boolean, broken: boolean}}
- *   SymlinkCause  An opaque guarded singleton; only its three LOWERCASE booleans are
+ *   SymlinkCause  An opaque guarded singleton: only its three LOWERCASE booleans are
  *   readable (any other access throws). Compare by reference
  *   (c === SYMLINK_CAUSE.OUTSIDE) or boolean (c.outside). */
 
@@ -160,7 +160,7 @@ export const SYMLINK_CAUSE = makeEnum(
   "symlink_cause"
 );
 
-/** @typedef {{sca: boolean, xpi: boolean}} ReviewMode  An opaque guarded singleton; only
+/** @typedef {{sca: boolean, xpi: boolean}} ReviewMode  An opaque guarded singleton: only
  *   its two LOWERCASE booleans are readable (any other access throws). Compare by
  *   reference (m === REVIEW_MODE.SCA) or boolean (m.sca). */
 
@@ -174,7 +174,7 @@ export const REVIEW_MODE = makeEnum(["sca", "xpi"], "review_mode");
 /** @typedef {{network_gone: boolean, no_answer: boolean, wiring: boolean, io: boolean,
  *   walk: boolean}}
  *   ErrorClass  An opaque
- *   guarded singleton; only its LOWERCASE booleans are readable (any other access throws).
+ *   guarded singleton: only its LOWERCASE booleans are readable (any other access throws).
  *   Compare by reference (c === ERROR_CLASS.WIRING) or boolean (c.wiring). */
 
 /**

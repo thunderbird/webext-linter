@@ -10,7 +10,7 @@
 //
 // Asked of EVERY artifact the review has (`input: all`, via perArtifact), and the exclusion
 // above is what makes that safe. A source archive has its Experiment split out by
-// --sca-experiments, so the check never meets privileged code there; the shipped XPI carries
+// --sca-experiments, so the check never meets privileged code there. The shipped XPI carries
 // that code like any other file, and the closure is what keeps it out of the answer. What
 // the shipped side adds is the case an archive cannot show: a build that lands a privileged
 // symbol in a file a WebExtension entry point actually reaches.
@@ -33,7 +33,7 @@ export default {
   run: perArtifact(async (ctx) => {
     const out = [];
     const skip = await nonAuthoredJs(ctx); // a core symbol in a bundled library is not the dev's
-    // The pure WebExtension tree only (see the header); the mixed/"unsure" files
+    // The pure WebExtension tree only (see the header). The mixed/"unsure" files
     // count as Experiment code and are excluded with it.
     const webext = (await buildReachability(ctx)).pureWebExtensionReachable;
     for (const src of await ctx.jsSources()) {

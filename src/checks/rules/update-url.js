@@ -25,7 +25,7 @@ export default {
       return skipWithoutManifest(ctx);
     }
     const findings = [];
-    // Both keys hold a `gecko` block; browser_specific_settings is current,
+    // Both keys hold a `gecko` block: browser_specific_settings is current,
     // applications the deprecated MV2 alias (both read, like strictMinVersion).
     for (const key of ["browser_specific_settings", "applications"]) {
       const url = m[key]?.gecko?.update_url;

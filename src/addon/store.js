@@ -208,10 +208,10 @@ export function folderView(store, prefix) {
  * about every file the submission holds reads this instead:
  *
  *   - the JS sources (collectJsSources) - each check scopes itself from there, so the
- *     Experiment is linted like any code;
+ *     Experiment is linted like any code.
  *   - what a file IS - minified, obfuscated, a known library, parsable at all - because
  *     privileged code shipped unreadable is worse than ordinary code shipped unreadable,
- *     not exempt;
+ *     not exempt.
  *   - the vendor pass - a library declared inside the Experiment folder is a declared
  *     library like any other, and matching it against `files` alone would call it missing
  *     and skip its audit.
@@ -240,7 +240,7 @@ export function withExperiment(addon) {
  * One file of the submission by its key, the Experiment included - the lookup form of
  * withExperiment, for a caller that wants one file rather than all of them. Asks each view
  * in turn instead of merging them, since a per-file lookup would otherwise copy both maps
- * each time; the answer is the same because the views are disjoint.
+ * each time. The answer is the same because the views are disjoint.
  * @param {object} addon
  * @param {string} key
  * @returns {Buffer|undefined}

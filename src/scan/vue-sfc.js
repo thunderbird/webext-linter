@@ -10,7 +10,7 @@
 //     plumbing. `v-html` is lifted to an `el.innerHTML = (expr)` write because that
 //     is exactly the sink it is. A `@`/`v-on` handler is STATEMENT context in Vue
 //     (its value may be several statements, `a=1; b=2`), so it is lifted as a
-//     statement body `() => { expr }`; every other binding is an expression, lifted
+//     statement body `() => { expr }`. Every other binding is an expression, lifted
 //     as a bare parenthesised `(expr)`. Either way the value is still scanned for
 //     sinks (a `fetch` in an `@click`) without inventing a false HTML sink.
 //
@@ -79,7 +79,7 @@ function extForLang(lang) {
 /**
  * Lift one template attribute into a JsSource, or null when it is not a directive
  * carrying a scannable expression. Directives are Vue's `:x` / `v-bind:x` bindings,
- * `@x` / `v-on:x` handlers and other `v-*` expressions; `v-for` (its `x in xs` is
+ * `@x` / `v-on:x` handlers and other `v-*` expressions. `v-for` (its `x in xs` is
  * not a plain expression) and `v-slot` (a destructuring pattern) are skipped.
  * @param {string} file
  * @param {{name: string, value: string, line: number}} a
@@ -96,7 +96,7 @@ function bindingSource(file, a) {
   if (expr === "") {
     return null;
   }
-  // v-html -> the innerHTML sink it is; a v-on/@ handler -> a statement body; every
+  // v-html -> the innerHTML sink it is, a v-on/@ handler -> a statement body, every
   // other binding -> a bare expression (see the file header).
   const code =
     name === "v-html"

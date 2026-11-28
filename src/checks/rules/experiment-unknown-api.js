@@ -3,7 +3,7 @@
 // OWN experiment schema (the schema's `namespace` is the sole authority, so if it
 // does not match the API the code calls the API is effectively undefined) - which
 // reads like a false-positive unsupported-API finding but is a real schema bug. Fires
-// only when isExperiment AND there is unrecognized API usage; unknown-api already
+// only when isExperiment AND there is unrecognized API usage. unknown-api already
 // lists the specific APIs, so this adds one locus-less reminder (no re-listing).
 //
 // Belongs here: the isExperiment && has-unknown-APIs gate and the single escalation.

@@ -20,7 +20,7 @@
         UI thread until it completes, which can lock up the interface.
       </p>
       <p>
-        The check looks only at the developer's own authored code; bundled,
+        The check looks only at the developer's own authored code: bundled,
         minified or otherwise non-authored files are skipped, since a library's
         own request is not the developer's concern. Within authored code it
         examines <em>open</em> member calls that carry an explicit boolean async

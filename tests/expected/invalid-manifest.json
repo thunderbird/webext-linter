@@ -1,5 +1,5 @@
 {
-  "_comment": "Missing version (manifest-missing-key, no location since the key is absent) + bogusPermission (manifest-unknown-permission), both errors; weirdTopLevelKey (unrecognized-manifest-key, info). The present items carry their manifest.json line.",
+  "_comment": "Missing version (manifest-missing-key, no location since the key is absent) + bogusPermission (manifest-unknown-permission), both errors, and weirdTopLevelKey (unrecognized-manifest-key, info). The present items carry their manifest.json line.",
   "expect": {
     "manifest-missing-key": ["(add-on)"],
     "manifest-unknown-permission": ["manifest.json:4"],

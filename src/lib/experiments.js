@@ -137,7 +137,7 @@ function schemaMembers(schemaPath, files) {
     return null;
   }
   // Raw lookup, as the experiment verifier resolves its refs (src/experiments/
-  // verify.js uses addon.files.has(ref)); a path that doesn't match is left to the
+  // verify.js uses addon.files.has(ref)). A path that doesn't match is left to the
   // paths/key fallback.
   const buf = files.get(schemaPath);
   if (!buf) {
@@ -192,7 +192,7 @@ function memberNames(block) {
 
 /**
  * The top-level namespace(s) an experiment's bundled schema.json declares. A TB
- * schema is an array of namespace objects, each with a `namespace` field; the
+ * schema is an array of namespace objects, each with a `namespace` field, and the
  * schema-only `manifest` block (which declares manifest.json keys, not a callable API)
  * is excluded. Empty when the schema path is missing/unreadable/unparseable, so the
  * caller falls back to the manifest.json paths/key.
@@ -205,7 +205,7 @@ function schemaNamespaces(schemaPath, files) {
     return [];
   }
   // Raw lookup, as the experiment verifier resolves its refs (src/experiments/
-  // verify.js uses addon.files.has(ref)); a path that doesn't match is left to the
+  // verify.js uses addon.files.has(ref)). A path that doesn't match is left to the
   // paths/key fallback.
   const buf = files.get(schemaPath);
   if (!buf) {
@@ -369,7 +369,7 @@ function entryRoot(refs) {
 /**
  * Group the manifest.json's experiment_apis entries into distinct experiments.
  * Entries whose files share an `experiments/<seg>/` subtree (the upstream
- * layout) are one experiment; an entry with no locatable files is its own group.
+ * layout) are one experiment, and an entry with no locatable files is its own group.
  * Each group: `{ root, name, apiNamespaces, entries: [{ key, apiPaths }] }`,
  * where `name` is the entries' top-level API namespace (e.g. "calendar"), and
  * `apiNamespaces` is the set of top-level segments the group declares (for the

@@ -95,8 +95,8 @@ export function setQuiet(v) {
 /**
  * The feed's indentation levels, applied by emit() so callers narrate at a
  * semantic level and never hand-code spaces. SECTION headings sit at column 0
- * (── Setup ──, blank separators); STEP is one feed step ([i/total], the
- * per-check line, a reviewer-generating line); DETAIL is a line nested under its
+ * (── Setup ──, blank separators), STEP is one feed step ([i/total], the
+ * per-check line, a reviewer-generating line), and DETAIL is a line nested under its
  * step (an investigation note, a skipped-file notice, a reviewer verdict). The
  * 6-space DETAIL width matches the `• [verdict]` findings the checks emit.
  *
@@ -106,7 +106,7 @@ export function setQuiet(v) {
 export const FEED = { SECTION: 0, STEP: 1, DETAIL: 2 };
 
 // Indentation for each FEED level, indexed by its value. Owned here so the feed's
-// shape lives in one place; callers pass a level, emit() maps it to spaces.
+// shape lives in one place: callers pass a level, emit() maps it to spaces.
 const PREFIX = ["", "  ", "      "];
 
 /**
@@ -116,7 +116,7 @@ const PREFIX = ["", "  ", "      "];
  *
  * @param {unknown[]} args
  * @param {boolean} show
- * @param {number} [level]  A FEED value; defaults to SECTION (column 0).
+ * @param {number} [level]  A FEED value, defaults to SECTION (column 0).
  */
 function emit(args, show, level = FEED.SECTION) {
   if (quiet) {
@@ -273,7 +273,7 @@ export function exitWith(code) {
  * enabled), at its indentation level.
  *
  * @param {string} text  One formatted feed line.
- * @param {number} [level]  A FEED value; defaults to SECTION (column 0).
+ * @param {number} [level]  A FEED value, defaults to SECTION (column 0).
  */
 export function progress(text, level = FEED.SECTION) {
   emit([text], progressOn && feedOn, level);

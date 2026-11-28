@@ -10,7 +10,7 @@
 //   reviewed on its own). The build check, once done, adds its results (`build`). Whatever
 //   ends a review adds the review (`review`): after a rejected early-exit run in LLM mode the
 //   review as those checks produced it, at the loop's end the review and the verdicts so far.
-//   "close the review" reads only this part;
+//   "close the review" reads only this part.
 // - the current part (`current`): the mode, its step or phase and the mode's own body, which
 //   says what the next hand-back of the folder does (src/cli.js runHandback). Starting a mode
 //   replaces it whole (startMode), and moving on within a mode moves only it on.
@@ -18,11 +18,11 @@
 // The modes:
 //
 // - `experiment-folder`: the agent names the Experiment folder in the source the linter
-//   extracted into `sca/` (--llm-auto-review of an add-on with Experiments only);
+//   extracted into `sca/` (--llm-auto-review of an add-on with Experiments only).
 // - `build-check`: the build of a source review is checked, step by step from `analyze` on
-//   (src/build-check/steps.js);
+//   (src/build-check/steps.js).
 // - `review`: the review loop, at the phase it handed out last (src/report/loop.js), and at
-//   the close, with no body, where every later hand-back is refused;
+//   the close, with no body, where every later hand-back is refused.
 // - `downgrade`: an aborted source review waits for the reviewer's answer to the restart
 //   prompt, whether to restart it as a review of the XPI alone. It has no body: the review
 //   and its verdicts are in the permanent part.

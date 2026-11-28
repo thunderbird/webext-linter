@@ -2,7 +2,7 @@
 // but whose exact bytes were found on the jsDelivr CDN (src/lib/cdn-lookup.js,
 // run before ctx.bundled() answers). A CDN match is promoted into the vendored
 // family - tagged `library` with a `libraryId` and a `cdn` source URL - so it is
-// excluded from minified-code and OSV-audited like a hash-DB library; this check is
+// excluded from minified-code and OSV-audited like a hash-DB library. This check is
 // the advisory "you shipped a known library undeclared - here is the VENDOR entry to
 // add" report. Info severity, and silent when nothing matched (no `cdn` tags).
 //

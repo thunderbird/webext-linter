@@ -3,9 +3,9 @@
 // in SCA mode the reviewer builds the add-on from source, so a vulnerable build tool runs on
 // the reviewer's machine. The OSV audit ran behind ctx.vendor() (src/vendor/verify.js
 // verifyScaDependencies -> auditLockedPackages), recording each hit on
-// addon.vendor.devVulnerabilities, anchored at the lock entry; this check maps that set to
+// addon.vendor.devVulnerabilities, anchored at the lock entry, and this check maps that set to
 // findings via the shared lib/vuln-findings.js mapper - identical to vendor-vulnerable, but
-// for the dev set (SCA-only; the registry entry is input: sca). Only high and critical
+// for the dev set (SCA-only, the registry entry is input: sca). Only high and critical
 // advisories are recorded - plus any advisory saying the package itself is malicious - so
 // every finding here is an error.
 //

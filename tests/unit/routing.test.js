@@ -70,7 +70,7 @@ test("inputFor recovers the sibling a check ran on", () => {
 });
 
 // The wrap and the registry entry are one decision in two files, so the failure when they
-// disagree has to name both halves. Only the `all` route names the artifacts; left to
+// disagree has to name both halves. Only the `all` route names the artifacts. Left to
 // itself the body would iterate nothing on any other route and report a clean review.
 test("a perArtifact body routed anywhere but `all` fails by name", async () => {
   const wrapped = perArtifact(async () => ({ findings: [] }));

@@ -50,7 +50,7 @@ export const VALID_CHECK_SEVERITIES = new Set([
 //
 // "subject" is for a check whose cases repeat one SUBJECT in several places - the same
 // remote host reached from three files. The first place keeps its line and counts the rest
-// onto it; the rest are numbered and settled like any other case, they just do not print
+// onto it. The rest are numbered and settled like any other case, they just do not print
 // (src/report/order.js, the same mechanism as the display cap).
 //
 // Two cases fold together only when their lines would have said the SAME THING apart from
@@ -65,9 +65,9 @@ export const COLLAPSE_MODES = new Set(["subject"]);
 // check runs, and, where the answer can only exist in one review mode, WHICH MODE it runs
 // in. "source" = the REVIEW TARGET, the readable submitted code (the readable
 // --sca-extracted in an SCA review, the built XPI in an XPI review - the only artifact
-// there); "xpi" = ALWAYS the built XPI (the shipped artifact), analysed in both modes;
+// there). "xpi" = ALWAYS the built XPI (the shipped artifact), analysed in both modes.
 // "sca" = the submitted source archive, which the build and dependency checks read
-// (and which `source` points at in a source review, being the target there); "all" =
+// (and which `source` points at in a source review, being the target there). "all" =
 // EVERY artifact this review has, named ctx.xpi and ctx.sca and with no ctx.artifact -
 // two of them in an SCA review, and in an XPI review just the one, with ctx.sca null. "all" is the only route that can see more than one, so a
 // cross-artifact comparison is a thing the registry declares rather than something setup
@@ -79,12 +79,12 @@ export const COLLAPSE_MODES = new Set(["subject"]);
 // Addon under it. The other asks every side the SAME question - is there a sink in this
 // code - and runs the ordinary one-artifact body once per side, through perArtifact
 // (src/checks/each-artifact.js), so each finding is minted by the artifact it is in. Both
-// read the same two fields; what differs is what they do with them.
+// read the same two fields, and what differs is what they do with them.
 //
 // The archive exists only in an SCA review, so `input: sca` says "an SCA review" as well
 // as "that artifact" - the mode is DERIVED from the route (SCA_ONLY_INPUTS, modeEligible)
 // rather than declared a second time beside it. An entry that had to say both could get
-// one of them wrong; an entry that says one cannot. "all" names no single artifact, so it
+// one of them wrong. An entry that says one cannot. "all" names no single artifact, so it
 // pins no mode and runs in either.
 //
 // A check reads only the artifact its route names, and has no way to reach another (see
@@ -96,7 +96,7 @@ export const COLLAPSE_MODES = new Set(["subject"]);
 // ctx.experiments, which belong to no route because both are the built XPI's (see the
 // RunContext in registry.js). Those declare "xpi": the route is inert for them, and the
 // XPI is the artifact they are judging, reached through the record instead of through
-// ctx.artifact. Routing is total, so there is still a value to declare; this says which.
+// ctx.artifact. Routing is total, so there is still a value to declare, and this says which.
 export const VALID_CHECK_INPUTS = new Set(["source", "xpi", "sca", "all"]);
 
 /** What a BY-HAND entry declares instead. It runs no code and reads no artifact - it is
@@ -109,7 +109,7 @@ export const MANUAL_ENTRY_INPUTS = new Set(["none"]);
 /** The routes whose artifact exists only in a source-code-archive review, so declaring one
  *  IS declaring the mode (modeEligible), and per-mode response wording is refused because
  *  the other mode's text could never print (assertResponse). buildScaCtx builds this
- *  sibling; an XPI review has none, and routeCtx would throw. Beside the set above because
+ *  sibling. An XPI review has none, and routeCtx would throw. Beside the set above because
  *  they are one axis: which artifact a check reads, and - where only one kind of review has
  *  it - which review. A route naming no single artifact is not here: "all" is whatever the
  *  review holds, so it pins no mode and may word itself per mode. */
@@ -117,7 +117,7 @@ export const SCA_ONLY_INPUTS = new Set(["sca"]);
 
 // The per-review-mode response keys, keyed by the REVIEW_MODE fact that selects them
 // (`mode?.sca`). An entry words its response ONCE for both modes (`response`) or ONCE PER
-// mode (both keys, and no `response`) - never a mix; assertResponse enforces that, and
+// mode (both keys, and no `response`) - never a mix. assertResponse enforces that, and
 // responseOf is the only reader. These keys change what is PRINTED and nothing else: no
 // check runs differently, no verdict or routing moves, so the mode reaches the text
 // producers (findings, manual items, sweep entries) and stops there.
@@ -191,22 +191,22 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
 /** The facts a CHECK's `when:` condition can name (src/checks/registry.js loadChecks), and a
  *  manual-checks entry's (manualChecks), all known before any check runs:
  *
- *  - `sca`: a source code review;
- *  - `eslint`: the run was given --eslint;
+ *  - `sca`: a source code review.
+ *  - `eslint`: the run was given --eslint.
  *  - `build-judged`: the reviewer decided about the build in the build check
  *    (src/build-check/steps.js decision), which every agent source review does but one run
- *    with a build-guard check switched off;
+ *    with a build-guard check switched off.
  *  - `build-safe`: that decision held the build safe, the agent's verdict as the reviewer
- *    kept or overrode it;
+ *    kept or overrode it.
  *  - `build-attempted`: the build check recorded a result of the agent's build (`built`,
  *    `failed`, `rescue-failed` or `rescue-mismatch`), exactly where the review loop's build
- *    result is not `self-build`;
+ *    result is not `self-build`.
  *  - `build-reproduced`: the agent built it, and the linter's comparison of what it built
- *    with the submitted XPI matched (src/build-check/steps.js xpiMatch);
+ *    with the submitted XPI matched (src/build-check/steps.js xpiMatch).
  *  - `vulnerable-build-skipped`: the reviewer skipped the build of a lock the audit found
- *    vulnerable (`skip-vulnerable`), so nobody built it;
+ *    vulnerable (`skip-vulnerable`), so nobody built it.
  *  - `listing`: the submission folder's listing (src/addon/listing.js) was read, so the
- *    listing checks the agent settles run, and their by-hand manual-checks twins do not;
+ *    listing checks the agent settles run, and their by-hand manual-checks twins do not.
  *  - `listing-theme`: the submission folder's listing (src/addon/listing.js) says the
  *    submission is a theme. Only a listing read and saying so sets it: one not given, or not
  *    telling the type, leaves it false.
@@ -228,25 +228,25 @@ export const CHECK_FACTS = [
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and
  *  so what a step of it is printed under (stepsOf, src/report/phases.js):
  *
- *  - the flags the run was given (PROMPT_SKIPS, which the CLI offers);
+ *  - the flags the run was given (PROMPT_SKIPS, which the CLI offers).
  *  - `aborted`: a finding has aborted the review. Derived every pass (src/report/loop.js
- *    runOf), because a verdict can abort a review or take the abort back;
- *  - `sca`: a source code review;
+ *    runOf), because a verdict can abort a review or take the abort back.
+ *  - `sca`: a source code review.
  *  - `build-guarded`: every check an agent's build relies on (`build-guard`) runs, so the
- *    review may build the add-on itself;
+ *    review may build the add-on itself.
  *  - `build-checked`: a build check came before this review, so its reader was given the
- *    build check's intro;
+ *    build check's intro.
  *  - one `sweep-<artifact>` per tree with a sweep to run. Each sweepable artifact is its
  *    own fact, because each starts its OWN sweep agent against its own tree and a review may
  *    have one such tree or two. Taken from the artifacts that can be swept rather than
- *    listed, so a third one is declared once (SWEEP_INSTRUCTIONS) and not again here;
- *  - `first`: this is the review's first prompt - no phase has gone out yet;
- *  - `spawned`: `spawn` went out, so agents may still be running;
- *  - `decided`: the agent has judged something - `verify` or `settle` went out;
- *  - `closing`: the prompt being printed is the closing one (its phase answers `end`);
+ *    listed, so a third one is declared once (SWEEP_INSTRUCTIONS) and not again here.
+ *  - `first`: this is the review's first prompt - no phase has gone out yet.
+ *  - `spawned`: `spawn` went out, so agents may still be running.
+ *  - `decided`: the agent has judged something - `verify` or `settle` went out.
+ *  - `closing`: the prompt being printed is the closing one (its phase answers `end`).
  *  - `unbuildable`: no build can be made from this source by the review's own rules - a
  *    finding of a check marked `review-unbuildable` stands, or the rescue failed or did not
- *    reproduce the XPI - so the build phases ask nothing;
+ *    reproduce the XPI - so the build phases ask nothing.
  *  - the build result, exactly one of BUILD_RESULT_FACTS.
  *
  *  `first`, `spawned`, `decided`, `unbuildable`, `build-checked` and the build result are
@@ -295,8 +295,8 @@ export const LOOP_VERBS = VERB_NAMES;
 
 /** What one entry of a phase is answered WITH, which decides the shape the entry is handed
  *  over in and what the linter accepts back: `hints` is what a sweep found, a list per
- *  check; `verdict` is one of the phase's own verbs; `words` is a person's answer, theirs
- *  to write and not ours to judge; `value` is a process value, one of the phase's own
+ *  check, `verdict` is one of the phase's own verbs, `words` is a person's answer, theirs
+ *  to write and not ours to judge, and `value` is a process value, one of the phase's own
  *  `values`, which steers the review and settles no item. Named as data because the loop
  *  reads it rather than the phase's name - a phase carries its vocabulary AND the kind of
  *  answer that vocabulary belongs to, and neither is inferred from what it is called. The

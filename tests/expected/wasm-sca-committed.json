@@ -1,4 +1,4 @@
 {
-  "_comment": "SCA fixture: the archive commits an untrusted WebAssembly module (lib/tally.wasm). wasm-module raises one case at it (no trusted release: a committed module is a black box), naming the place in background.js; unreviewed-source raises nothing for it. Cases only, so nothing is expected here; the golden pins the case.",
+  "_comment": "SCA fixture: the archive commits an untrusted WebAssembly module (lib/tally.wasm). wasm-module raises one case at it (no trusted release: a committed module is a black box), naming the place in background.js, and unreviewed-source raises nothing for it. Cases only, so nothing is expected here. The golden pins the case.",
   "expect": {}
 }

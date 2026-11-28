@@ -39,7 +39,7 @@ export default {
     const findings = [];
     for (const { name, version, file, token } of deps) {
       const text = anchorText(artifact, file);
-      // Anchor at the dependency's lock entry (a quoted JSON key, or a YAML key); fall
+      // Anchor at the dependency's lock entry (a quoted JSON key, or a YAML key), and fall
       // back to a plain substring, then to no line.
       const line = token ? declarationLine(text, token) : null;
       const loc = line ? { line } : undefined;

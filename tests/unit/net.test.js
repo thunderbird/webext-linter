@@ -237,7 +237,7 @@ test("a 404 is an answer, not a refusal, and is never retried", async () => {
   await assert.rejects(() => askPaced([NOT_FOUND, ANSWER]), notFound);
 });
 
-// Nor is a TIMEOUT. A host that declines is worth waiting out; a host that does not
+// Nor is a TIMEOUT. A host that declines is worth waiting out. A host that does not
 // respond is not, and retrying it would multiply the slowest failure the tool has - the
 // mandatory setup downloads wait a minute each, and four of those is a review that looks
 // hung rather than one that reports a problem.
@@ -363,7 +363,7 @@ test("an HTTP-date in the past waits no time at all", async () => {
 });
 
 // The gate claims its slot BEFORE waiting, so it is a reservation rather than a check.
-// Nothing fetches concurrently today; this is what keeps that from being the reason the
+// Nothing fetches concurrently today. This is what keeps that from being the reason the
 // spacing works, because the first Promise.all anyone adds would otherwise un-pace it
 // silently, with no test failing.
 test("concurrent asks to one host are spaced, not fired together", async (t) => {

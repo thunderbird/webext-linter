@@ -4,7 +4,7 @@
 // installed tree contain - lockedPackages, which enumerates every package the
 // lock records, declared or pulled in by another package, which is all a source-code review
 // audits. (3) Can the lock be read at all -
-// unreadableLock, since the audit reads the tree out of it; whether it matches package.json
+// unreadableLock, since the audit reads the tree out of it. Whether it matches package.json
 // is the package manager's question, answered when the build installs. (4) Where does the
 // install take each package from - lockSourceGaps, since the audit identifies a package by
 // name and version while the installer fetches the URL the lock records. (5) Which GitHub
@@ -483,7 +483,7 @@ function npmV1Packages(deps, file) {
 
 /**
  * Enumerate a pnpm lock's `packages` map. Up to v8 each entry carries its own
- * `dev` flag; v9 dropped it, so production is derived from the graph instead
+ * `dev` flag, but v9 dropped it, so production is derived from the graph instead
  * (pnpmProdKeys).
  * @param {object} data  Parsed lock. @param {string} file
  * @returns {LockedPackage[]}
@@ -740,7 +740,7 @@ export function lockSourceGaps(addon) {
  * @property {string} url  The tarball URL the install fetches, "" when the entry records
  *   none (the registry's own tarball for the name and version, found by integrity).
  * @property {?{name: string, version: string}} installs  The release that URL is, read from
- *   the registry's tarball path; the entry's own name and version when it records no URL;
+ *   the registry's tarball path. The entry's own name and version when it records no URL,
  *   null when the URL is on the registry but off that path.
  */
 
@@ -1227,8 +1227,8 @@ function ownerRepo(owner, repo) {
  * unsupported-dependency check in a source review.
  *
  * Where each format records the path: npm lockfile v2/v3 in a `link: true` entry's
- * `resolved` (relative to the package root) and in a `resolved: "file:..."` for a tarball; npm
- * lockfile v1 in `version: "file:..."`; pnpm in an importer's `link:...` version (relative
+ * `resolved` (relative to the package root) and in a `resolved: "file:..."` for a tarball, npm
+ * lockfile v1 in `version: "file:..."`, and pnpm in an importer's `link:...` version (relative
  * to that importer's folder) and in a package's `resolution.directory` or
  * `resolution.tarball: "file:..."`.
  *

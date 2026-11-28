@@ -309,7 +309,7 @@ test("a location already covered for that check is merged once", () => {
 // is the registry's answer for that check, which is the answer the orchestrator would
 // have used had the check found the case itself.
 test("a swept result says which artifact it is in, whichever branch it takes", () => {
-  // cleartext-transmission settles its own cases (a finding); data-exfiltration escalates.
+  // cleartext-transmission settles its own cases (a finding), but data-exfiltration escalates.
   // Both take the artifact the REVIEW recorded for that check, not one worked out here.
   const out = merge([
     result("data-exfiltration", "app.js", 3, "fetch()"),

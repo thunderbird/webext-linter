@@ -48,7 +48,7 @@ test("--sca-extracted / --sca-package-root / --sca-experiments are no pipeline o
 
 // The two skips end to end: the same round trip, minus the two parts that need a person.
 // The sweep, the findings and the Extended Code Review are asked for exactly as a plain
-// --llm-review asks for them; the summary report and the manual questions are not, and
+// --llm-review asks for them. The summary report and the manual questions are not, and
 // the manual items are absent from the item file so the prompt and the file agree about
 // what the reader is being asked to settle. They stay in the REPORT, for the reviewer.
 test("the two skips withhold the summary report and the manual items", () => {
@@ -216,7 +216,7 @@ test("a skipped review carries the same guards", () => {
 test("a review flag carries only the prompt decision into the run", () => {
   // The hand-back command is a closure over the parsed flags, so two runs never produce
   // the same function object however alike the flags were. Compared by what it BUILDS
-  // instead, below; dropped from the structural comparisons, which it would always fail.
+  // instead, below. Dropped from the structural comparisons, which it would always fail.
   const shape = ({ llmSweepCommand: _drop, ...rest }) => rest;
   const bare = pipelineOptsFromArgv([]);
   assert.equal(bare.llmReview, false);

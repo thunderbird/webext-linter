@@ -54,7 +54,7 @@ function tmpAddon(files) {
 // (Uses a debugger statement as the probe: a WebExtension background script
 // cannot run eval & friends without a permissive CSP, so those file checks skip it -
 // see src/lib/eval-scan.js.)
-test("review: read-only; line numbers match the submitted source", async () => {
+test("review: read-only, and line numbers match the submitted source", async () => {
   const src = tmpAddon({
     "manifest.json":
       '{"manifest_version":3,"name":"Review Lines","version":"1.0",' +
@@ -236,7 +236,7 @@ test("a review with no work folder is a wiring error", async () => {
 
 // The other half: a real node_modules DIRECTORY in an add-on is shipped content, so its
 // files are held like any other and are reviewed at their own paths. The fixture
-// xpi-shipped-node-modules pins the reported shape; this pins the seam.
+// xpi-shipped-node-modules pins the reported shape. This pins the seam.
 test("add-on: a shipped node_modules folder is reviewed like any other folder", async () => {
   const src = tmpAddon({
     "manifest.json": JSON.stringify({
@@ -269,7 +269,7 @@ test("add-on: a shipped node_modules folder is reviewed like any other folder", 
 
 // ---- a host that gives no answer ends the review ----
 
-// The add-on ships lodash under its own file name; package.json + the lock name the
+// The add-on ships lodash under its own file name, package.json + the lock name the
 // release, its unpkg listing matches the shipped bytes, and the OSV audit of the release
 // rejects. Each answer the review needs comes from a cache the test seeded (lodashCaches),
 // and one host's seeded response is no answer.
@@ -333,7 +333,7 @@ test("an OSV query that gets no answer ends the review", async () => {
   );
 });
 
-// A schema cache known to be too old for the add-on is refreshed; a refresh that gets no
+// A schema cache known to be too old for the add-on is refreshed. A refresh that gets no
 // answer ends the review rather than reviewing against the stale copy. The refresh asks
 // the mv2 branch first, whose cached file holds the host's 503 in place of a copy, while
 // the mv3 add-on's own branches stay readable stale copies.

@@ -14,7 +14,7 @@ const ctxWith = (untrusted) => ({
   artifact: { bundled: { classified: [], nonAuthored: new Set(), untrusted } },
 });
 
-// A readable untrusted lib is the info check's; the reject check stays silent.
+// A readable untrusted lib is the info check's. The reject check stays silent.
 test("untrusted-library (info) reports the readable entries only", async () => {
   const ctx = ctxWith([
     {
@@ -40,7 +40,7 @@ test("untrusted-library (info) reports the readable entries only", async () => {
   ); // the .min.js is the reject check's
 });
 
-// An unreadable untrusted lib is the reject check's; the info check stays silent.
+// An unreadable untrusted lib is the reject check's. The info check stays silent.
 test("untrusted-minified-library (reject) reports the unreadable entries only", async () => {
   const ctx = ctxWith([
     {
@@ -61,8 +61,8 @@ test("untrusted-minified-library (reject) reports the unreadable entries only", 
 });
 
 // With no name (e.g. a VENDOR source whose release id was not parsed), the item
-// falls back to the file path; both checks are silent on an empty list.
-test("item falls back to the file path; empty list yields nothing", async () => {
+// falls back to the file path. Both checks are silent on an empty list.
+test("item falls back to the file path, and empty list yields nothing", async () => {
   const ctx = ctxWith([
     {
       file: "dep/extract-time.js",

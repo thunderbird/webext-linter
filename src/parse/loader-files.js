@@ -43,7 +43,7 @@ import { REL_URL_FORMATS } from "../schema/index.js";
  * @param {string} code  JavaScript source text.
  * @param {number} [lineOffset]  Added to reported lines (for inline scripts).
  * @param {import("../schema/index.js").SchemaIndex} [schema]  Marks and
- *   type-walks schema-derived loaders; the bridge works without it.
+ *   type-walks schema-derived loaders. The bridge works without it.
  * @param {?number} [manifestVersion]  The add-on's manifest_version, so a
  *   version-specific bridge entry (e.g. browserAction vs action) applies only
  *   for its version. Null leaves every bridge entry in play.
@@ -53,7 +53,7 @@ import { REL_URL_FORMATS } from "../schema/index.js";
  *   base: "page"|"root"}[], hasDynamic: boolean, parseError: string|null}}
  *   Each ref's `base` is the directory its path resolves against at runtime:
  *   "root" (extension-root-relative) for getURL/scripting.* (see
- *   ROOT_RELATIVE_FILE_METHODS); "page" (the calling document / host page) for
+ *   ROOT_RELATIVE_FILE_METHODS), and "page" (the calling document / host page) for
  *   every other loader.
  */
 export function scanLoaderRefs(
@@ -108,7 +108,7 @@ export function scanLoaderRefs(
       // Derive the resolution base from the method name, independent of which
       // extraction branch (schema-directed or bridge) handles the call. A
       // root-relative loader (getURL, scripting.*) resolves its path against the
-      // extension ROOT (".." clamped), like a manifest.json path; EVERY other loader
+      // extension ROOT (".." clamped), like a manifest.json path. EVERY other loader
       // resolves against the CALLING DOCUMENT - the host page - so a relative
       // path there is page-relative (base:"page"), which the resolver walks
       // against the script's host-page directories. (A leading-"/" path is still

@@ -274,7 +274,7 @@ function classifyDynamicRef(which, arg, node, push, bases, urlVars) {
  *   from localUrlVarsOf.
  */
 function pushSrc(valueNode, node, push, bases, urlVars) {
-  // scriptEl.src = getURL(<relative>) loads a packaged script (local); an absolute
+  // scriptEl.src = getURL(<relative>) loads a packaged script (local), but an absolute
   // getURL argument stays remote, so classify the resolved argument, not the call.
   const urls = refUrls(valueNode, bases, urlVars);
   if (urls == null) {

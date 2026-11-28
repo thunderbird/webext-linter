@@ -40,7 +40,7 @@ function fakeAddon(files, directories = []) {
 // order the archive lists them in, and the governing lock is the first: the two answer from
 // one lookup, so they never disagree about which files count. Anything else - a yarn.lock, a
 // lock in a subfolder - is read by nothing, so it is not a lock here either.
-test("committedLocks lists the root's locks in TREE_LOCKS order; the first governs", () => {
+test("committedLocks lists the root's locks in TREE_LOCKS order, and the first governs", () => {
   const addon = fakeAddon({
     "pnpm-lock.yaml": "",
     "yarn.lock": "",
@@ -712,7 +712,7 @@ test("a package any package.json in the lock asks for is marked declared", () =>
   const addon = fakeAddon({
     "package-lock.json": JSON.stringify({
       packages: {
-        // optionalDependencies is a declaration; the root package.json parse
+        // optionalDependencies is a declaration. The root package.json parse
         // deliberately reads only dependencies + devDependencies.
         "": { name: "root", optionalDependencies: { "opt-dep": "^2.0.0" } },
         // A workspace member's own package.json is a declaration too.
@@ -975,7 +975,7 @@ test("an XPI's lock pins its ranges and nothing more", async () => {
 
 // ---- lockSourceGaps ----
 
-// The audit names a package; the installer fetches the URL the lock records. Only the npm
+// The audit names a package. The installer fetches the URL the lock records. Only the npm
 // registry and GitHub are sources the review reads, so any other host is reported - and a
 // package installed from a foreign host is never audited under the registry name.
 test("lockSourceGaps: an npm v3 entry resolved off the registry and GitHub is reported", () => {
@@ -1161,8 +1161,8 @@ function overrideFixture(manager) {
 // are real: npm 11.17 (`npm install --package-lock-only --ignore-scripts`) and pnpm 11.26
 // (`pnpm install --lockfile-only --ignore-scripts`), over optimist 0.6.1, whose own
 // package.json asks for minimist ~0.0.1 and wordwrap ~0.0.2. Both override minimist
-// globally and wordwrap under optimist only; pnpm also overrides the declared lodash
-// 4.17.20, which npm refuses (an npm override cannot move a direct dependency).
+// globally and wordwrap under optimist only, and pnpm also overrides the declared
+// lodash 4.17.20, which npm refuses (an npm override cannot move a direct dependency).
 test("an overridden version is the one the tree audit reads, for npm and pnpm", () => {
   for (const manager of ["npm", "pnpm"]) {
     const addon = overrideFixture(manager);

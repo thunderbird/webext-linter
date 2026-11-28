@@ -29,7 +29,7 @@ that no longer exist.
   (`GUIDE_PAGES`) then every check (grouped by category), and the right pane is
   an `<iframe>` that loads the selected page. The check list is a hand-authored
   `CHECKS` array in an inline `<script>`, combined with `GUIDE_PAGES` into `NAV`.
-  Each nav entry may carry an explicit `file` (relative to `docs/`); checks
+  Each nav entry may carry an explicit `file` (relative to `docs/`). Checks
   default to `checks/<id>.html`. Selection uses `location.hash` for linkable
   pages, and the default landing page is the specification (`spec.html`).
 - `docs/assets/style.css` - shared styling for the shell and the check pages.
@@ -45,7 +45,7 @@ that no longer exist.
 1. `assets/registry.yaml` - the canonical list of checks, in order, with each
    check's `title`, `severity` (`error` / `warning` / `info` / `hold-or-error` /
    `auto` - `auto` means the check itself picks the severity per finding, and the
-   badge class is `auto`; `hold-or-error` blocks the review without rejecting on its
+   badge class is `auto`. `hold-or-error` blocks the review without rejecting on its
    own and badges as `hold-or-error`, never shortened to `hold` - and `none`, a
    check that can never emit a finding, only escalations),
    `check` (the kebab-case id), the developer-facing message - `response`, one text
@@ -78,7 +78,7 @@ that no longer exist.
    rejected Experiment before any other runs. `manual-checks` is NOT a phase: it is
    the static by-hand to-do list, never run as checks.
 2. `src/checks/rules/<id>.js` - the implementation of each check. The header
-   comment block describes the decision logic in prose; the `run()` body is the
+   comment block describes the decision logic in prose, and the `run()` body is the
    ground truth for the branches. Shared logic lives in `src/lib/`
    (e.g. `permissions.js`, `reachability.js`) - read those when a rule delegates
    to them.
@@ -100,18 +100,18 @@ that no longer exist.
 3. **Author / update one page per check** at `docs/checks/<id>.html`, following
    the existing page template exactly (see any current page, e.g.
    `docs/checks/core-symbol-in-webext.html`). Each page has:
-   - a header with the check title, a severity `badge`, and the `check` id;
+   - a header with the check title, a severity `badge`, and the `check` id.
    - a **What it detects** section: 2-4 sentences of plain English, **no code**,
-     derived from the `.js` header comment + the registry comment/`response`;
+     derived from the `.js` header comment + the registry comment/`response`.
    - a **Decision flow** section: a `<pre class="mermaid">` `flowchart TD` that
      walks the check's _real_ decision path - scope/skip conditions as the first
      gates, decision diamonds for each branch, and terminal nodes for the
      outcomes (`no finding` vs `ERROR` / `WARNING` / `INFO`, or an escalation to
      manual review). Reuse the shared `classDef` styles used by the existing pages
      so colours stay consistent - `err`, `warn`, `ok`, `info`, `skip`, `manual` -
-     and declare only the ones the diagram actually uses;
-   - an **Outcome** box paraphrasing the registry `response`; where the check words one
-     per review mode, paraphrase both, and say which submission each applies to;
+     and declare only the ones the diagram actually uses.
+   - an **Outcome** box paraphrasing the registry `response`. Where the check words one
+     per review mode, paraphrase both, and say which submission each applies to.
    - a **source-note** footer pointing at the `.js` file and registry.
 4. **Handle the special cases** the registry encodes:
    - the badge is always the entry's declared `severity`, copied verbatim - never
@@ -119,7 +119,7 @@ that no longer exist.
      that can never emit a finding (the loader refuses one from it), so the page must not
      promise a rejection. `manual-checks` entries are badged `manual` whatever severity
      they declare - four say `hold-or-error`, four `error`, two `info` - because the badge
-     names the list they belong to rather than the band they resolve at;
+     names the list they belong to rather than the band they resolve at.
    - escalating checks - make clear what the scan settles on its own and what it
      hands to the reviewer. **The tool calls no model: there is no verdict step, so a
      diagram must never draw a pass/fail/unsure fan-out.** A check pushes its
@@ -136,7 +136,7 @@ that no longer exist.
      gate and no `no finding` terminal - the only real gate is that an aborted
      review drops the whole list.
 5. **Update the sidebar.** Rebuild the `CHECKS` array in `docs/index.html` so it
-   lists every check in registry order, grouped by category; `NAV` combines
+   lists every check in registry order, grouped by category. `NAV` combines
    `GUIDE_PAGES` with `CHECKS`. If there are multiple categories, add the
    corresponding `group-title` headings and either multiple `<ul class="toc">`
    lists or category markers - keep it consistent with the existing markup.
@@ -148,14 +148,14 @@ that no longer exist.
    resolves, that the sidebar count matches, and that the Mermaid blocks are
    syntactically valid. If a headless browser or screenshot tool is available,
    open `docs/index.html` and spot-check a few
-   pages render their SVG flowcharts; otherwise validate the HTML/Mermaid by
+   pages render their SVG flowcharts. Otherwise validate the HTML/Mermaid by
    inspection.
 
 ## Constraints
 
 - No external network requests at view time - Mermaid stays vendored in
   `docs/assets/`.
-- Plain English in the prose and node labels; **no code snippets** in the
+- Plain English in the prose and node labels, and **no code snippets** in the
   flowcharts or descriptions.
 - Don't invent severities or behaviour - everything must trace to
   `assets/registry.yaml` and `src/checks/rules/`.

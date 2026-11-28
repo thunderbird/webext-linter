@@ -38,7 +38,7 @@ const missing = (files) =>
     e.sourceUrl,
   ]);
 
-// Stand-in content for a bundled third-party library file; OWN is the add-on's
+// Stand-in content for a bundled third-party library file. OWN is the add-on's
 // own code. (These VENDOR-resolution tests key off declared paths, not the
 // classifier, so the content is just realistic.)
 const LIB = "/*! Lib v1 | (c) authors | MIT */\n(function () {})();\n";
@@ -74,7 +74,7 @@ test("parses a Markdown block: library file + file Source URL only", () => {
   );
 });
 
-// Two `##` blocks -> two entries; each pairs the library file with its own URL.
+// Two `##` blocks -> two entries. Each pairs the library file with its own URL.
 test("parses multiple Markdown blocks into one entry each", () => {
   assert.deepEqual(
     entries({
@@ -332,7 +332,7 @@ test("pinned failure: two sources in one block discards the file", () => {
 });
 
 // One source covering several files is written as one block per file, each citing
-// that URL. The PARSER reports both faithfully; resolveVendor then flags it as
+// that URL. The PARSER reports both faithfully, and resolveVendor then flags it as
 // vendor-ambiguous-source and pulls them out (see vendor-resolve.test.js) - a file
 // source can verify only one file, so a multi-file source must be a folder.
 test("two blocks citing one source are both parsed (resolve flags ambiguous)", () => {
@@ -500,7 +500,7 @@ test("pinned failure: a lone path below the first line is prose", () => {
 });
 
 // A `bundled directory` token (a directory prefix of packaged files) paired with a
-// github tree URL is a FOLDER entry (kind:"folder"); the directory itself is the
+// github tree URL is a FOLDER entry (kind:"folder"). The directory itself is the
 // path. Verification (verifyFolder) later checks every file under it.
 // The other shape a directory can be verified against: a pinned npm package, whose
 // registry tarball holds the whole release. Without this the intuitive spelling -
@@ -569,7 +569,8 @@ test("a bundled directory + a github tree URL is a folder entry", () => {
 });
 
 // ---- trusted: a declared file + a source URL is an entry, even when the library
-// heuristic would not recognize the file (we ride along; verification decides) ----
+// heuristic would not recognize the file (we ride along, and verification
+// decides) ----
 
 // Pure prose with no file/URL declaration.
 test("invalid: pure prose yields no entry", () => {
@@ -682,7 +683,7 @@ test("the one-line spellings all read the same declaration", () => {
   }
 });
 
-// A bold key may carry its colon inside the markers or outside; both read alike.
+// A bold key may carry its colon inside the markers or outside. Both read alike.
 test("a bold key reads with the colon inside or outside the markers", () => {
   const U = "https://unpkg.com/alpha@1.0.0/dist/alpha.min.js";
   for (const key of [
@@ -721,7 +722,7 @@ test("a leading BOM is not content", () => {
 });
 
 // A plain list of files and URLs has no use for control or format characters. Tab,
-// CR and LF are the only three that belong in a text file; the rest are invisible or
+// CR and LF are the only three that belong in a text file. The rest are invisible or
 // are instructions to a terminal - an escape sequence can repaint the report around a
 // finding, a bidi override can make a path read as something it is not. The file is
 // not the text it appears to be, so none of it is read.

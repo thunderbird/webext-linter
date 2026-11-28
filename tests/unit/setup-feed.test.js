@@ -2,13 +2,13 @@
 // computes its data has to reproduce them or declare itself.
 //
 // It locks what nothing else covers:
-//   - the EAGER steps (SETUP_STEPS) and their [done/total] counter, sized before they run;
+//   - the EAGER steps (SETUP_STEPS) and their [done/total] counter, sized before they run,
 //   - the review data computed on first ask (src/review/products.js): which of it a review
 //     computes, in what order, and under which check's line - the only thing a reviewer
 //     sees while the tool is busy.
 //
 // The goldens cannot stand in for it: progress is a no-op for the harness, so no golden
-// contains a feed line at all. They pin what a review FINDS; this pins how it got there.
+// contains a feed line at all. They pin what a review FINDS. This pins how it got there.
 //
 // Driven through the CLI because that is the only place the feed is switched on
 // (setProgress in src/cli.js), and against the seeded caches so every label is decided by
@@ -49,7 +49,7 @@ const OFFLINE = [
  * review data computed while the checks ran - each printed where it was first needed, so
  * every check line is dropped and what remains is the data, in the order it was computed.
  * The add-on, `args[0]`, is reviewed as a copy outside the repository, since its work folder
- * is created beside it; its CDN lookups are answered by a cache that already holds them.
+ * is created beside it. Its CDN lookups are answered by a cache that already holds them.
  */
 function feed(args) {
   const [target, ...rest] = args;
@@ -91,7 +91,7 @@ function feed(args) {
 
 const addon = (name) => path.join(ROOT, "tests", "addons", name);
 
-// The declaration, read on its own. The feed tests below prove what a RUN prints; these
+// The declaration, read on its own. The feed tests below prove what a RUN prints. These
 // prove the list it is printed from is well formed - which is the cheaper place to catch a
 // step that was declared without a way to narrate it, or a duplicated key.
 test("every declared step is narratable and named once", () => {
@@ -158,7 +158,7 @@ test("the narrated count per run is the total the feed shows", () => {
 // An XPI review: read the add-on, get the schema - the eager steps. Then its checks ask for
 // the data, in the order each stage depends on the one before. The vulnerability check comes
 // early, so the library hashes, the vendor reading, the CDN identification and the audit of
-// the identified libraries come first; the parse after them, when a code check asks.
+// the identified libraries come first, the parse after them, when a code check asks.
 test("the feed of an XPI review", () => {
   assert.deepEqual(feed([addon("clean")]), {
     setup: [

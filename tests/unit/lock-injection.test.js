@@ -2,7 +2,7 @@
 // findLockInjections): every registry entry must install the release it names. The audit asks
 // about the name and version an entry records, while the install fetches its URL, so an entry
 // whose URL is another release is forged. A URL on the registry's tarball path is compared
-// offline; one off it is asked of the registry, once, and the answer cached. The registry's
+// offline. One off it is asked of the registry, once, and the answer cached. The registry's
 // responses are seeded in its cache, and the switched-off network refuses any other request.
 
 import { test } from "node:test";

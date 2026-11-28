@@ -68,7 +68,7 @@
  *   answers files and already resolved to the check and the artifact each belongs to
  *   (src/report/sweep-files.js). Null where no tree was asked, which is not the same as
  *   every tree answering with nothing. Written and read inside the one `accept` that
- *   starts them; what stops a second pass starting them again is `issued`.
+ *   starts them. What stops a second pass starting them again is `issued`.
  * @property {string[]} [products]  The build check's files the Review Details link
  *   (`build`, `buildIssues`) that its agent wrote (src/report/handback.js productWritten),
  *   recorded once as the review starts (src/report/loop.js reviewBody).

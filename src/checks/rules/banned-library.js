@@ -2,10 +2,9 @@
 // (banned -> error) or discouraged (unadvised -> warning) - the curated policy in
 // assets/library-blocks.yaml. The vendor audit (src/vendor/verify.js) matched each
 // identified/declared (name, version) - and in a source review every package the lock file
-// installs - against the policy BEFORE its OSV query, recording hits on
-// the vendor reading's `blocked` (a banned one also skipped the OSV request); this check maps that
-// set to findings, anchored at the declaration line or the lock entry. Deterministic,
-// no network.
+// installs - against the policy BEFORE its OSV query, recording hits on the vendor reading's
+// `blocked` (a banned one also skipped the OSV request), and this check maps that set to
+// findings, anchored at the declaration line or the lock entry. Deterministic, no network.
 //
 // Distinct from vendor-vulnerable, which reports published CVE advisories (OSV): this
 // is Mozilla POLICY, which can ban a version that has no formal advisory. severity:auto
@@ -60,7 +59,7 @@ export default {
       findings.push(
         finding({
           ...ctx.artifact.at(file, loc),
-          item: name, // severity:auto - a banned version is rejected (error); an unadvised one
+          item: name, // severity:auto - a banned version is rejected (error), an unadvised one
           // is a warning. The human status word fills the {{status}} response slot.
           severity: status === "banned" ? SEVERITY.ERROR : SEVERITY.WARNING,
           data: { version, reason, status: statusText },

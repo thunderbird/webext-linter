@@ -14,17 +14,17 @@
 # person reading it is authoring a review rule rather than debugging a value.
 #
 # `kind` is one of:
-#   text      a string; `allow-empty` where an empty one is an authored answer
+#   text      a string, with `allow-empty` where an empty one is an authored answer
 #   one-of    a member of a closed set, named in `values` (resolved in registry-schema.js)
 #   gate      true only - absence already says false, so writing it says nothing twice
 #   boolean   true or false, for a key every entry answers explicitly (`required`)
-#   list      a list of non-empty strings; `of: mapping` for a list of mappings whose own
-#             keys another rule closes; `allow-empty` as above
+#   list      a list of non-empty strings, with `of: mapping` for a list of mappings whose
+#             own keys another rule closes, and `allow-empty` as above
 #   version   a Thunderbird version bound, string or bare number
 #   refused   known, and refused: the `why` says what reading it would have meant
 #   entries   a list of mappings, each against `shape`
 #   object    a mapping whose key set is exactly its `fields`
-#   prose-map a mapping of key -> prose; `closed` refuses a key no reader looks up
+#   prose-map a mapping of key -> prose, where `closed` refuses a key no reader looks up
 #   map-of    a mapping of key -> mapping, each against `shape`
 #
 # Belongs here: the vocabulary, and the reason each rule exists. Does NOT belong here:
@@ -97,7 +97,7 @@ shapes:
         xpi = the built XPI, sca = the submitted source archive, all = every artifact this
         review has, with no ctx.artifact - two of them in a source review, one in an XPI
         review, so a check on it tests for what it needs first. A check comparing the
-        artifacts reads them by name as ctx.xpi and ctx.sca; one asking each of them the
+        artifacts reads them by name as ctx.xpi and ctx.sca. One asking each of them the
         same question wraps its body in perArtifact, which runs it on each of them.
         A check that reads NO artifact - only the shared records, ctx.manifest and
         ctx.experiments - declares xpi, because both of those are the built XPI's:
@@ -182,7 +182,7 @@ shapes:
       kind: gate
       why: >-
         where the agent answers a case of this check with `ask` in `settle`, it also writes a
-        hint, which its `instructions-for-llm` say what holds; the hint is added to the
+        hint, whose content its `instructions-for-llm` name. The hint is added to the
         case's own, after " - ", so whoever the case is sent on to sees both
     review-downgrade:
       kind: gate
@@ -266,7 +266,7 @@ shapes:
       kind: text
       required: true
       why: >-
-        the comma-separated permissions this entry speaks for; an entry naming none is read
+        the comma-separated permissions this entry speaks for. An entry naming none is read
         by nothing and would sit in the file doing nothing
     tokens:
       kind: list

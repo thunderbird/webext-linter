@@ -15,7 +15,7 @@
 // entry names that permission's justifying usages as `tokens` and none of them
 // occurs anywhere in the shipped code or manifest.json, "unused" is sound as long as the
 // scan can see every usage. The check scans the SHIPPED add-on (the built XPI - the
-// bytes that actually run), so a build-time dependency is in view; what disables the
+// bytes that actually run), so a build-time dependency is in view. What disables the
 // deterministic path is OBFUSCATED first-party code (API names built at runtime or
 // mangled property reads hide a call), a source that failed to parse, or any
 // unresolved API surface (apiUsage limitations / dynamic tails, which could spell a
@@ -176,7 +176,7 @@ async function analyzePermissions(ctx) {
   // the Web/DOM-API permissions (clipboardRead/clipboardWrite/geolocation),
   // consumed via navigator.* calls the schema names in its `web_api` annotation.
   // These feed only the USED set (so the unused-permission check stops flagging a
-  // genuinely-used one); they never enter missingPermissions above.
+  // genuinely-used one). They never enter missingPermissions above.
   for (const perm of await groundWebApiPermissions(ctx, declared.named)) {
     usedPermissions.add(perm);
   }
@@ -186,14 +186,14 @@ async function analyzePermissions(ctx) {
   // scripting before Thunderbird 154]) - the key's required_permissions annotation
   // records it as one or more entries, each with an optional strict-version bound.
   // For a declared key, an entry that is IN version bounds contributes its
-  // permissions (grounded used, flagged missing when undeclared); an out-of-bounds
+  // permissions (grounded used, flagged missing when undeclared), and an out-of-bounds
   // entry is skipped. Anchored to the manifest.json key, not a call site.
   for (const [key, entries] of schema.manifestKeyPermissions ?? []) {
     if (!manifestKeys.has(key)) {
       continue;
     }
     // Minted by the MANIFEST, not by the artifact this check was routed to. The API call
-    // above is in the code under review; a permission a manifest KEY needs is in the
+    // above is in the code under review, but a permission a manifest KEY needs is in the
     // shipped manifest.json - so in a source review one check reports into two artifacts,
     // and each locus has to say which. Nothing else can: the route describes what a check
     // READS, and this is about where it reports.
@@ -275,7 +275,7 @@ export function getPermissionAnalysis(ctx) {
  * The Web/DOM-API permissions a reachable WebExtension call proves in use - the
  * ones the browser.* schema cannot gate (clipboardRead/clipboardWrite/geolocation),
  * consumed via navigator.* calls the schema names in its `web_api` annotation. The
- * schema supplies the receiver+methods per permission; this scans the same pure
+ * schema supplies the receiver+methods per permission, and this scans the same pure
  * WebExtension tree resolveApiUsages uses for browser.* grounding. Called once,
  * from analyzePermissions (itself memoized), so it needs no memo of its own.
  *
@@ -359,13 +359,13 @@ export async function enumerateUnusedPermissions(ctx, prompts) {
   // trusted, so a token-bearing permission escalates instead of becoming a finding:
   //  - OBFUSCATED first-party code: an API name built at runtime (string concat) or a
   //    mangled property read hides a gated call from both the api-usage walker and the
-  //    token scan, so nowhere-found does not mean unused (classifyAddonJs / bundled);
+  //    token scan, so nowhere-found does not mean unused (classifyAddonJs / bundled).
   //  - a source that failed to PARSE (apiUsage.parseError) yields no usages and
   //    no limitations - indistinguishable from a clean empty file unless this
-  //    checks for it explicitly;
+  //    checks for it explicitly.
   //  - unresolved API surface (a computed/dynamic member chain, a destructured
   //    alias - the apiUsage limitations) could spell a gated call without its
-  //    token appearing anywhere;
+  //    token appearing anywhere.
   //  - an ABSENT API usage is a view with no visibility into the artifact's
   //    API surface - maximally blind, so it fails closed rather than reading as
   //    fully sighted.
@@ -385,7 +385,7 @@ export async function enumerateUnusedPermissions(ctx, prompts) {
     !(await scanIsBlindToObfuscation(ctx));
   const tokensFor = permissionTokens(ctx.manifest?.json, prompts);
   // One scan over the live code + manifest.json for the union of every permission's
-  // tokens, recording WHERE each occurs; each permission then reads its own subset,
+  // tokens, recording WHERE each occurs. Each permission then reads its own subset,
   // both to decide presence (no occurrence, when decidable = unused) and to hand
   // the reviewer the sites to judge.
   const located = await locateTokens(
@@ -491,7 +491,7 @@ function permissionTokens(manifest, prompts) {
  * Every jsSource counts - authored AND non-authored, since a library exercising a
  * permission counts (deciding "unused" stays conservative). An AUTHORED source is
  * searched over its comment-free code-text atoms, each carrying its real source
- * line (so a token in a developer's comment does NOT ground the permission); a
+ * line (so a token in a developer's comment does NOT ground the permission). A
  * non-authored bundle has no atoms, so its raw text is scanned line by line (a
  * token in its comments only over-includes an occurrence, the safe direction).
  * String literals deliberately count (dynamic access spells the token in a string).

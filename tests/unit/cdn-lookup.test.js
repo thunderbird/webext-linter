@@ -70,14 +70,14 @@ function classify(addon) {
   return addon;
 }
 
-// The rate gate spaces real requests against a host's budget; no request here reaches a
+// The rate gate spaces real requests against a host's budget. No request here reaches a
 // host, so waiting would only cost the suite real seconds.
 setNetworkPacing({ intervalMs: 0, backoffMs: 0 });
 
 // The identifier asks about popularity per FILE, and the vendor step asks per
 // DECLARATION - against the same host, which answers a burst by refusing. Sharing
 // the run's memo is what makes a package cost one request per REVIEW rather than one
-// per asker; two files from one package here would otherwise be two lookups.
+// per asker. Two files from one package here would otherwise be two lookups.
 test("the popularity memo is shared, so one package costs one lookup", async () => {
   const addon = classify(
     addonWith({ "app/a.min.js": MINIFIED, "app/b.min.js": `${MINIFIED}a=2;` })
@@ -138,7 +138,7 @@ test("a hit promotes the bundle into the vendored family (library + libraryId + 
   );
   assert.ok(addon.bundled.nonAuthored.has("app/fuse.min.js"));
 
-  // find-lib-on-cdn reports it; minified-code and missing-library do NOT.
+  // find-lib-on-cdn reports it, but minified-code and missing-library do NOT.
   const ctx = { artifact: addon };
   assert.deepEqual(
     (await findLibOnCdn.run(withManifest(ctx))).findings.map((f) => [
@@ -205,8 +205,8 @@ test("a NOT-popular hit is identified but untrusted (authored code), not the ven
   assert.deepEqual(addon.vendor.results, []);
 
   const ctx = { artifact: addon };
-  // find-lib-on-cdn + minified-code stay silent; untrusted-minified-library rejects
-  // it; untrusted-library stays silent because it reports only READABLE ones.
+  // find-lib-on-cdn + minified-code stay silent, untrusted-minified-library rejects
+  // it, and untrusted-library stays silent because it reports only READABLE ones.
   assert.equal((await findLibOnCdn.run(withManifest(ctx))).findings.length, 0);
   assert.equal((await minifiedCode.run(withManifest(ctx))).findings.length, 0);
   assert.equal(
@@ -272,7 +272,7 @@ test("a NOT-popular hit whose package name does not match the file is discarded"
 // The discard is policy, applied AFTER the cache: the raw hit stays cached, so a second run
 // makes no new hash lookup - and if the package later clears the popularity bar, the same
 // cached hit promotes the file into the vendored family.
-test("a discarded hit stays cached; a later popularity flip promotes it from cache", async () => {
+test("a discarded hit stays cached, and a later popularity flip promotes it from cache", async () => {
   const hit = {
     type: "npm",
     name: "cw_office_sdk",
@@ -349,7 +349,7 @@ test("a corrupt cache entry with a non-string name is treated as a miss", async 
   assert.equal(tag.cdn, undefined);
 });
 
-test("a gh-type hit uses GitHub stars for the popularity bar; a popular hit adds no vendor result", async () => {
+test("a gh-type hit uses GitHub stars for the popularity bar, and a popular hit adds no vendor result", async () => {
   const addon = classify(addonWith({ "app/widget.min.js": MINIFIED }));
   addon.vendor = { results: [] };
   const { rawSha256 } = await import("../../src/normalize/hash.js");
@@ -430,7 +430,7 @@ test("a minified bundle is identified as a known library on the CDN", async () =
 // CDN identifier (any classified file at/above CDN_LOOKUP_READABLE_MIN_BYTES), so a
 // hit excludes it from content analysis instead of scanning it as the developer's code.
 test("a large readable file is CDN-identified as a library (not scanned as authored)", async () => {
-  // Multi-line, low density -> readable; >= CDN_LOOKUP_READABLE_MIN_BYTES (16KB) -> eligible.
+  // Multi-line, low density -> readable, >= CDN_LOOKUP_READABLE_MIN_BYTES (16KB) -> eligible.
   const READABLE = "export const x = 1;\n".repeat(1000);
   const addon = classify(addonWith({ "libs/pdf.mjs": READABLE }));
   const tag0 = addon.bundled.classified.find((c) => c.file === "libs/pdf.mjs");
@@ -775,7 +775,7 @@ test("resolveCdnLibraries propagates every failure but a 404", async () => {
 // only miss a cache holds is one a test seeded (`{fake: {status: 404}}`), played in place of
 // the host with the network switched off as every test runs. Anything else - an older
 // version's miss included - is asked of the host again.
-test("a cached hit is never asked again; only a seeded 404 stands in for a miss", async () => {
+test("a cached hit is never asked again: only a seeded 404 stands in for a miss", async () => {
   const { rawSha256 } = await import("../../src/normalize/hash.js");
   const lookups = async (entry) => {
     const cacheDir = tmpCacheDir();

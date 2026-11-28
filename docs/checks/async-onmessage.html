@@ -26,7 +26,7 @@
         the other listeners never get to answer.
       </p>
       <p>
-        The check looks only at the developer's own authored code; bundled,
+        The check looks only at the developer's own authored code: bundled,
         minified or otherwise non-authored files are skipped. It matches an
         <em>addListener</em> call on a recognised API root, then asks the schema
         whether that event answers with its listener's return value - it hands the
@@ -35,7 +35,7 @@
         <em>onUserScriptMessage</em>, and excludes <em>onConnect</em> and
         <em>onConnectExternal</em>, which hand over a port and read no return. A
         message event Thunderbird adds later is covered as it arrives. Only a first
-        argument that is an async function or async arrow function is flagged; a
+        argument that is an async function or async arrow function is flagged, and a
         plain listener is left alone.
       </p>
 

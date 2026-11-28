@@ -137,7 +137,7 @@ A selection, not the catalogue - every folder under `addons/` is a fixture:
 | `manifest-line-comments` | `//` comments in manifest.json (whole-line, trailing, and `//` inside a string), which Thunderbird removes before parsing - expects zero findings. |
 | `bundled-files` | `bundled-files`: a referenced file (`content_scripts`) isn't packaged. |
 | `remote-code` | `remote-resources` (remote `<script src>` + remote `@import`) and `eval-call`. |
-| `unsafe-html` | `unsafe-html`: every `innerHTML` write is flagged (static and dynamic alike); only an empty/null clear is exempt. |
+| `unsafe-html` | `unsafe-html`: every `innerHTML` write is flagged (static and dynamic alike). Only an empty/null clear is exempt. |
 | `experiment-disallowed` | An Experiment (`experiment_apis`) reviewed with experiments off (default): `experiment-not-allowed` on the `experiment_apis` line, which aborts the review. |
 | `experiment-allowed-no-strict-max` | An Experiment with no `strict_max_version`, reviewed with `"options": { "--allow-experiments": true }`: `experiment-missing-strict-max-version` (and `experiment-not-allowed` stays silent). |
 | `strict-max-not-experiment` | `non-experiment-strict-max-version`: a non-Experiment that pins `strict_max_version` (warning). |
@@ -157,7 +157,7 @@ a whole-pipeline mismatch. Most need no fixtures, and a few load the offline
 module under test and asserts with `node:test` and `node:assert`. The
 `npm run test:unit` glob picks it up automatically - no registration. For a
 check module, fake a minimal `ctx` instead of running the pipeline (a check
-returns its findings + escalations; repacking those as manual-review items is the
+returns its findings + escalations, and repacking those as manual-review items is the
 orchestrator's job, covered by `escalation.test.js`).
 
 A selection, not the catalogue - `unit/` holds one file per module or scanner:
@@ -203,10 +203,10 @@ key off:
 
 | Annotation | Drives | In the fixture |
 | --- | --- | --- |
-| `permissions` (namespace / function) | `missing-permission`, `unused-permission` | `messages` → `messagesRead`; `messages.move` → `accountsRead` + `messagesMove` |
-| `deprecated` | `deprecated-api` | the whole `legacy` namespace; `messages.oldOne` |
+| `permissions` (namespace / function) | `missing-permission`, `unused-permission` | `messages` → `messagesRead`, `messages.move` → `accountsRead` + `messagesMove` |
+| `deprecated` | `deprecated-api` | the whole `legacy` namespace, `messages.oldOne` |
 | `version_added` vs the add-on's `strict_min_version` | `strict-min-version-api` | `messages.future` (added `200`) is newer than the `deprecated` add-on's `128.0` |
-| `$extend` of `manifest` types | the valid permission + manifest-key sets for `missing-permission` / `manifest-unknown-permission` | the `Permission` enum; `manifest:action` |
+| `$extend` of `manifest` types | the valid permission + manifest-key sets for `missing-permission` / `manifest-unknown-permission` | the `Permission` enum, `manifest:action` |
 
 To exercise a new schema shape, add or extend a file here (and update the
 affected add-on's spec in `expected/`).

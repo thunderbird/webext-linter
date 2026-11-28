@@ -85,7 +85,7 @@ test("classifySource recognizes the trusted hosts and pinned refs", async () => 
 });
 
 // GitHub also serves raw files with a fully-qualified refs/(tags|heads)/<ref>
-// path; the real ref must be read from it (not the literal "refs") so a version
+// path. The real ref must be read from it (not the literal "refs") so a version
 // tag is recognized as pinned.
 test("classifySource reads the ref from a refs/tags raw.githubusercontent URL", async () => {
   const tag = classifySource(
@@ -137,7 +137,7 @@ test("classifySource pins a tag of any name, never a branch, and marks a short r
 
 test("classifySource rejects untrusted hosts, non-https, and mutable refs", async () => {
   assert.equal(classifySource("https://evil.example.com/x.js").trusted, false);
-  // cdnjs is not an accepted source (a cdnjs lib is always on npm/github); such a
+  // cdnjs is not an accepted source (a cdnjs lib is always on npm/github). Such a
   // URL is untrusted and routes to manual review.
   assert.equal(
     classifySource(
@@ -727,7 +727,7 @@ test("verifyVendor: a real byte difference is modified, a niche lib not-popular"
     })
   );
   applyUnverifiedVendor(niche); // the pipeline's post-classifyBundled reconciliation
-  // not-popular is not a manual-review result; it is dropped from results and
+  // not-popular is not a manual-review result. It is dropped from results and
   // recorded as an untrusted (here readable) library, reviewed as authored code.
   assert.deepEqual(niche.vendor.results, []);
   assert.equal(niche.bundled.untrusted.length, 1);
@@ -1021,8 +1021,8 @@ test("verifyVendor: a hash match for a niche package is not-popular", async () =
 // `type` (not the literal "file") plus a per-file sha256 `integrity`. A packaged
 // file is matched by hashing it locally and comparing to that integrity - no
 // bytes are fetched (none are seeded, so a download would end the test). Matching on a literal type === "file"
-// would extract nothing from this listing and leave every vendored copy unrecognized;
-// downloading each file instead of hashing locally would hang on a big package.
+// would extract nothing from this listing and leave every vendored copy unrecognized.
+// Downloading each file instead of hashing locally would hang on a big package.
 test("verifyVendor: a flat ?meta file is matched by sha256 integrity, no download", async () => {
   const body = "WA\n";
   const sri = `sha256-${createHash("sha256").update(body).digest("base64")}`;
@@ -1919,7 +1919,7 @@ test("unpinned-vendor-source: anchored on the VENDOR line, URL as the hint", asy
   assert.equal(out[0].hint, url); // URL rides the locus line
 });
 
-test("vendor-modified: a modified result is a finding; verified passes silently", async () => {
+test("vendor-modified: a modified result is a finding, but verified passes silently", async () => {
   const ctx = {
     artifact: {
       vendor: store({
@@ -2397,7 +2397,7 @@ test("vendor grouping: folder, github and unpinned entries are left alone", asyn
 // One line covering a whole vendored release, which is what a developer shipping
 // dozens of files from one package actually wants - and what vendor-ambiguous-source
 // already tells them to write. Until now only a github /tree/ URL could answer for a
-// directory; a CDN one answers 200 with an HTML listing, so the FETCH succeeded and
+// directory. A CDN one answers 200 with an HTML listing, so the FETCH succeeded and
 // the unzip failed, recording every file under the directory as unfetchable.
 
 const FOLDER_CDN = "https://cdn.jsdelivr.net/npm/widget@1.2.3/dist/";
@@ -3064,7 +3064,7 @@ test("a malicious advisory on an XPI-shipped library is a vendor-vulnerable erro
   );
 });
 
-// `results` is checked for being an array; each entry's `vulns` must be too, or
+// `results` is checked for being an array. Each entry's `vulns` must be too, or
 // a malformed answer throws out of the audit and takes the whole review with it.
 test("auditLockedPackages: a non-array vulns field does not abort the review", async () => {
   const addon = addonWith(
@@ -3206,7 +3206,7 @@ test("auditLockedPackages: an empty tree sends no request", async () => {
 // verdict on what the submission names, and arrives as one - read only up to the cap, so
 // a huge archive is refused by its size, not by how long it takes to arrive. Each body is
 // the host's response seeded in the cache entry of its request, read by defaultNet.
-test("defaultNet: a non-JSON or oversized JSON body is no answer; an oversized source is a verdict", async () => {
+test("defaultNet: a non-JSON or oversized JSON body is no answer, but an oversized source is a verdict", async () => {
   // No content-length: the cap has to be found while reading.
   const big = "a".repeat(VENDOR_FETCH_MAX_BYTES + 1024 * 1024);
   const oversized = seeded({

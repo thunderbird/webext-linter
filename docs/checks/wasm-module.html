@@ -46,7 +46,7 @@
           name the module passes (<code>globalThis[name](arg)</code>, Go's
           <code>syscall/js</code>, Emscripten's emval). Through such a function it can do
           anything the add-on can, and the extension CSP does not stop that. No list of such
-          functions is kept; the agent reads what the module is handed.
+          functions is kept: the agent reads what the module is handed.
         </li>
         <li>
           <strong>Only harmless things go in:</strong> its memory, numbers, and functions that
@@ -59,14 +59,14 @@
         <li>
           <strong>Into the page or the add-on's UI only as text:</strong> a page through
           elements made one by one, <code>textContent</code>, or <code>setHTML()</code> with a
-          configuration that keeps no element or attribute carrying a URL; the add-on's UI (a
+          configuration that keeps no element or attribute carrying a URL, and the add-on's UI (a
           badge, a title, a notification) as plain text. Every route counts, a fallback
           included.
         </li>
         <li><strong>Never a URL,</strong> in CSS neither.</li>
         <li>
           <strong>Never off the machine:</strong> not to another add-on, a native application
-          or a download. Storing it, locally or synced, is fine; what is read back is held to
+          or a download. Storing it, locally or synced, is fine, and what is read back is held to
           these same rules.
         </li>
         <li>
@@ -79,7 +79,7 @@
         that goes into a message leaving the machine (written by the user or sent by the add-on
         itself) or onto the clipboard breaks no rule above, but text can carry content the user
         does not see. The agent sends such a case on to the reviewer (<code>ask</code>), with a
-        hint on where the output goes; the reviewer runs the add-on and looks at that text.
+        hint on where the output goes, and the reviewer runs the add-on and looks at that text.
       </p>
       <p>
         A module that is no file of the artifact is <code>wasm-runtime-code</code>'s: bytes
@@ -129,7 +129,7 @@ flowchart TD
         <ul>
           <li>
             <strong>An <code>.xpi</code> submission:</strong> the response states the black-box
-            rules; a module that does more than compute must be a published release of a widely
+            rules: a module that does more than compute must be a published release of a widely
             used package, declared in the VENDOR file.
           </li>
           <li>

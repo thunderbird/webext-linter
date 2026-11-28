@@ -69,7 +69,7 @@ test("data an artifact never has is a wiring error", async () => {
   );
 });
 
-// A stage that fails is reached from inside a check, whose own failures are contained; it is
+// A stage that fails is reached from inside a check, whose own failures are contained. It is
 // carried out as a LinterError, so the review ends with the original message.
 test("a failing stage ends the review with its own message", async () => {
   // An artifact whose files cannot be walked: the classification throws a plain error.

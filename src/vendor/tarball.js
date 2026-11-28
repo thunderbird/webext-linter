@@ -4,7 +4,7 @@
 // same shape as the experiment allow-list (src/experiments/verify.js): a bundled file
 // is "from this package" when its hash is in it, wherever it sits inside.
 //
-// gzip is node:zlib; the tar layer is a small ustar reader (the repo has adm-zip for
+// gzip is node:zlib. The tar layer is a small ustar reader (the repo has adm-zip for
 // ZIP but no tar lib). We only need file CONTENT, so metadata entries (PAX 'x'/'g',
 // GNU longname 'L', directories, links) are skipped - their data blocks are stepped
 // over by the header size, keeping the stream aligned - and never hashed.
@@ -29,7 +29,7 @@ const BLOCK = 512;
  */
 function headerSize(header) {
   if (header[124] & 0x80) {
-    return NaN; // base-256 encoded - not expected from npm; bail out safely
+    return NaN; // base-256 encoded - not expected from npm, so bail out safely
   }
   const raw = header.toString("latin1", 124, 136).replace(/[\s\0]+$/, "");
   return raw ? parseInt(raw, 8) : 0;

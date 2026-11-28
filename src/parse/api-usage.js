@@ -122,7 +122,7 @@ export function parseApiUsage(code, lineOffset = 0, parsed) {
         ) {
           limitations.push({
             ...loc(path.node),
-            reason: `API object "${name}" is aliased/destructured; usage via the alias is not statically resolved`,
+            reason: `API object "${name}" is aliased/destructured, so usage via the alias is not statically resolved`,
           });
         }
         return;

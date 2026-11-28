@@ -1,7 +1,7 @@
 // A background PAGE (manifest.json background.page, an HTML file) loads its scripts
 // via <script> tags. A <script src="x.js"> whose target uses ES module syntax
-// (static import/export) only works when the tag is declared type="module";
-// without it Thunderbird loads x.js as a classic script and the module syntax
+// (static import/export) only works when the tag is declared type="module".
+// Without it Thunderbird loads x.js as a classic script and the module syntax
 // fails. Errors on each such <script src> tag in the background page.
 //
 // The sibling check background-module.js covers the background.scripts /
@@ -44,7 +44,7 @@ export default {
       return { findings: [] }; // a declared-but-absent page is bundled-files' concern
     }
 
-    // The page's external scripts are .js files the pass already parsed; read the
+    // The page's external scripts are .js files the pass already parsed, so read the
     // precomputed module-syntax verdict (moduleSyntaxOf). A CHECK NEVER PARSES: a <script src>
     // target NOT among the files is a non-JS suffix executed as code - unrecognized-file-type
     // reports that (more usefully than a module-syntax nuance), so here it is simply not a
@@ -83,7 +83,7 @@ export default {
 
 /**
  * Does a packaged JS file use ES module syntax? Reads the precomputed moduleSyntaxOf
- * verdict; a target the extraction pass never saw is not a .js script (see run()).
+ * verdict. A target the extraction pass never saw is not a .js script (see run()).
  * @param {Map<string, object>} sources  ctx.jsSources() keyed by file.
  * @param {string} file  Add-on-relative path.
  * @returns {boolean}

@@ -42,7 +42,7 @@ const EMPTY = new Map();
  * extension.getURL), resolved through the AST's alias index so a captured or
  * feature-detected root (`const rt = browser.runtime; rt.getURL(...)`) matches and
  * a shadowed local of the same name does not. Structural only - says nothing about
- * whether the RESULT is local (that depends on the argument; see localUrlArgs).
+ * whether the RESULT is local (that depends on the argument, see localUrlArgs).
  * @param {?import("./api-base.js").AstNode} node
  * @param {Map<object, object>} bases  The AST's alias index from apiBasesOf.
  * @returns {boolean}
@@ -62,9 +62,9 @@ export function isLocalUrlMethodCall(node, bases) {
  * absolute directly): a relative path classifies local, while an absolute or
  * protocol-relative argument classifies remote - so an exfil URL wrapped in getURL
  * is NOT masked. An argument that can take several values (a ternary) yields all
- * of them, so a caller judges the whole set rather than one arm; which value
+ * of them, so a caller judges the whole set rather than one arm. Which value
  * governs is the caller's call, since ranking destinations is classification.
- * Only a fully-static argument is resolved; a partly-computed one yields null so
+ * Only a fully-static argument is resolved. A partly-computed one yields null so
  * the caller keeps its conservative "unresolved" handling (a relative-looking
  * prefix must not mask a scheme the dynamic tail could complete, e.g.
  * `getURL("htt" + x)`), matching how each funnel treats a bare dynamic ref.

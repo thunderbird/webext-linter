@@ -10,7 +10,7 @@ import { scanCodeText } from "../../src/parse/code-tokens.js";
 const values = (code, lineOffset, parsed) =>
   scanCodeText(code, lineOffset, parsed).atoms.map((a) => a.value);
 
-test("collects identifiers, strings, template text and regex; never comments", () => {
+test("collects identifiers, strings, template text and regex, but never comments", () => {
   const code = [
     "// executeScript in a line comment must not appear",
     "/* insertCSS in a block comment must not appear */",

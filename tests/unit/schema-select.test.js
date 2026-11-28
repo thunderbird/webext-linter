@@ -130,7 +130,7 @@ test("selectSchemaChannel: reason names the chosen train", () => {
   );
 });
 
-test("detectManifestVersion: 2/3 detected; missing/invalid default to MV2", () => {
+test("detectManifestVersion: 2/3 detected, and missing/invalid default to MV2", () => {
   assert.deepEqual(detectManifestVersion({ manifest_version: 3 }), {
     version: 3,
     detected: true,

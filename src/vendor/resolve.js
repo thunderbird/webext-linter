@@ -53,7 +53,7 @@ import {
  *   Classified VENDOR-file entries.
  * @property {{name: string, version: string, file: string}[]} packages  Pinned package.json
  *   deps. `file` is the declaring package file, "package.json". Empty in a source review,
- *   which reads its dependencies from the lock (lockPackages); so are the four below.
+ *   which reads its dependencies from the lock (lockPackages). So are the four below.
  * @property {{name: string, spec: string, file: string, section: string}[]} unpinned
  *   Ranged deps a committed lock resolves nothing for. `section` is the package.json map
  *   that declared it (e.g. "dependencies"), which locates its line.
@@ -71,7 +71,7 @@ import {
  *   folder). Read by the vendor-ambiguous-source check.
  * @property {boolean} unparsedVendor  A VENDOR file exists but yielded nothing.
  * @property {?string} vendorFile  The VENDOR filename (e.g. "VENDOR.md"), or
- *   null; the anchor file for VENDOR-sourced vulnerability/unaudited findings.
+ *   null. The anchor file for VENDOR-sourced vulnerability/unaudited findings.
  * @property {Map<string, boolean>} popularity  One popularity reading per package
  *   for this invocation, shared by every gate that asks (isPopular), in process only.
  *   Readings that outlive the invocation are kept in the run's cache
@@ -79,10 +79,10 @@ import {
  * @property {import("./verify.js").VendorVuln[]} vulnerabilities  Pinned npm
  *   packages (package.json deps + npm VENDOR entries in an XPI review, the lock's declared
  *   production packages + npm VENDOR entries in a source review) with known OSV advisories
- *   (filled by verifyVendor's or verifyScaDependencies' audit; empty offline).
+ *   (filled by verifyVendor's or verifyScaDependencies' audit, empty offline).
  * @property {import("./verify.js").VendorVuln[]} devVulnerabilities  SCA mode
  *   only: packages from lockPackages a package file declares, installed for the BUILD
- *   only, carrying a high or critical advisory (filled by verifyScaDependencies; empty in
+ *   only, carrying a high or critical advisory (filled by verifyScaDependencies, empty in
  *   XPI mode / offline). Read by the vendor-vulnerable-dev check.
  * @property {import("./locks.js").LockedPackage[]} lockPackages  Every package
  *   the committed lock file records as installed - the declared dependencies and
@@ -96,22 +96,22 @@ import {
  *   unsupported-dependency check. Empty for a built XPI, like lockPackages.
  * @property {import("./verify.js").VendorVuln[]} treeVulnerabilities  SCA mode
  *   only: packages from lockPackages that NOTHING declares, carrying a high or
- *   critical advisory, installed for production (filled by verifyScaDependencies;
+ *   critical advisory, installed for production (filled by verifyScaDependencies,
  *   empty in XPI mode / offline). Read by the vendor-vulnerable-indirect check.
  * @property {import("./verify.js").VendorVuln[]} treeDevVulnerabilities  The same
  *   for undeclared packages installed for the BUILD only. Read by the
  *   vendor-vulnerable-indirect-dev check.
  * @property {import("./verify.js").VendorVuln[]} moderateVulnerabilities  SCA mode
  *   only: packages from lockPackages, declared or not, whose worst advisory is moderate
- *   (filled by verifyScaDependencies; empty in XPI mode / offline). Read by no check: the
+ *   (filled by verifyScaDependencies, empty in XPI mode / offline). Read by no check: the
  *   build check counts them (src/build-check/audit.js).
  * @property {{path: string, source: ?string, repo: ?string}[]} unaudited
  *   GitHub-sourced VENDOR entries that could not be resolved to a verified npm
- *   identity for an OSV audit (filled by verifyVendor; empty offline). Read by
+ *   identity for an OSV audit (filled by verifyVendor, empty offline). Read by
  *   the vendor-vuln-unknown check to surface them as info.
  * @property {{name: string, version: string, file: string, token: string}[]}
  *   unpopularDeps  SCA mode: packages the lock marks as declared that are not a confirmed
- *   widely-used library, anchored at their lock entry (filled by verifyScaDependencies;
+ *   widely-used library, anchored at their lock entry (filled by verifyScaDependencies,
  *   empty in XPI mode / offline). Read by the unpopular-source-dependency check.
  * @property {{name: string, version: string, status: string, reason: string,
  *   file: string, token: string}[]} blocked  Bundled library versions Mozilla
@@ -211,7 +211,7 @@ function directoryArchive(src) {
  * Two paths reach a `verified` result and both are legitimate grounds:
  *   - a VENDOR declaration whose source was fetched and whose content matched
  *     (verifyUrl / verifyTarball / verifyFolder - the compare is EOL-normalized,
- *     so CRLF/LF and trailing-newline differences do not count as a change);
+ *     so CRLF/LF and trailing-newline differences do not count as a change).
  *   - an UNDECLARED file whose exact content hash matches a published file of a
  *     pinned package.json dependency (verifyPackage's SRI match, which fetches
  *     only the package listing). Here the developer claimed nothing - we
@@ -419,7 +419,7 @@ export function resolveVendor({ addon, reviewerInstalls = false }) {
     // here - a banned one also skips the OSV query. Read by the banned-library check.
     blocked: [],
     // SCA mode only: declared build-only packages from lockPackages carrying a high or
-    // critical advisory (filled by verifyScaDependencies; empty in XPI mode / offline).
+    // critical advisory (filled by verifyScaDependencies, empty in XPI mode / offline).
     // Read by the vendor-vulnerable-dev check.
     devVulnerabilities: [],
     // Every package the committed lock file records as installed, declared or
@@ -438,20 +438,20 @@ export function resolveVendor({ addon, reviewerInstalls = false }) {
     lockGithubInstalls: reviewerInstalls ? githubInstalls(addon) : [],
     lockLocalInstalls: reviewerInstalls ? localInstalls(addon) : [],
     // SCA mode only: undeclared packages from lockPackages carrying a high or
-    // critical advisory (filled by verifyScaDependencies; empty in XPI mode /
+    // critical advisory (filled by verifyScaDependencies, empty in XPI mode /
     // offline), split by whether the build installs them for production or only
     // to build with. Read by the two vendor-vulnerable-indirect checks.
     treeVulnerabilities: [],
     treeDevVulnerabilities: [],
     // SCA mode only: packages from lockPackages, declared or not, whose worst advisory is
-    // moderate (filled by verifyScaDependencies; empty in XPI mode / offline). Read by no
+    // moderate (filled by verifyScaDependencies, empty in XPI mode / offline). Read by no
     // check: the build check counts them for the build details.
     moderateVulnerabilities: [],
     // Filled by verifyVendor when a github source cannot be resolved to a
     // verified npm identity (network). Empty for offline runs.
     unaudited: [],
     // SCA mode only: packages the lock marks as declared that are not a confirmed
-    // widely-used library (filled by verifyScaDependencies; empty in XPI mode /
+    // widely-used library (filled by verifyScaDependencies, empty in XPI mode /
     // offline). Read by the unpopular-source-dependency check.
     unpopularDeps: [],
     // "Unparsed" only when we extracted nothing at all - neither a matched entry
@@ -505,7 +505,7 @@ function classifyDeps(deps, addon, file) {
     if (exact) {
       packages.push({ name: target.name, version: exact, file });
     } else if (/[:/]/.test(target.spec)) {
-      // A non-registry spec. A GitHub source is allowed; every other source
+      // A non-registry spec. A GitHub source is allowed, but every other source
       // (file:/link:/workspace:/tarball/non-github git) is not supported and is rejected
       // rather than silently ignored.
       const gh = parseGithubSpec(target.spec);

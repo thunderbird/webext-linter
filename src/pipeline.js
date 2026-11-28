@@ -17,7 +17,7 @@
 // Does NOT belong here: the cache defaults and behavior toggles -
 // src/config.js. The schema channel set + branch names - src/schema/fetch.js.
 // Argv parse, validation, and printing (src/cli.js and
-// src/report/format.js); each stage's own work - add-on load
+// src/report/format.js). Each stage's own work - add-on load
 // (src/addon/load.js), vendor resolution/verification (src/vendor/*), schema
 // fetch/load/index (src/schema/*), check orchestration and run context
 // (src/checks/registry.js and src/checks/context.js), and all user-facing text
@@ -125,10 +125,10 @@ import { LOCK_AUDIT_LISTS, vulnerabilityCounts } from "./build-check/audit.js";
  * Exported so a test can read the plan without running a review.
  *
  * `label` ALONE says whether a step narrates, so the line and the count can never disagree:
- *   - a string is the line the reviewer sees, printed before the step runs;
+ *   - a string is the line the reviewer sees, printed before the step runs.
  *   - `null` narrates too, but the label is only known as the step runs (the schema names
  *     the branch it chose), so the action is handed the narrator and must call it exactly
- *     once;
+ *     once.
  *   - NO `label` is a silent step - fast work, or a decision rather than a fetch. It runs
  *     like any other step and is not counted.
  *
@@ -171,7 +171,7 @@ export const SETUP_STEPS = Object.freeze([
  *   workPaths). REQUIRED, and not defaulted here: the front-end names it (beside the add-on,
  *   src/util/dest.js defaultWorkFolder), and a caller that forgot would otherwise put a review somewhere
  *   nobody chose. The load created it and put the add-on's copy in its xpi/
- *   (src/review/start.js loadTheXpi); nothing already in it is overwritten.
+ *   (src/review/start.js loadTheXpi). Nothing already in it is overwritten.
  * @property {string} [schemaCache]
  * @property {string} [workCache]  The folder the run keeps its cache in, absolute, when it
  *   names one (--cache-work-dir, tests only): otherwise the work folder's (runCache).
@@ -180,7 +180,7 @@ export const SETUP_STEPS = Object.freeze([
  * @property {string[]} [checksOnly]
  * @property {string[]} [checksSkip]
  * @property {boolean} [eslint]  Run the opt-in ESLint code-sanity check (off by
- *   default); when unset, the code-sanity check is skipped entirely.
+ *   default). When unset, the code-sanity check is skipped entirely.
  * @property {boolean} [allowExperiments]
  * @property {?import("./experiments/verify.js").ExperimentVerification} [verification]  The
  *   Experiment verdict an earlier run recorded, null for an add-on that declares none.
@@ -205,7 +205,7 @@ export const SETUP_STEPS = Object.freeze([
  *   moved, so the run can say so.
  * @property {string} [libraryHashesCache]  Where to cache the fetched hashes.
  * @property {boolean} [cdnLookup]  Identify an unrecognized bundled library (minified,
- *   or a large readable file) by a jsDelivr content-hash lookup (on by default;
+ *   or a large readable file) by a jsDelivr content-hash lookup (on by default,
  *   --cdn-lib-lookup false disables). Set false to skip the per-file CDN request
  *   (offline/privacy).
  * @property {string} [cdnLookupCache]  Where to cache the CDN hash-lookup results.
@@ -642,8 +642,8 @@ export function reportReview(settled, preSweep, format, registry) {
 
 /**
  * What a review's checks read, made before any of them runs: the add-on in the work folder's
- * xpi/ and, in a source review, the source in its sca/, both read where they are; what the
- * add-on declares; the review schema; the Experiment verdict; and the contexts each check is
+ * xpi/ and, in a source review, the source in its sca/, both read where they are, what the
+ * add-on declares, the review schema, the Experiment verdict, and the contexts each check is
  * routed to, with the review data they compute when a check first asks. Narrated as the
  * "Setup" section of the feed.
  *
@@ -672,7 +672,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
   //     authoritative in BOTH modes for the manifest.json, the experiments, and the
   //     behavioral review summary (what actually runs on a user's machine).
   //   reviewTarget - whichever artifact this review is OF: the code the source-level
-  //     checks scan, and what becomes siblings.source. In XPI mode it IS xpiAddon; in
+  //     checks scan, and what becomes siblings.source. In XPI mode it IS xpiAddon. In
   //     SCA mode it IS scaArchive, which scaViews gave the views a source review reads.
   //     Anything that wants ONE artifact whatever the mode names that one directly, which
   //     is what keeps the checks mode-agnostic without a mode test here.
@@ -704,7 +704,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
 
   // Load the .xpi. Read before the "Setup" banner because it sizes the feed - it gives
   // the mode and whether the add-on is an Experiment. The eager steps below (the schema
-  // fetch, the experiment fetch) are narrated as Setup steps; the review's data is
+  // fetch, the experiment fetch) are narrated as Setup steps, and the review's data is
   // narrated where a check first asks for it (src/review/products.js). The add-on reads
   // are fast local ones (this .xpi, and in a source review the source archive) marked by
   // the "Reading add-on" step.
@@ -786,7 +786,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
 
   // One body per declared step, keyed by its entry. Each is a closure over the locals
   // above, so a step reads what the steps before it wrote and nothing is threaded through a
-  // state object; the loop below is what RUNS them, in the declared order.
+  // state object. The loop below is what RUNS them, in the declared order.
   const actions = {
     // No inherited keys: a step named for something on Object.prototype would
     // otherwise find a "body" nobody wrote.
@@ -804,7 +804,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
     // XPI's manifest.json alone (manifest_version + strict_max_version pick the channel), so it
     // depends on neither the Experiment classification nor the review mode - which is why it
     // runs before both, as the one piece of setup EVERY path needs. The extraction pass reads
-    // its web_api / loader signatures and the review runs against it; experiment-not-allowed
+    // its web_api / loader signatures and the review runs against it, experiment-not-allowed
     // resolves a rejected Experiment's API paths through it (to spot one shadowing a
     // built-in), and meta reads schema.applicationVersion.
     //
@@ -841,7 +841,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
     // mode and registers the Experiment's APIs, so with that check left out it runs exactly
     // as an allowed one would. A recognised but modified one is not rejected, so the full
     // review runs and experiment-modified flags it.
-    // Experiments are reviewed from the XPI (its shipped-artifact role; xpiAddon ===
+    // Experiments are reviewed from the XPI (its shipped-artifact role, and xpiAddon ===
     // reviewTarget in XPI mode). They are privileged, non-bundled, readable code, and the
     // manifest.json's experiment paths resolve against the XPI's own files (no
     // source-layout mismatch).
@@ -983,7 +983,7 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
   // entry, in the list's order, under the list's own condition - asked HERE, where every
   // fact is settled, so a step can be admitted by a fact that a step before it decided and
   // not merely dropped by one. There is no other call site, so a step out of order is not
-  // a mistake to catch but a shape that cannot be written; an undeclared step and a stray
+  // a mistake to catch but a shape that cannot be written. An undeclared step and a stray
   // second line are refused below, where the loop can see them.
   for (const step of SETUP_STEPS) {
     if (!step.when(setupFacts)) {
@@ -996,8 +996,8 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
       );
     }
     // A step prints the line it declares, and only that line. The loop prints a declared
-    // label itself; the step whose label is known only as it runs prints it through `say`;
-    // a silent step starts out as having spoken, so a stray line is refused.
+    // label itself, the step whose label is known only as it runs prints it through `say`,
+    // and a silent step starts out as having spoken, so a stray line is refused.
     let said = !("label" in step);
     const say = (label) => {
       if (said) {
@@ -1267,7 +1267,7 @@ export async function resolveReviewSchema({
     strictMax: strictMaxVersion(manifest),
   });
   debug(
-    `manifest_version ${mv.detected ? mv.version : `? (defaulting to ${mv.version})`}; ${reason}` +
+    `manifest_version ${mv.detected ? mv.version : `? (defaulting to ${mv.version})`}, ${reason}` +
       ` → schema branch "${branch}".`
   );
   if (!stepped) {
@@ -1310,7 +1310,7 @@ function preSweepOf(registry, ranIds, mode, siblings, trees) {
       // still exists. The sweep is merged in the loop phase, long after the ctxs are
       // gone and the state is JSON, so the answer cannot be asked for then - and
       // re-deriving it from the route and the mode is the reconstruction this whole
-      // arrangement exists to avoid. An `input: all` entry named it itself; every other
+      // arrangement exists to avoid. An `input: all` entry named it itself. Every other
       // route names it by the single artifact its check read.
       artifact:
         s.artifact ?? ctxForRule(registry, s.check, siblings).artifact.kind,
@@ -1324,8 +1324,8 @@ function preSweepOf(registry, ranIds, mode, siblings, trees) {
     .filter((s) => trees[s.artifact])
     // What NAMES this sweep for the rest of the review. Unique across the whole review
     // rather than within a tree, so the two answers files cannot both hold a label 1 and
-    // an answer can never be read against the wrong one; and the same number the report
-    // prints beside it, because both walk this list in this order.
+    // an answer can never be read against the wrong one. It is also the same number the
+    // report prints beside it, because both walk this list in this order.
     //
     // A NUMBER, and nothing a reader has to decode: a sweep agent is told which
     // labels to answer and says which it is answering, and the check and the artifact

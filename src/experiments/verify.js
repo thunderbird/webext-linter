@@ -6,8 +6,8 @@
 //
 // Classification is NAME-FIRST: an experiment is recognised when its declared
 // API namespace is one published upstream (from the upstream schema files'
-// `namespace`); a recognised experiment whose files are all byte-identical
-// (modulo EOL) to the latest upstream is `pristine`, otherwise `modified`; an
+// `namespace`). A recognised experiment whose files are all byte-identical
+// (modulo EOL) to the latest upstream is `pristine`, otherwise `modified`. An
 // unrecognised API name (or a file-less declaration) is `unsupported`.
 //
 // Belongs here: the allow-list (file hashes + API namespaces), the per-group
@@ -27,7 +27,7 @@ import { resolveExperimentsZip } from "./fetch.js";
 import { normalizedSha256 } from "../normalize/hash.js";
 
 // The EOL-tolerant content hash lives in a shared module (the vendor tarball matcher
-// reuses it); re-exported so this module's existing importers keep working.
+// reuses it). It is re-exported so this module's existing importers keep working.
 export { normalizedSha256 };
 
 // A file belongs to an experiment's implementation when it sits under an

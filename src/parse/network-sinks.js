@@ -73,7 +73,7 @@ const HTTP_METHODS = new Set([
 /**
  * @typedef {object} SinkHit
  * @property {string} type  Which sink fired (see the visitors below).
- * @property {import("../lib/enum.js").Overtness} channel  Overt = a transmission API; covert = a
+ * @property {import("../lib/enum.js").Overtness} channel  Overt = a transmission API, covert = a
  *   resource load that can disguise data as a URL.
  * @property {import("../lib/enum.js").UrlClass} destClass  Destination.
  * @property {boolean} cleartext  The destination scheme is non-TLS
@@ -187,7 +187,7 @@ export function scanNetworkSinks(code, lineOffset = 0, parsed) {
         push("beacon", OVERTNESS.OVERT, args[0], args.slice(1), path.node);
       } else if (prop === "open") {
         // XHR.open(method, url): a literal HTTP method OR a tracked XMLHttpRequest
-        // receiver marks it as an XHR (url = args[1]); otherwise it is window.open,
+        // receiver marks it as an XHR (url = args[1]). Otherwise it is window.open,
         // whose sole argument is the URL.
         if (isXhrVar(callee.object) || isHttpMethodLiteral(args[0])) {
           push("xhr", OVERTNESS.OVERT, args[1], [], path.node);

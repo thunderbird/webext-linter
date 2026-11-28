@@ -1,7 +1,7 @@
 // Info notice for a readable bundled file the tool could not confirm as a reviewed
 // dependency. Two shapes reach it: the file was IDENTIFIED (its bytes match a pinned
 // upstream release on the jsDelivr CDN or a declared VENDOR source) but did not clear
-// the popularity trust bar; or its declared source was never checked at all - none
+// the popularity trust bar, or its declared source was never checked at all - none
 // given, an untrusted host, or no such release (applyUnverifiedVendor). So "match a
 // known upstream release" is true of only the first, which is why the registry
 // response names both. (A Mozilla hash-DB match is never gated - DB membership is the

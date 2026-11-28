@@ -11,7 +11,7 @@
 // (dynamic import/getURL) that static analysis can't follow - a loader in dead code never
 // runs, so it is dropped. `isLive` says whether a file is reached
 // from any entry point. A `mentionsOf` string-find net catches references the structured
-// parsers miss (custom loaders, odd strings); it is path-aware, so a reference to a
+// parsers miss (custom loaders, odd strings). It is path-aware, so a reference to a
 // same-basename file elsewhere (a library's own button.js) does not make an unrelated
 // file look mentioned.
 //
@@ -148,8 +148,8 @@ async function compute(ctx) {
   // review: its manifest.json entry points resolve against its own files.
   const artifact = ctx.artifact;
   const files = artifact?.files;
-  // A context with no files (degenerate / unit harness) has nothing reachable;
-  // return an inert graph so every consumer (incl. the API checks) is a no-op.
+  // A context with no files (degenerate / unit harness) has nothing reachable,
+  // so return an inert graph so every consumer (incl. the API checks) is a no-op.
   if (!files) {
     return {
       reachable: new Set(),
@@ -195,7 +195,7 @@ async function compute(ctx) {
   // A packaged file REFERENCED (by the manifest.json, or a <script src>) that `allowed` does not
   // let pass - the browser loads it but no check reviewed it. Collected here, where each ref
   // is already resolved, and filtered to LIVE targets at the return (a reference in dead code
-  // never runs). Deduped by target; the first referrer wins. Read by the unrecognized-file-type
+  // never runs). Deduped by target, the first referrer wins. Read by the unrecognized-file-type
   // check via the result's `unrecognizedRefs`.
   //
   // `allowed` differs by role, because the threshold does. The manifest.json walk is role-blind
@@ -271,7 +271,7 @@ async function compute(ctx) {
     }
     // File-loading API calls (schema-directed + bridge): getURL, executeScript/
     // insertCSS, the register family, setIcon, tabs.create, ... getURL and
-    // scripting.* are extension-root-relative (base:"root"); every other loader
+    // scripting.* are extension-root-relative (base:"root"), and every other loader
     // is page-relative (base:"page") - resolved against the calling script's
     // HOST PAGE directory (".." clamped at root), per script-hosts.js.
     const loaded = loaderRefsOf(src);
@@ -356,7 +356,7 @@ async function compute(ctx) {
   // The ONE bridge across the WebExtension->Experiment boundary: a plain `.html` file
   // passed as a parameter to an Experiment API is a content page - i.e. a WebExtension
   // page (privileged UI would be `.xhtml`, privileged logic a `.js` script). So such
-  // files seed the WebExtension tree (their standard closure follows); everything else
+  // files seed the WebExtension tree (their standard closure follows), and everything else
   // an experiment loads stays outside it. Deterministic, no classification, no judgement.
   const htmlInjectedSeeds = new Set();
   if (isExperiment(manifest)) {

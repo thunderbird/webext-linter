@@ -1835,12 +1835,12 @@ test("every prompt is saved, numbered, and named at its first and last line", ()
     assert.equal(
       lines[0],
       `This is prompt ${name.slice(0, 3)} of this review, also saved in ${file}. ` +
-        "Read it in full, to its last line, and never cut this output short; if you did, " +
+        "Read it in full, to its last line, and never cut this output short. If you did, " +
         "read that file."
     );
     assert.equal(
       lines.at(-1),
-      `This prompt is saved in ${file}; the earlier ones are beside it, numbered in order.`
+      `This prompt is saved in ${file}. The earlier ones are beside it, numbered in order.`
     );
   }
   assert.ok(
@@ -2264,7 +2264,7 @@ test("read-source goes out where a late exit already stands, and ask does not", 
 
 // Rejected, the file is code nobody can read: a late exit of its own, so the review ends
 // before `ask`. Accepted, the review goes on to `ask`.
-test("a file rejected in read-source ends the review late; one accepted goes on to ask", () => {
+test("a file rejected in read-source ends the review late, and one accepted goes on to ask", () => {
   for (const [label, expectAborted, last] of [
     [REJECT, true, "read-source"],
     [ACCEPT, false, "ask"],

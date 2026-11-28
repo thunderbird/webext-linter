@@ -1,7 +1,7 @@
 // Shared network-cache IO for the two GitHub-branch fetchers (src/schema/fetch.js
 // and src/experiments/fetch.js): the codeload zip URL and an atomic
-// download-into-cache. Each fetcher keeps its own cache-path and error wording;
-// only the URL shape and the truncation-safe write are shared here.
+// download-into-cache. Each fetcher keeps its own cache-path and error wording,
+// and only the URL shape and the truncation-safe write are shared here.
 
 import fs from "node:fs";
 
@@ -50,7 +50,7 @@ export function codeloadZipUrl(repo, branch) {
  * Download `url` to `dest` atomically - write a temp file then rename it into
  * place - so an interrupted download can't leave a truncated cache that later
  * fails with an opaque unzip error. On a 404, throws the message `describeError(res)`
- * builds (each caller words its own); any other non-ok status is no answer
+ * builds (each caller words its own), and any other non-ok status is no answer
  * (src/util/net.js).
  * @param {string} url
  * @param {string} dest  The final cache path.
@@ -62,8 +62,8 @@ export async function downloadToCache(url, dest, describeError) {
     url,
     async (res) => {
       if (!res.ok) {
-        // The caller's wording says WHICH download failed, which is the useful half;
-        // the status is stamped on so the rate gate can tell a refusal from an answer
+        // The caller's wording says WHICH download failed, which is the useful half,
+        // and the status is stamped on so the rate gate can tell a refusal from an answer
         // and retry it (src/util/net.js).
         throw withHttpStatus(new Error(describeError(res)), res);
       }

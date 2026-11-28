@@ -85,7 +85,7 @@ import { collapseUnusedFolders } from "../lib/unused-folders.js";
  * without any of them knowing the flag exists.
  *
  * Only `warning` moves. A `hold` already blocks the review and is settled against the errors
- * this creates (src/report/finding.js resolveHolds); `info` was never something the
+ * this creates (src/report/finding.js resolveHolds), and `info` was never something the
  * developer was asked to resolve. A declaration token (auto/none/hold-or-error) passes
  * through untouched - it is not a band.
  * @param {?string} severity
@@ -154,10 +154,10 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  * @property {"source"|"xpi"|"sca"|"all"|undefined} input  Which artifact is
  *   ctx.artifact when the check runs (VALID_CHECK_INPUTS, registry-vocabulary.js). NOT what its findings
  *   are about - a locus answers that, from the holder that minted it. Required for every
- *   check; runChecks routes it (see buildXpiCtx / buildScaCtx).
+ *   check. runChecks routes it (see buildXpiCtx / buildScaCtx).
  * @property {?string} section  Which to-do section its escalations are listed under
  *   (SECTION in src/report/finding.js), derived by sectionFor from the reader this check
- *   authored wording for; null when it never escalates. The wording itself is NOT carried
+ *   authored wording for. Null when it never escalates. The wording itself is NOT carried
  *   here - it is resolved per reader when an item is built (src/report/responses.js).
  * @property {object[]} [permissionTokens]  The permission-prompts token entries
  *   ({permissions, tokens, version bounds}), carried by every check and read by
@@ -172,10 +172,10 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  * @property {import("../addon/load.js").Addon} artifact  The artifact this check was ROUTED
  *   to (its declared `input`), linked by reference: ctx.artifact IS the object the loader
  *   produced, so a reader can see which artifact a set of files belongs to. A check reads what
- *   that artifact was LOADED with off it - its views, the recorded path lists; what the review
- *   COMPUTES about it (vendor reading, classification, parsed sources, build review) comes
- *   through the data getters below, never off the artifact. Nothing shipped-authoritative is
- *   on it: the manifest.json record and the experiment classification are asked of the built
+ *   that artifact was LOADED with off it - its views, the recorded path lists - and what the
+ *   review COMPUTES about it (vendor reading, classification, parsed sources, build review)
+ *   comes through the data getters below, never off the artifact. Nothing shipped-authoritative
+ *   is on it: the manifest.json record and the experiment classification are asked of the built
  *   XPI once and shared, as ctx.manifest / ctx.experiments below, so a check cannot pair one
  *   artifact's manifest.json with another's files. Read its fields directly:
  *   `ctx.artifact?.x` guards against a routing bug, which must fail, not read as an empty
@@ -187,7 +187,7 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  * @property {?RunContext} [sca]  On the `all` route only: the submitted archive's ctx, or
  *   null in an XPI review. Null rather than absent, so "this review has no archive" is a
  *   value a check can test. A check asking both sides the same question is written for ONE
- *   artifact and wrapped in perArtifact (src/checks/each-artifact.js); a check comparing
+ *   artifact and wrapped in perArtifact (src/checks/each-artifact.js). A check comparing
  *   them reads these two by name and says which side every read is about.
  * @property {object} cache  What this review DERIVES from that artifact, memoized per ctx and
  *   computed once on first ask: the locale scan, the eval scan, the outbound sinks, the
@@ -196,7 +196,7 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  *   a field.
  * @property {import("../schema/index.js").SchemaIndex} schema  Resolved schema.
  * @property {?import("../addon/listing.js").Listing} listing  What the add-on's ATN listing
- *   says, from the submission folder of --llm-auto-review (src/addon/listing.js); null in
+ *   says, from the submission folder of --llm-auto-review (src/addon/listing.js). Null in
  *   every other review. Review-level, the same on every route.
  * @property {() => Promise<object>} vendor  The artifact's vendor reading and every audit of
  *   it, computed on first ask (src/review/products.js) - the review target only.
@@ -217,7 +217,7 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  *   it cannot be read, `loc` the position index (the record's `locus` reads it). ALWAYS a
  *   record: `present` says whether the artifact ships the file at all, so absent and
  *   unparsable stay separable even where a reader answers `!json` to both.
- *   Every manifest / permission / API check reads this; no artifact carries a record of its
+ *   Every manifest / permission / API check reads this. No artifact carries a record of its
  *   own, because loading derives none - it is read off the shipped store when the review asks
  *   (readWebExtManifest), and a source archive is never asked, its root manifest.json being a
  *   pre-build template no check reviews.
@@ -249,7 +249,7 @@ function stem(checkFile) {
 /**
  * The response text an entry words for THIS review mode - the ONE place a per-mode
  * response is resolved, so no reader can pick a branch differently. An entry that words
- * its response once (`response`) answers the same for either mode; one that words it per
+ * its response once (`response`) answers the same for either mode, and one that words it per
  * mode (MODE_RESPONSES, both keys, no `response`) answers the mode's own text.
  *
  * `mode` is required, and an omitted one THROWS against a per-mode entry rather than
@@ -602,7 +602,7 @@ export class Registry {
       .flatMap(({ entry, id }) =>
         this.sweepTargets(id).map((t) => ({
           check: id,
-          // Null where the route answers for it; preSweepOf is where that is resolved,
+          // Null where the route answers for it. preSweepOf is where that is resolved,
           // because it is the last place a ctx exists to ask.
           artifact: t.artifact,
           title: entry.title,
@@ -974,7 +974,7 @@ export class Registry {
   /**
    * Which to-do section a case this check escalates is listed under, derived from WHO its
    * question is for rather than declared: a check that authors wording an agent can be
-   * handed is screened, so its cases are a code review step; one that authors only a
+   * handed is screened, so its cases are a code review step, and one that authors only a
    * question for a person is a manual one.
    *
    * Null when the check authors no wording at all - it never escalates - and null for a
@@ -1084,7 +1084,7 @@ export class Registry {
    * The per-permission-group token entries (top-level `permission-prompts` list),
    * with the comma-separated `permissions` parsed to an array, the optional
    * inclusive Thunderbird version bounds surfaced, and the optional usage `tokens`
-   * (the code-level spellings that justify the permission; an entry without tokens is
+   * (the code-level spellings that justify the permission. An entry without tokens is
    * deterministically undecidable - unused-permission then always escalates its
    * permissions).
    * @returns {{permissions: string[], tokens: string[],
@@ -1123,7 +1123,7 @@ export class Registry {
  * misspelled section does not fail loudly - it yields an empty list, and nothing downstream
  * can tell that apart from "this phase has no checks" or "this review asks nothing". This
  * turns it into a loud abort. Asked of a whole registry only, never of a caller's partial
- * one; exported so the guard can be tested directly against a synthetic doc.
+ * one. Exported so the guard can be tested directly against a synthetic doc.
  * @param {Record<string, unknown>} doc  The parsed registry document.
  * @param {string} registryPath  For the error message.
  */
@@ -1150,7 +1150,7 @@ export function assertRequiredSections(doc, registryPath) {
  */
 function assertEntry(entry, at) {
   const id = stem(entry.check);
-  // A rule entry names its module; a manual check has none, so it is named by its id.
+  // A rule entry names its module. A manual check has none, so it is named by its id.
   const where = entry.manualCheck
     ? `Registry ${at}: the manual-checks entry "${id}"`
     : `rules/${id}.js`;
@@ -1249,8 +1249,8 @@ function assertCheckCondition(entry, where) {
  * into - the merge runs from a serialized state with no artifact left to ask, and the
  * reader cannot be told to search "the submission" when two trees are open. Which is why
  * the form an entry may use follows its route: on the single-artifact routes the `input`
- * IS the answer, so the flat `sweep-instruction` says nothing it would only be repeating;
- * on `input: all`, which names none, the entry says it per artifact
+ * IS the answer, so the flat `sweep-instruction` says nothing it would only be repeating.
+ * On `input: all`, which names none, the entry says it per artifact
  * (SWEEP_INSTRUCTIONS) and each declaration becomes its own independent sweep.
  *
  * Note what is NOT required: that the check escalate at all. Not because a swept case
@@ -1324,7 +1324,7 @@ function assertSweepInstruction(entry, where, severity) {
  * validated and also runs alone over a caller's partial document, where there are none.
  *
  * AT LEAST TWO, because fewer is not a judgement. A check offering only `reported` can
- * confirm its own cases but never drop one; one offering only `cleared` can only delete
+ * confirm its own cases but never drop one, and one offering only `cleared` can only delete
  * them. Either way the agent is rubber-stamping, and a check that wants that should not
  * be screened at all.
  * @param {object} entry
@@ -1590,7 +1590,7 @@ function assertStep(step, i, where, noun, facts, values = new Map()) {
   }
   if (/^\d+[.)]\s/.test(step.text)) {
     throw new Error(
-      `${nth} numbers itself; the prompt numbers the steps it prints, so an authored ` +
+      `${nth} numbers itself: the prompt numbers the steps it prints, so an authored ` +
         "number would render twice"
     );
   }
@@ -1896,7 +1896,7 @@ export function assertPhases(registry, at) {
     }
     seen.add(name);
     const at2 = `${where} phase \`${name}\``;
-    // A verdict phase states its vocabulary; no other kind takes a verb, and a verb
+    // A verdict phase states its vocabulary. No other kind takes a verb, and a verb
     // authored beside one would never be offered to anyone.
     if ((phase.answer === "verdict") !== phase.verbs.length > 0) {
       throw new Error(
@@ -2193,7 +2193,7 @@ function assertRegistry(registry, at, { partial = false } = {}) {
  * The phase is one of two kinds, and the wording a case is handed there follows from it:
  * - a phase the agent judges in (`answer: verdict`, accepting `ask` so what it cannot tell
  *   still reaches a person): the case is judged by its check's `sent-on-instruction`, since
- *   the wording it was screened by asks a different question;
+ *   the wording it was screened by asks a different question.
  * - a phase a person answers (`answer: words`): the case is put to them in its check's
  *   wording for a person (`instructions-for-human`), so it authors no `sent-on-instruction`,
  *   which nobody would read.
@@ -2561,7 +2561,7 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  * Load and filter the check modules named by the registry, GROUPED BY PHASE - a check's
  * phase is which list it lands in (its registry section), so no LoadedCheck carries one.
  * Every phase in PHASE_SECTIONS gets a list (loadRegistry has already asserted that none of
- * their sections is missing or empty; a list can still come out empty here once the
+ * their sections is missing or empty, but a list can still come out empty here once the
  * mode gate and --checks-only/--checks-skip have been applied). A `check:` that names a missing
  * module, or a module without a `run` export, throws hard - a broken registry should abort
  * the review, not silently drop a check.
@@ -2627,7 +2627,7 @@ export async function loadChecks(
     if (!conditionEligible(entry, facts)) {
       continue;
     }
-    // `check:` is the check id; the module is rules/<id>.js (a stray trailing
+    // `check:` is the check id, and the module is rules/<id>.js (a stray trailing
     // ".js" in the id is tolerated by stem()).
     const file = path.join(RULES_DIR, `${id}.js`);
     if (!fs.existsSync(file)) {
@@ -2669,7 +2669,7 @@ export async function loadChecks(
 
 // Tag column width, sized to the widest "[label]" so the file column aligns. The
 // note vocabulary is every VERDICT (fail/pass/unsure judgments + the note-only
-// skipped/info); a check's own judgement is only ever fail/pass/unsure.
+// skipped/info). A check's own judgement is only ever fail/pass/unsure.
 const TAG_WIDTH = Math.max(
   ...Object.values(VERDICT).map((v) => verdictLabel(v).length + 2)
 );
@@ -2686,7 +2686,7 @@ const VERDICT_COLOR = { fail: red, pass: green, unsure: blue };
  * @param {?string} file  Null for a locus about the artifact rather than a file in it.
  * @param {?{line?: number}} loc
  * @param {?string} item
- * @param {import("../lib/enum.js").Verdict} verdict  A shared VERDICT; its
+ * @param {import("../lib/enum.js").Verdict} verdict  A shared VERDICT. Its
  *   verdictLabel is the tag rendered here (the one place a verdict becomes text).
  * @param {string} [label]  Artifact label ("XPI"/"SCA") prepended before the site
  *   in an SCA review, else "" (an XPI review has one artifact). See report/artifact.js.
@@ -2866,7 +2866,7 @@ export function ctxForRule(registry, ruleId, siblings) {
   const ctx = siblings[input];
   if (!ctx) {
     // A by-hand entry declares `input: none` and runs nothing, so it never has a ctx to
-    // recover; a check that ran always does, because routing is total. Either way an
+    // recover. A check that ran always does, because routing is total. Either way an
     // undefined here would be read as "no files" by the caller and quietly change what a
     // post-pass sees.
     throw wiringError(
@@ -2906,7 +2906,7 @@ export function ctxForRule(registry, ruleId, siblings) {
  *   manual item, the checks that ran (for meta.checksRun), and the count so far.
  */
 export async function runChecks(registry, opts, siblings) {
-  // `siblings` is the whole set of routing ctxs, keyed by input value; there is no separate
+  // `siblings` is the whole set of routing ctxs, keyed by input value. There is no separate
   // review-target argument. The review-level state (the base feed note) is the same on
   // every sibling, so read it off the review TARGET and name it once here. `source` is
   // required - routing is total, so a siblings map without it is a caller bug, not a run
@@ -2937,12 +2937,12 @@ export async function runChecks(registry, opts, siblings) {
   const manualItems = [];
   // Let checks narrate the file:line sites they investigated (network loads,
   // eval, HTML sinks) to the feed with their per-site verdict, so a reviewer has
-  // a trail regardless of the finding. The format is owned here (formatNote);
+  // a trail regardless of the finding. The format is owned here (formatNote), and
   // checks emit only {file, loc, item, verdict}. Lines nest under the check's
   // [i/N] line above.
   // A note carries the same locus a finding does, so the feed and the report below it
   // cannot disagree about a path or about which artifact it is in. artifactLabel prepends
-  // [XPI]/[SCA] in a source review only; one artifact needs no telling apart.
+  // [XPI]/[SCA] in a source review only. One artifact needs no telling apart.
   const note = (at, item, verdict) => {
     // A LOCUS, always - the one a finding would carry, minted by whatever holds the file
     // (src/addon/load.js `at`, and the shipped manifest.json record). Checked before the

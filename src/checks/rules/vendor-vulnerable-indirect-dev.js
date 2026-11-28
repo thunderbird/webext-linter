@@ -5,10 +5,10 @@
 // runs on the reviewer's machine during the build. The audit ran behind ctx.vendor()
 // (src/vendor/verify.js verifyScaDependencies -> auditLockedPackages),
 // which enumerated the committed lock file and recorded each hit on
-// addon.vendor.treeDevVulnerabilities; this check maps that set to findings via
+// addon.vendor.treeDevVulnerabilities, and this check maps that set to findings via
 // the shared lib/vuln-findings.js mapper, anchored at the lock-file line.
 // Identical to vendor-vulnerable-indirect, but for the build-only half of the
-// tree (SCA-only; the registry entry is input: sca).
+// tree (SCA-only, the registry entry is input: sca).
 //
 // Belongs here: choosing the build-time tree vulnerability set. Does NOT belong
 // here: the vulnerability->finding mapping (-> src/lib/vuln-findings.js), the
