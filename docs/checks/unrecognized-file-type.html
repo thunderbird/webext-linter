@@ -29,30 +29,23 @@
         (<code>JS_EXTENSIONS</code>). Where that guess is narrower than what the
         browser actually executes - a script shipped under an unusual
         extension - the file would silently escape every code check. This
-        check is the backstop: instead of trying to enumerate every possible
-        code extension, it flags anything the add-on <em>references</em> whose
-        suffix is in no recognized type at all. An un-enumerated suffix stops
-        being a silent gap and becomes a loud finding a reviewer must resolve.
+        check is the backstop: it flags a file the add-on <em>references</em>
+        that no check reads, so a silent gap becomes a loud finding a reviewer
+        must resolve.
       </p>
       <p>
         Detection happens where reachability already resolves references: the
-        manifest walk (role-blind - any declared file with an unrecognized
-        suffix) and the <code>&lt;script&gt;</code> walk (a script target with an
-        unrecognized suffix). Only files that are actually reachable are
-        reported, since a reference in dead code never runs. The check reads the built
-        XPI (<code>input: xpi</code>), so in a source-code submission it can
-        surface a file the developer&rsquo;s packaging step emitted.
-      </p>
-
-      <p style="border-left: 3px solid #d01c1c; padding-left: 0.5rem">
-        <strong>Under review:</strong> a file the manifest references is no longer judged by a
-        list of suffixes (<code>RECOGNIZED_EXTS</code>, removed). It is judged by its kind,
-        from <code>fileKind</code>, the function <code>unreviewed-source</code> asks too. An
-        image, a video, a sound or a font is told by its magic bytes (the npm package
-        <code>file-type</code>), so a <code>.png</code> that is no image is now flagged. A
-        <code>.wasm</code> is unknown until WebAssembly support is added, so one the manifest
-        references (in <code>web_accessible_resources</code>, say) is flagged in the meantime.
-        A <code>&lt;script src&gt;</code> keeps its bar: a JavaScript suffix.
+        manifest walk (role-blind) and the <code>&lt;script&gt;</code> walk. A
+        file the manifest references is judged by its kind, from
+        <code>fileKind</code>, the function <code>unreviewed-source</code> asks
+        too. An image, a video, a sound or a font is told by its magic bytes
+        (the npm package <code>file-type</code>), so a <code>.png</code> that is
+        no image is flagged, and a WebAssembly module is left to
+        <code>wasm-module</code>. A <code>&lt;script src&gt;</code> target needs
+        a JavaScript suffix. Only files that are actually reachable are
+        reported, since a reference in dead code never runs. The check reads the
+        built XPI (<code>input: xpi</code>), so in a source-code submission it
+        can surface a file the developer&rsquo;s packaging step emitted.
       </p>
 
       <h2>Decision flow</h2>
@@ -66,7 +59,7 @@ flowchart TD
   J -- yes --> OK([no finding])
   J -- no --> ERR([ERROR: the browser loads a file<br/>no check could review])
   W -- "the manifest" --> R{"Its kind (fileKind):<br/>its name and its content type"}
-  R -- "code, or no code<br/>(text data, a licence, a readme,<br/>an image, video, sound or font<br/>told by its magic bytes)" --> OK
+  R -- "code, or no code<br/>(text data, a licence, a readme,<br/>an image, video, sound or font<br/>told by its magic bytes),<br/>or a WebAssembly module" --> OK
   R -- "agent-read source, an archive,<br/>or unknown" --> ERR
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
@@ -75,8 +68,6 @@ flowchart TD
   class ERR err;
   class OK ok;
   class S skip;
-  classDef added stroke:#d01c1c,stroke-width:3px;
-  class R added;
         </pre>
       </div>
 
@@ -91,8 +82,8 @@ flowchart TD
 
       <p class="source-note">
         Source of truth: <code>src/checks/rules/unrecognized-file-type.js</code>
-        (reading <span style="text-decoration: underline 2px #d01c1c"><code>fileKind</code> from
-        <code>src/util/files.js</code>, <code>ctx.contentTypes()</code></span> and <code>unrecognizedRefs</code> from
+        (reading <code>fileKind</code> from <code>src/util/files.js</code>,
+        <code>ctx.contentTypes()</code> and <code>unrecognizedRefs</code> from
         <code>src/lib/reachability.js</code>) and its entry in
         <code>assets/registry.yaml</code>.
       </p>
