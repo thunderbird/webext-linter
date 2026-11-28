@@ -1,7 +1,7 @@
-// Puts each WebAssembly module file of the artifact under review that no trusted release vouches
-// for to the agent, one case per file. A module is a binary nobody reads. It can act only through what the code hands it when
-// it is run, and matters only through what it returns, so it is judged where it is run, from
-// the code around it, never from its bytes.
+// Puts each WebAssembly module file of the artifact under review that no trusted release
+// vouches for to the agent, one case per file. A module is a binary nobody reads. It can act
+// only through what the code hands it when it is run, and matters only through what it
+// returns, so it is judged where it is run, from the code around it, never from its bytes.
 //
 // A trusted release (src/lib/wasm-places.js: the known-library list, a popular jsDelivr hit, or
 // a verified VENDOR entry) raises no case: its module and its published glue are trusted, as a

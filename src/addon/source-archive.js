@@ -15,8 +15,9 @@
 //
 // libarchive only reads: every file, folder and link is written here, after its entry was
 // judged, so the rules the XPI's extraction holds an archive to (src/addon/load.js) hold here
-// too. A dot-folder is written empty, nothing under it (dotFolderAbove). A source archive may hold symbolic links, unlike an XPI: each is created as it was
-// stored and never followed, for the walk to record where it points (sca-invalid-symlink).
+// too. A dot-folder is written empty, nothing under it (dotFolderAbove). A source archive may
+// hold symbolic links, unlike an XPI: each is created as it was stored and never followed,
+// for the walk to record where it points (sca-invalid-symlink).
 //
 // Belongs here: telling an accepted source archive by its bytes, unpacking its layers, and
 // judging and writing each entry. Does NOT belong here: which file of a submission folder is

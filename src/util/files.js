@@ -7,10 +7,10 @@
 // the extension sets built on them, and fileKind, which reads them. The sets, by who reads
 // them: code the checks parse (JS / CSS / HTML / SFC, their union CODE), source only the agent
 // reads (AGENT_READ), archives (ARCHIVE), and text that is no code (TEXT_DATA, and the
-// NO_CODE_FILE_NAMES, the VENDOR_FILE_NAMES among them). No filesystem IO and no dependencies: a file's content type is read
-// elsewhere (src/lib/content-types.js) and handed in. Does NOT belong here: reading files off
-// disk or out of an archive - that is src/addon/load.js for the add-on and
-// src/schema/load.js for schemas.
+// NO_CODE_FILE_NAMES, the VENDOR_FILE_NAMES among them). No filesystem IO and no
+// dependencies: a file's content type is read elsewhere (src/lib/content-types.js) and handed
+// in. Does NOT belong here: reading files off disk or out of an archive - that is
+// src/addon/load.js for the add-on and src/schema/load.js for schemas.
 
 /** Extensions treated as JavaScript source: the ESM/CJS variants (Gecko loads a
  *  background.scripts entry by PATH, so a .cjs script is executable code and must be

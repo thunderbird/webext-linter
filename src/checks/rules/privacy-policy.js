@@ -18,15 +18,16 @@
 //
 // A destination with nothing literal about it at all is classified DYNAMIC rather than
 // remote and never reaches this check: that one is the data-exfiltration escalating
-// check's (it asks about consent), as is a URL channel that carries data out. This is the
-// disclosure angle, and it needs no token. The
-// checks run independently and may both fire on one fetch (disclosure vs consent).
+// check's (it asks about consent), as is a URL channel that carries data out. This is
+// the disclosure angle, and it needs no token. The checks run independently and may
+// both fire on one fetch (disclosure vs consent).
 //
 // Belongs here: finding the overt remote transmissions and escalating one manual-review
-// case per site, each naming its host or marked as one this cannot name. Does NOT belong here: the sink scan
-// (-> src/parse/network-sinks.js, aggregated by src/lib/outbound-sinks.js), the
-// deterministic->manual routing (-> src/checks/registry.js + escalation.js), and
-// the authored instructions (-> assets/registry.yaml).
+// case per site, each naming its host or marked as one this cannot name. Does NOT
+// belong here: the sink scan (-> src/parse/network-sinks.js, aggregated by
+// src/lib/outbound-sinks.js), the deterministic->manual routing
+// (-> src/checks/registry.js + escalation.js), and the authored instructions
+// (-> assets/registry.yaml).
 
 import { VERDICT } from "../../lib/enum.js";
 import { getOutboundSinks } from "../../lib/outbound-sinks.js";

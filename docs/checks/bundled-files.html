@@ -28,7 +28,7 @@
       </p>
       <p>
         Coverage is therefore the schema's. A key it types loosely, or does not
-        declare, is not followed &mdash; and noticing that would need a
+        declare, is not followed - and noticing that would need a
         hand-maintained list of the keys to expect, which is the thing the schema
         walk exists to avoid: such a list silently loses a key (<code>icons</code>
         is easy to forget) and nothing then reports the file it pointed at.
@@ -38,8 +38,8 @@
         root-relative paths with no URI scheme. Remote URLs, pseudo-schemes such
         as moz-extension or about, and bare fragments are left to other checks.
         Manifest references are anchored by the JSON path to the slot that holds
-        them, so one file named in several slots &mdash; <code>icons.16</code> and
-        <code>icons.48</code> for one image is the norm &mdash; gives each slot its
+        them, so one file named in several slots - <code>icons.16</code> and
+        <code>icons.48</code> for one image is the norm - gives each slot its
         own line rather than repeating the first. A localized
         <code>__MSG_…__</code> path is skipped, since which file it names depends on
         the locale. Page-relative loader references are resolved against the

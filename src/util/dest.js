@@ -6,17 +6,16 @@
 //
 // A command-line review always starts in the folder named here: what the submission is
 // called, and the moment the review began, beside the add-on argument - no flag names
-// another, and only --llm-handback names one that exists (src/cli.js). The submission's name is read back off the
-// path rather than off the manifest.json, which is submission data of any shape - see
-// submissionLeaf.
+// another, and only --llm-handback names one that exists (src/cli.js). The submission's name
+// is read back off the path rather than off the manifest.json, which is submission data of
+// any shape - see submissionLeaf.
 //
 // Belongs here: the default folder, the stamp that makes it unique, the submission's name
 // it is built from, the folder a rescued copy is made in, the bare names inside it
 // (workPaths), and whether a folder the linter made there is still that folder
-// (misplacedFolders). Does NOT belong here: writing
-// anything there, or deciding which of those names a run may create (src/pipeline.js claims
-// them when a review starts, and src/cli.js creates the folder a source code review is
-// built and checked in).
+// (misplacedFolders). Does NOT belong here: writing anything there, creating the folder
+// (src/review/start.js), or deciding which of those names a run may create (src/report/loop.js
+// claims them when the review loop starts).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -104,14 +103,15 @@ export function runCache(work, dir) {
  * - `sca`, the source archive, extracted or copied there before the review. An INPUT to
  *   the review, never written by it.
  * - `rescued`, the build check's copy of that whole source, made where its lock needs a
- *   rescue (src/build-check/steps.js), whose package.json and lock alone the rescue changes. An
- *   input like `sca`: the review reads it when the rescue came out clean, and never writes it.
+ *   rescue (src/build-check/steps.js), whose package.json and lock alone the rescue
+ *   changes. An input like `sca`: the review reads it when the rescue came out clean, and
+ *   never writes it.
  * - `report`, the text the reviewer sends to the developer. The one document the linter
  *   writes itself (src/report/report-file.js).
  * - `summary`, where the report agent's summary report is written, and `build`, where the
- *   agent writes the build report, what building the add-on takes, in the build check. `buildIssues` is where the
- *   linter writes what the build reaches for outside the declared dependencies, as the agent
- *   handed it back in the same step.
+ *   agent writes the build report, what building the add-on takes, in the build check.
+ *   `buildIssues` is where the linter writes what the build reaches for outside the
+ *   declared dependencies, as the agent handed it back in the same step.
  *   `buildCopy` is where every build of the build check runs (src/build-check/steps.js): a
  *   copy of the whole `sca` for a clean source, or of the whole `rescued` for a rescue,
  *   never the archive itself, which the reviewer and the other agents read as submitted.

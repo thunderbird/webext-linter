@@ -588,9 +588,9 @@ function decision(work, record, prompt) {
  * builds it (`allow` and `rescue`), which `permitted` goes on from: the audit routes a clean
  * lock to the build and a vulnerable one to the rescue. `manual` holds the build safe and
  * leaves it to the reviewer. `skip-vulnerable` holds it safe and lets nobody build it
- * (`vulnerableBuildSkipped`), since the lock's vulnerabilities end the review whatever a
- * build gives. `skip` is the override-unsafe step's, which holds the
- * build unsafe. Their own words are no id, and hold the build unsafe for those reasons.
+ * (`vulnerableBuildSkipped`), since the lock's vulnerabilities end the review whatever a build
+ * gives. `skip` is the override-unsafe step's, which holds the build unsafe. Their own words
+ * are no id, and hold the build unsafe for those reasons.
  * @param {string} work
  * @param {object} record  Audited at `analyze`.
  * @param {?string} id  A BUILD_DECISION_VALUES id, `skip`, or null for the reviewer's own
@@ -812,11 +812,11 @@ function done(work, record) {
  * Make the rescued copy of the work folder's source, in its `rescued/`, add that folder to
  * the record, and hand out its rescue.
  *
- * The copy is made first and the record moved on after, so a run cut short in between
- * leaves the record at the step that audited the lock, and handing the folder back makes the copy again - over
- * whatever the cut-short run left there, which is this run's own. Symbolic links are copied
- * as they are written: one the submission points out of itself stays pointing out, for the
- * review to report, rather than being followed into a copy of whatever it names.
+ * The copy is made first and the record moved on after, so a run cut short in between leaves
+ * the record at the step that audited the lock, and handing the folder back makes the copy
+ * again - over whatever the cut-short run left there, which is this run's own. Symbolic links
+ * are copied as they are written: one the submission points out of itself stays pointing out,
+ * for the review to report, rather than being followed into a copy of whatever it names.
  *
  * A copy that cannot be made ends the run as the tool's failure, before any prompt names it.
  * @param {string} work
@@ -958,9 +958,9 @@ function producedIn(answer, phase, copy) {
 /**
  * A done folder handed back again before its review started - the start before was refused,
  * failed, or was cut short: its review is started once more. A rescue that failed or did not
- * reproduce the XPI, cut short, has its build copy removed first.
- * And the build check's answers file, which no prompt names any more, is deleted again, in
- * case the run that marked the folder was cut short before it could.
+ * reproduce the XPI, cut short, has its build copy removed first. And the build check's
+ * answers file, which no prompt names any more, is deleted again, in case the run that marked
+ * the folder was cut short before it could.
  * @param {string} work
  * @param {object} record
  * @returns {Handout}
@@ -1060,9 +1060,9 @@ export function stepPromptLines(work, record, registry, start = {}) {
 /**
  * The Build Review Details the decision prompt shows: the submitted XPI, the source folders,
  * the build report, the verdict and the issues it was read off, and the lock's counts from the
- * audit at `analyze`, as the review loop's blocks
- * name them (detailRows), so the review's Build Review Details hold every row of it. It ends
- * with the line saying the review waits for the reviewer's reply, as a turn-ending block does.
+ * audit at `analyze`, as the review loop's blocks name them (detailRows), so the review's
+ * Build Review Details hold every row of it. It ends with the line saying the review waits for
+ * the reviewer's reply, as a turn-ending block does.
  * @param {string} work
  * @param {object} record  At `decision`.
  * @param {import("../checks/registry.js").Registry} registry

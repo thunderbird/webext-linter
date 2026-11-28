@@ -25,7 +25,7 @@
         Reproducing the build is the reviewer's attestation that the shipped XPI comes from
         the source they read, which is what a source-code review rests on. It runs only where
         the reviewer decided the build is safe and the agent did not build it
-        (<code>when: build-judged AND build-safe AND NOT build-attempted</code>). Where the
+        (<code>when: build-judged AND build-safe AND NOT build-attempted AND NOT vulnerable-build-skipped</code>). Where the
         agent built it, the linter compares its build with the submitted XPI itself: a match
         answers the question and nobody is asked, and otherwise
         <a href="build-not-reproduced-confirm.html"><code>build-not-reproduced-confirm</code></a>
@@ -64,8 +64,8 @@ flowchart TD
         <a href="build-not-reproduced.html"><code>build-not-reproduced</code></a> or
         <a href="build-fails.html"><code>build-fails</code></a>, so the developer is told why,
         and the review is aborted late.
-        A source whose preparation gave its rescue up ends the review through its
-        vulnerability findings.
+        A skipped build of a vulnerable lock is not asked: its vulnerabilities end
+        the review.
       </div>
 
       <p class="source-note">

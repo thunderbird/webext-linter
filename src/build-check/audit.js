@@ -13,14 +13,13 @@
 // It is the lock audit and the popularity of the declared packages, and nothing else. A
 // declared package nobody can review - not a confirmed widely-used library - makes the root
 // neither clean nor rescuable: the review aborts on it, so nothing is built that runs it. A
-// lock it cannot trust to say what is installed - one of several committed, an entry
-// installed from a source the audit does not read, or one that installs another release than
-// it names - is not audited at all: its tree is not read in full, so it is neither clean nor
-// rescuable, and the review it is handed to aborts on it.
-// Whatever else a review can stop for - another abort reason, an Experiment, the run's
-// --checks-* or band policy - is the review's to decide, never predicted here. It reads the
-// lock the way the review reads it (src/pipeline.js loads
-// the archive, src/review/products.js audits its dependencies), with the same functions,
+// lock it cannot trust to say what is installed - one of several committed, an entry installed
+// from a source the audit does not read, or one that installs another release than it names -
+// is not audited at all: its tree is not read in full, so it is neither clean nor rescuable,
+// and the review it is handed to aborts on it. Whatever else a review can stop for - another
+// abort reason, an Experiment, the run's --checks-* or band policy - is the review's to
+// decide, never predicted here. It reads the lock the way the review reads it (src/pipeline.js
+// loads the archive, src/review/products.js audits its dependencies), with the same functions,
 // so the lists it answers with are the ones the review's vulnerability checks read.
 //
 // Belongs here: reading a package root's lock into those lists, the two answers the

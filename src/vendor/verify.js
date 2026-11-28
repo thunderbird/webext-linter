@@ -282,9 +282,8 @@ export async function verifyVendorDeclarations(
  *
  * GitHub is asked through its matching-refs list, which answers with an empty list where
  * there is no such tag, so the run's popularity cache keeps the answer either way. When
- * GitHub gives no answer (a rate limit) the answer by shape stands: the shape rule is how a
- * ref was judged before GitHub could be asked, and the review goes on. A network that is
- * gone ends the review, as it does at every other request.
+ * GitHub gives no answer (a rate limit) the answer by shape stands, and the review goes on.
+ * A network that is gone ends the review, as it does at every other request.
  * @param {object} vendor  addon.vendor, as resolveVendor left it.
  * @param {VendorNet} net
  * @returns {Promise<void>}

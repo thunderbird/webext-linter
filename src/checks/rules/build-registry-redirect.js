@@ -10,9 +10,9 @@
 //
 // input: sca - reads the submitted source archive off ctx.artifact. The package root's
 // .npmrc is the one read: npm takes its config from the directory the install runs in, and
-// the review runs it at --sca-package-root, so that is the file whose settings reach the install. A
-// config deeper in the tree belongs to a directory this review never installs from, so it is
-// never asked for: this reads that one key and never scans for others.
+// the review runs it at --sca-package-root, so that is the file whose settings reach the
+// install. A config deeper in the tree belongs to a directory this review never installs
+// from, so it is never asked for: this reads that one key and never scans for others.
 //
 // Belongs here: flagging .npmrc registry settings. Does NOT belong here: which files are
 // in the source view (-> src/addon/load.js scaViews) or the wording (-> the registry).

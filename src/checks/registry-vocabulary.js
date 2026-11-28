@@ -66,14 +66,15 @@ export const COLLAPSE_MODES = new Set(["subject"]);
 // in. "source" = the REVIEW TARGET, the readable submitted code (the readable
 // --sca-extracted in an SCA review, the built XPI in an XPI review - the only artifact
 // there). "xpi" = ALWAYS the built XPI (the shipped artifact), analysed in both modes.
-// "sca" = the submitted source archive, which the build and dependency checks read
-// (and which `source` points at in a source review, being the target there). "all" =
-// EVERY artifact this review has, named ctx.xpi and ctx.sca and with no ctx.artifact -
-// two of them in an SCA review, and in an XPI review just the one, with ctx.sca null. "all" is the only route that can see more than one, so a
-// cross-artifact comparison is a thing the registry declares rather than something setup
-// does invisibly and hands down as a flag. What a route hands over is not a promise that
-// it is there: a check on "all" tests for the artifact it needs before reading it, and
-// decides for itself whether one is enough.
+// "sca" = the submitted source archive, which the build and dependency checks read (and
+// which `source` points at in a source review, being the target there). "all" = EVERY
+// artifact this review has, named ctx.xpi and ctx.sca and with no ctx.artifact - two of
+// them in an SCA review, and in an XPI review just the one, with ctx.sca null. "all" is
+// the only route that can see more than one, so a cross-artifact comparison is a thing
+// the registry declares rather than something setup does invisibly and hands down as a
+// flag. What a route hands over is not a promise that it is there: a check on "all"
+// tests for the artifact it needs before reading it, and decides for itself whether one
+// is enough.
 //
 // Two kinds of check take "all". One COMPARES the artifacts, reading each by name and the
 // Addon under it. The other asks every side the SAME question - is there a sink in this
@@ -312,10 +313,11 @@ export const LOOP_VERBS = VERB_NAMES;
  *  kind no loop phase answers with. */
 export const ANSWER_KINDS = ["hints", "verdict", "words", "value", "end"];
 
-/** The answer kinds of a phase that asks about no review item: its work is what its steps
- *  do, so it is issued once. `hints` is handed back with an empty file, and reads the
- *  sweeps back on that hand-back. `value` is handed back with its one process value. `end` is the closing phase: issued once nothing else
- *  has work, and never handed back, because the review ends with it. */
+/** The answer kinds of a phase that asks about no review item: its work is what its steps do,
+ *  so it is issued once. `hints` is handed back with an empty file, and reads the sweeps back
+ *  on that hand-back. `value` is handed back with its one process value. `end` is the closing
+ *  phase: issued once nothing else has work, and never handed back, because the review ends
+ *  with it. */
 export const ITEMLESS_ANSWERS = ["hints", "value", "end"];
 
 /** The name the restart prompt answers under (`restart` in llm-phases), which offers an
@@ -372,11 +374,10 @@ export const BUILD_OVERRIDE_VALUES = [
 /** The values the build check's SCA_BUILD_DECISION question accepts back, by id: the
  *  reviewer's one decision about a build held safe, by the verdict or by their override. The
  *  agent builds a clean lock (`allow`), or the reviewer builds it (`manual`). The agent tries
- *  to rescue a vulnerable one and build it (`rescue`), or nobody builds it
- *  (`skip-vulnerable`, recorded as `vulnerableBuildSkipped`). Each is offered only where the audit
- *  says so (its `when:`). Each id
- *  is authored once (assertScaPrompt). An answer in the reviewer's own words is none of them:
- *  it holds the build unsafe, for the reasons it gives. */
+ *  to rescue a vulnerable one and build it (`rescue`), or nobody builds it (`skip-vulnerable`,
+ *  recorded as `vulnerableBuildSkipped`). Each is offered only where the audit says so (its
+ *  `when:`). Each id is authored once (assertScaPrompt). An answer in the reviewer's own words
+ *  is none of them: it holds the build unsafe, for the reasons it gives. */
 export const BUILD_DECISION_VALUES = [
   "allow",
   "rescue",

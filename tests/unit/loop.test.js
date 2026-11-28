@@ -897,8 +897,8 @@ test("the details name the source copy, the rescued copy and the build copy", ()
 
 // LLM_BUILD_RESULT reports the agent's attempt, one wording per build result: the agent built
 // it, its build failed, its rescue failed, the reviewer skipped the build of a vulnerable lock,
-// or the reviewer held the build unsafe so nothing was built. Where the reviewer builds it (the agent was not let build, or nothing was checked)
-// the row is absent.
+// or the reviewer held the build unsafe so nothing was built. Where the reviewer builds it
+// (the agent was not let build, or nothing was checked) the row is absent.
 test("the build result is worded by what came of the agent's attempt", () => {
   const made = scaReview(tmp());
   const result = () =>

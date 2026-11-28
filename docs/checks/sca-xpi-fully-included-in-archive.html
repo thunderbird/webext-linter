@@ -34,7 +34,7 @@
       </p>
       <p>
         <strong>Two submissions look like this, and the check cannot tell them apart</strong>
-        &mdash; which is why the response gives a remedy for each rather than assuming one.
+        - which is why the response gives a remedy for each rather than assuming one.
         Either nothing was built, the shipped bytes ARE the submitted source, and the XPI on
         its own is a complete review target. Or a build ran and its <em>output</em> was
         committed beside the real source, in which case the archive is right to exist and
@@ -48,10 +48,9 @@
         since every shipped file is its subject, so the entry carries no location line.
       </p>
       <p>
-        Nothing about the build enters into it. It runs right after the Experiment
-        verdict and before the <code>package.json</code> and lock checks, so an archive
-        that is a copy of the XPI with no build at all is rejected for holding the XPI,
-        not for its missing <code>package.json</code>.
+        Nothing about the build enters into it. An archive that is a copy of the XPI
+        with no build at all is also reported for its missing <code>package.json</code>:
+        both are true of it.
       </p>
 
       <h2>Decision flow</h2>
@@ -75,8 +74,8 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The archive already holds every byte the XPI ships. The developer is asked to
-        submit just the XPI if it does not need to be built &mdash; source submissions take
-        considerably longer to review &mdash; or, if it does, to remove the build output from
+        submit just the XPI if it does not need to be built - source submissions take
+        considerably longer to review - or, if it does, to remove the build output from
         the archive and submit only the source the build runs on.
       </div>
 

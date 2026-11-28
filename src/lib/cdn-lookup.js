@@ -85,10 +85,10 @@ export function cdnUrl({ type, name, version, file }) {
  * libraryId + cdn and joins the vendored family (library). A not-popular one is marked
  * untrusted when its package name matches the bundled file's name, and discarded like a
  * miss when it does not (a copy vendored inside an unrelated package - see the header).
- * Mutates the tags in `addon.bundled.classified` and the `nonAuthored` set in
- * place, and asks the same of each WebAssembly module (`addon.bundled.wasm`), which only a
- * popular hit vouches for. Must run AFTER classifyBundled (Mozilla hashes) and BEFORE auditIdentifiedLibraries,
- * so a CDN match is OSV-audited like any other identified library.
+ * Mutates the tags in `addon.bundled.classified` and the `nonAuthored` set in place, and
+ * asks the same of each WebAssembly module (`addon.bundled.wasm`), which only a popular hit
+ * vouches for. Must run AFTER classifyBundled (Mozilla hashes) and BEFORE
+ * auditIdentifiedLibraries, so a CDN match is OSV-audited like any other identified library.
  *
  * @param {Addon} addon
  * @param {object} [opts]

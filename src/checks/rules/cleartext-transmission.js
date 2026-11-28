@@ -1,6 +1,6 @@
 // Deterministic check: data transmitted to a remote host over an unencrypted
 // connection (an http://, ws:// or ftp:// URL - the non-TLS schemes). Any data
-// sent in cleartext can be read or tampered with in transit, so it is an error
+// sent in cleartext can be read or tampered with in transit, so it is reported
 // regardless of what is sent (no payload gate).
 //
 // Scoped to overt transmission APIs (fetch and friends). A URL channel (a resource

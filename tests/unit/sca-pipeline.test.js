@@ -745,7 +745,7 @@ test("SCA e2e: an undeclared source-bundled library the CDN identifies is not re
   }
 });
 
-// The folder named is copied into sca/ as it is (copyTheSource) and never walked, and the
+// The folder named is copied into sca/ as it is (copySource) and never walked, and the
 // copy is read ONCE and shared by the review and the build review (loadSourceArchive, then
 // analyzeBuild over the same view), so it is not walked (nor its symlinks warned) twice - a
 // loadAddon(scaPackageRoot) per reader would read the root twice.

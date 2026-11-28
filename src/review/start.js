@@ -13,9 +13,10 @@
 // it is settled after the copy (src/addon/package-root.js settlePackageRoot).
 //
 // Belongs here: creating the work folder with its empty record, loading the .xpi into it, and
-// copying a named source into it. Does NOT belong here: naming the work folder (src/util/dest.js
-// defaultWorkFolder, asked by the caller), loading itself (src/addon/load.js), the folders
-// named inside the source (src/addon/package-root.js), or the review (src/pipeline.js).
+// copying a named source into it. Does NOT belong here: naming the work folder
+// (src/util/dest.js defaultWorkFolder, asked by the caller), loading itself
+// (src/addon/load.js), the folders named inside the source (src/addon/package-root.js), or the
+// review (src/pipeline.js).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -41,9 +42,8 @@ import { writeRecord } from "./record.js";
 
 /**
  * Load the .xpi: create the work folder, fresh, with an empty record in it, and extract or
- * copy the add-on into its xpi/.
- * Every review starts here, once. The folder is this run's (src/util/claims.js), so a run that
- * fails gives it back as it exits.
+ * copy the add-on into its xpi/. Every review starts here, once. The folder is this run's
+ * (src/util/claims.js), so a run that fails gives it back as it exits.
  *
  * A folder already there is refused rather than shared: it belongs to another review. Its
  * name carries the time to the millisecond (defaultWorkFolder), so that is all but impossible.
@@ -78,8 +78,9 @@ export function loadTheXpi(addonPath, work) {
 
 /**
  * Copy the source: the extracted source archive the reviewer named (--sca-extracted), whole
- * and as it is but for the content of its dot-folders, into the work folder's sca/. Symbolic links are copied as they are written:
- * one the submission points out of itself stays pointing out, for the review to report.
+ * and as it is but for the content of its dot-folders, into the work folder's sca/. Symbolic
+ * links are copied as they are written: one the submission points out of itself stays pointing
+ * out, for the review to report.
  * @param {string} work  The work folder, loaded (loadTheXpi).
  * @param {string} extracted  The folder named, absolute and real.
  * @returns {string}  The work folder's sca/, as named.

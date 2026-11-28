@@ -99,12 +99,12 @@ function parsePackageFile(buf) {
  * The SUBMISSION's own files - the frame a package file and a lock are written in.
  *
  * For a built XPI it is the artifact itself. For a source archive it is the package root
- * (--sca-package-root), keyed relative to it: the whole store where it is the extracted archive,
- * its `packageRootFiles` view (src/addon/load.js scaViews) where the archive wraps it.
- * `addon.files` is a VIEW that gives up every manifest.json, so only the store answers what
- * the submission contains. An addon with no separate store (a
- * hand-built file map) answers with its files, which is the same thing for a single-artifact
- * submission. What is read here is located in the archive by packageRootKey.
+ * (--sca-package-root), keyed relative to it: the whole store where it is the extracted
+ * archive, its `packageRootFiles` view (src/addon/load.js scaViews) where the archive wraps
+ * it. `addon.files` is a VIEW that gives up every manifest.json, so only the store answers
+ * what the submission contains. An addon with no separate store (a hand-built file map)
+ * answers with its files, which is the same thing for a single-artifact submission. What is
+ * read here is located in the archive by packageRootKey.
  * @param {?object} addon
  * @returns {?object}  The Map surface, or undefined.
  */

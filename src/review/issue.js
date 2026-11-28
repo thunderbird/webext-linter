@@ -10,10 +10,11 @@
 // Every prompt is saved as its own numbered file in the work folder (.review/prompts/, counted
 // on through the build check and the review loop) before it is printed, and its first and last
 // line name that file: an agent that cut the output short, or needs an earlier step, reads it
-// there. Both print with writeToStdout: a prompt is a whole document. What differs stays with the
-// caller: it builds the record and the lines, writes review.md first where a hand-back prompt
-// needs it, and hands the exit code to exit handling after the call. Exit handling also reads
-// whether this run issued a hand-back prompt (handbackIssued), since a run that did exits 0.
+// there. Both print with writeToStdout: a prompt is a whole document. What differs stays with
+// the caller: it builds the record and the lines, writes review.md first where a hand-back
+// prompt needs it, and hands the exit code to exit handling after the call. Exit handling also
+// reads whether this run issued a hand-back prompt (handbackIssued), since a run that did
+// exits 0.
 //
 // Belongs here: the order of the writes and the print. Does NOT belong here: what the record
 // holds (src/review/record.js), what a prompt says (src/report/format.js and the registry), or
@@ -101,10 +102,9 @@ export function issueHandbackPrompt(work, record, entries, lines, registry) {
 
 /**
  * Issue the closing prompt: review.md written from the settled review at its fixed path, the
- * record written at
- * the close (atomic), so every later hand-back is refused, then what the verdicts did - this
- * tool's note to whoever ran the command, printed before the prompt so it cannot be copied
- * along with it - and the closing prompt printed.
+ * record written at the close (atomic), so every later hand-back is refused, then what the
+ * verdicts did - this tool's note to whoever ran the command, printed before the prompt so it
+ * cannot be copied along with it - and the closing prompt printed.
  * @param {string} work  The work folder.
  * @param {import("./settle.js").SettledReview} settled
  * @param {object} record  In mode review, at the close.

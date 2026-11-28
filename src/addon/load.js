@@ -196,8 +196,8 @@ import { assertScaFolders } from "./package-root.js";
  * @property {string[]} archives  Posix paths of committed binary archives
  *   (.zip/.xpi/... anywhere in the submission), empty when none. In SCA mode the
  *   committed-build-artifact check rejects each. Recorded at load, spanning the whole
- *   --sca-extracted (before the source/experiment split), so one is caught wherever it sits. Set by
- *   loadAddon only.
+ *   --sca-extracted (before the source/experiment split), so one is caught wherever it
+ *   sits. Set by loadAddon only.
  * @property {{path: string, cause: import("../lib/enum.js").SymlinkCause}[]} symlinks  Every symbolic link a SOURCE
  *   ARCHIVE holds, posix path and what its target turned out to be. Empty when none, and
  *   always empty for an XPI, which may not link at all and is refused at load instead. The
@@ -445,7 +445,8 @@ export function locusMinter(kind) {
  *
  * Both are absolute by the time they reach here (ScaFolders), so this asks one question of
  * two real paths rather than deciding again what a relative string meant. A path that is not
- * inside the extracted folder is refused: the files map has no key for it, and a review cannot be shown to cover what sits outside the tree it was given.
+ * inside the extracted folder is refused: the files map has no key for it, and a review
+ * cannot be shown to cover what sits outside the tree it was given.
  *
  * Judged as the PLATFORM spells paths (node's `path` is posix here and win32 there), never
  * by rewriting a separator first: a backslash is a separator on Windows and an ordinary
@@ -473,9 +474,9 @@ export function extractedRelative(value, scaUsed, flag = "SCA path") {
  *
  * Every layer that asks it - the CLI guard, which turns the answer into a usage line naming
  * the flag, the loader, which turns it into an archive key, and the build check
- * (src/build-check/steps.js, ./package-root.js) - must not be able to disagree, so all ask HERE.
- * Either path may be written absolute or relative. Both are resolved first, so "inside" is
- * a fact about the filesystem rather than about spelling.
+ * (src/build-check/steps.js, ./package-root.js) - must not be able to disagree, so all ask
+ * HERE. Either path may be written absolute or relative. Both are resolved first, so
+ * "inside" is a fact about the filesystem rather than about spelling.
  * @param {string} value
  * @param {string} folder
  * @returns {?string} A posix path relative to folder ("" for that folder itself), or null.
@@ -519,8 +520,8 @@ export function hasParentSegment(value) {
  *               it, because a build script may put any file anywhere: nothing in the
  *               archive can be assumed unused, so the archive IS what the review reads and
  *               there is no narrower add-on subtree to carve out of it. An installed
- *               dependency tree is in neither: loadAddon records
- *               the directory paths for committed-node-modules and reads none of it.
+ *               dependency tree is in neither: loadAddon records the directory paths
+ *               for committed-node-modules and reads none of it.
  *   experiment  the Experiment implementation at `folders.experiments`, a folder inside the
  *               source ("approve the sca folders" holds it there). Privileged,
  *               non-WebExtension code: it is recorded here ONCE so nothing downstream has to
@@ -528,8 +529,8 @@ export function hasParentSegment(value) {
  *
  * The two are disjoint, and together they serve the code review (./store.js
  * withExperiment): the tooling is intermingled with the code, so there is no line to draw
- * between them. One pass, one set of prefixes, so no two readers can disagree about where a file
- * went.
+ * between them. One pass, one set of prefixes, so no two readers can disagree about where a
+ * file went.
  *
  * A manifest.json here is a file like any other. The archive is loaded without reading one
  * into a record (loadSourceArchive), because a pre-build template is not what Thunderbird
@@ -540,10 +541,10 @@ export function hasParentSegment(value) {
  * The source and the experiment are keyed alike whenever the Experiment sits inside the
  * add-on, so a check that must review the privileged code too reads the two as one set of files
  * (`source.experiment` carries it onto the review addon for exactly that).
- * The package root is recorded as a place in the same keyspace (`packageRootPrefix`, "" where it is
- * the extracted folder itself), with its own files keyed relative to it (`packageRootFiles`), the
- * one frame the package file and the lock are read in (src/vendor/package-file.js
- * submissionFiles, packageRootKey).
+ * The package root is recorded as a place in the same keyspace (`packageRootPrefix`, ""
+ * where it is the extracted folder itself), with its own files keyed relative to it
+ * (`packageRootFiles`), the one frame the package file and the lock are read in
+ * (src/vendor/package-file.js submissionFiles, packageRootKey).
  * @param {Addon} archive  The tree the review reads, loaded ONCE (loadSourceArchive), from
  *   `folders.used`.
  * @param {import("./package-root.js").ScaFolders} folders  The review's source folders. The
@@ -843,8 +844,8 @@ function isStoredLink(entry) {
  *   like any other, which is what a shipped add-on's folders are.
  * @returns {{store: FileStore, nodeModules: string[], archives: string[],
  *   symlinks: {path: string, cause: object}[],
- *   directories: string[], dotFolders: string[]}}  The walk's one store, plus the paths it recorded without
- *   reading. A view over it is the caller's to build (loadAddon, scaViews).
+ *   directories: string[], dotFolders: string[]}}  The walk's one store, plus the paths it
+ *   recorded without reading. A view over it is the caller's to build (loadAddon, scaViews).
  */
 function readDir(dir, kind, recordInstalledTrees) {
   const keys = [];

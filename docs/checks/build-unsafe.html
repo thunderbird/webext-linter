@@ -59,7 +59,7 @@ flowchart TD
         <strong>When it fires</strong>
         The add-on is told that its build process is not safe to run, since it fetches or
         runs code from outside the dependencies declared in <code>package.json</code> and the
-        lock file, and that the build must use only those dependencies. The reviewer's own
+        lock file, or runs a tool other than Node.js and its package manager. The reviewer&rsquo;s own
         reasons follow it, where they gave some.
       </div>
 

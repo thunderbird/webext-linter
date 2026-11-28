@@ -7,9 +7,10 @@
 // in the folder the agent's prompts name (LISTING_ROOT, src/report/format.js schemaLines),
 // so no case names them: nothing the collector saved may reach the developer.
 //
-// Every fact is null where the folder does not tell it: the collector marks a field it could
-// not read null. A missing file is never read as "the listing has none": only `info.json`
-// says that, in `files`, where "none" is written only for what the site showed it has not.
+// A fact the folder does not tell is null (noIcon false): the collector marks a field it
+// could not read null. A missing file is never read as "the listing has none": only
+// `info.json` says that, in `files`, where "none" is written only for what the site showed it
+// has not.
 //
 // Belongs here: reading `info.json`. Does NOT belong here: which
 // files of the folder are the submission (-> ./submission.js), what a check makes of the

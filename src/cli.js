@@ -802,9 +802,9 @@ async function run(argv, registry) {
 
   // --llm-auto-review works out which review an agent runs from the submission folder it is
   // given: one with only an .xpi is reviewed as --llm-review reviews that .xpi, and one with a
-  // source has it extracted by the linter and reviewed, after naming the Experiment folder where
-  // the add-on declares Experiments. Settled here, in full, before any
-  // of the flags below are read.
+  // source has it extracted by the linter and reviewed, after naming the Experiment folder
+  // where the add-on declares Experiments. Settled here, in full, before any of the flags
+  // below are read.
   if (values["llm-auto-review"]) {
     const given = SCA_FLAGS.filter((f) => values[f]);
     if (given.length) {
@@ -905,8 +905,9 @@ async function run(argv, registry) {
     );
   }
 
-  // --sca-extracted is the SCA-mode switch: the extracted source archive, all of it. --sca-package-root
-  // and --sca-experiments name folders INSIDE it, so either is meaningless on its own.
+  // --sca-extracted is the SCA-mode switch: the extracted source archive, all of it.
+  // --sca-package-root and --sca-experiments name folders INSIDE it, so either is meaningless
+  // on its own.
   const named = ["sca-package-root", "sca-experiments"].filter(
     (f) => values[f]
   );

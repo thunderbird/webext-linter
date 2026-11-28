@@ -9,7 +9,7 @@
 // deciding every provisional hold, the abort reasons (early and late apart), and review.md's
 // text. Does NOT belong here: what a reader does with the abort reasons (a plain report counts
 // both, the loop counts a late exit only once the phase that would go out is `ask` or the
-// close, src/report/loop.js), what a verdict does to an item (./../report/verdicts.js), or
+// close, src/report/loop.js), what a verdict does to an item (src/report/verdicts.js), or
 // the layout (src/report/format.js).
 
 import { orderReview } from "../report/order.js";

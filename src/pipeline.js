@@ -16,12 +16,12 @@
 //
 // Does NOT belong here: the cache defaults and behavior toggles -
 // src/config.js. The schema channel set + branch names - src/schema/fetch.js.
-// Argv parse, validation, and printing (src/cli.js and
-// src/report/format.js). Each stage's own work - add-on load
-// (src/addon/load.js), vendor resolution/verification (src/vendor/*), schema
-// fetch/load/index (src/schema/*), check orchestration and run context
-// (src/checks/registry.js and src/checks/context.js), and all user-facing text
-// (src/checks/registry.js plus src/report/responses.js).
+// Argv parse, validation, and printing (src/cli.js and src/report/format.js).
+// Each stage's own work - add-on load (src/addon/load.js), vendor
+// resolution/verification (src/vendor/*), schema fetch/load/index
+// (src/schema/*), check orchestration and run context (src/checks/registry.js
+// and src/checks/context.js), and all user-facing text (src/checks/registry.js
+// plus src/report/responses.js).
 
 import { ARTIFACT_XPI, artifactRoots } from "./lib/artifacts.js";
 import fs from "node:fs";
@@ -169,8 +169,8 @@ export const SETUP_STEPS = Object.freeze([
  * @property {string} workFolder  The review's work folder, absolute: every file this review,
  *   or an agent it instructs, creates lives there under a bare name (src/util/dest.js
  *   workPaths). REQUIRED, and not defaulted here: the front-end names it (beside the add-on,
- *   src/util/dest.js defaultWorkFolder), and a caller that forgot would otherwise put a review somewhere
- *   nobody chose. The load created it and put the add-on's copy in its xpi/
+ *   src/util/dest.js defaultWorkFolder), and a caller that forgot would otherwise put a review
+ *   somewhere nobody chose. The load created it and put the add-on's copy in its xpi/
  *   (src/review/start.js loadTheXpi). Nothing already in it is overwritten.
  * @property {string} [schemaCache]
  * @property {string} [workCache]  The folder the run keeps its cache in, absolute, when it
@@ -189,17 +189,16 @@ export const SETUP_STEPS = Object.freeze([
  *   (--warnings-as-errors): the band the registry hands out IS an error, so the report,
  *   the tally, the early exit and the exit code all follow (src/checks/registry.js
  *   bandUnder). Off by default.
- * @property {import("./addon/package-root.js").ScaFolders} [scaFolders]  SCA mode: the
- *   source copy in the work folder, the tree the review reads (that copy or a build check's
- *   rescued copy) and the folders inside it, the package root, where package.json and the
- *   lock are read and the declared dependencies audited, and the Experiment implementation
- *   folder, there exactly when the add-on declares Experiments. Copied there and settled
- *   before the review (src/review/start.js copySource, src/addon/package-root.js
- *   settlePackageRoot) or left there by a build check, and read where it is. The Experiment
- *   folder's privileged files are
- *   excluded from the WebExtension code checks. The positional XPI is the shipped artifact the
- *   manifest.json, experiments and file-completeness (`input: xpi`) checks run against
- *   (buildXpiCtx, src/checks/context.js).
+ * @property {import("./addon/package-root.js").ScaFolders} [scaFolders]  SCA mode: the source
+ *   copy in the work folder, the tree the review reads (that copy or a build check's rescued
+ *   copy) and the folders inside it, the package root, where package.json and the lock are
+ *   read and the declared dependencies audited, and the Experiment implementation folder,
+ *   there exactly when the add-on declares Experiments. Copied there and settled before the
+ *   review (src/review/start.js copySource, src/addon/package-root.js settlePackageRoot) or
+ *   left there by a build check, and read where it is. The Experiment folder's privileged
+ *   files are excluded from the WebExtension code checks. The positional XPI is the shipped
+ *   artifact the manifest.json, experiments and file-completeness (`input: xpi`) checks run
+ *   against (buildXpiCtx, src/checks/context.js).
  * @property {?{from: string, to: string}} [scaMoved]  The package root named, and the one it
  *   was settled to below it, both relative to the work folder's `sca/`, there only when it
  *   moved, so the run can say so.
@@ -236,9 +235,8 @@ export const SETUP_STEPS = Object.freeze([
 /**
  * What populateCtx makes and every run of the checks reads: the registry under the run's band
  * policy, what the shipped add-on declares, its Experiment verdict, the source archive in a
- * source review, the review schema and
- * the stamps meta publishes for it, the meta built in Setup, the review's mode, and the
- * contexts each check is routed to (routeCtx).
+ * source review, the review schema and the stamps meta publishes for it, the meta built in
+ * Setup, the review's mode, and the contexts each check is routed to (routeCtx).
  * @typedef {object} ReviewContext
  * @property {import("./checks/registry.js").Registry} registry
  * @property {?import("./addon/listing.js").Listing} listing  What the add-on's ATN listing
@@ -666,9 +664,10 @@ export function reportReview(settled, preSweep, format, registry) {
  */
 export async function populateCtx(opts, work, build, listingFolder = null) {
   const { addonPath } = opts;
-  // `addonPath` IS the shipped add-on's path, absolute, and the single value the run has
-  // for "which add-on": what the report names, and where the work folder and its files go. An Addon carries no path of its own
-  // (src/addon/load.js), and nothing here resolves one - the arg-array reader did.
+  // `addonPath` IS the shipped add-on's path, absolute, and the single value the run has for
+  // "which add-on": what the report names, and where the work folder and its files go. An
+  // Addon carries no path of its own (src/addon/load.js), and nothing here resolves one - the
+  // arg-array reader did.
   // SCA (source code archive) mode is on when --sca-extracted is set, and the whole extracted
   // archive is the review source. It splits the review across TWO add-on artifacts with a fixed
   // ROLE each, resolved here ONCE so nothing downstream re-branches on the mode:
@@ -692,8 +691,8 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
   // and the tooling are one set of files, which is what the build checks want.
   //
   // The review mode is DERIVED from one fact below and assigned nowhere, so it cannot drift
-  // from the steps that ran: a source archive (--sca-extracted) makes it a source code review. Every reader - the
-  // steps, the ctx builders, the report - reads that one derivation.
+  // from the steps that ran: a source archive (--sca-extracted) makes it a source code review.
+  // Every reader - the steps, the ctx builders, the report - reads that one derivation.
   // The parsed registry, threaded from main() (or loaded once here when a caller
   // such as the test harness invokes the pipeline directly), read under THIS run's band
   // policy. Applied here rather than at either construction site, so a caller that hands one
@@ -830,15 +829,14 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
     },
 
     // Classify every Experiment add-on against the upstream drafts
-    // (github.com/thunderbird/webext-experiments), regardless of
-    // --allow-experiments: a bundled experiment whose name matches a known draft
-    // MUST be the unmodified upstream copy, which experiment-modified enforces.
-    // The verdict (experimentVerdict) is read from the review's own xpi/. It fetches the
-    // allow-list only
-    // when a group actually bundles files (a bare experiment_apis declaration stays
-    // offline -> unsupported, and the step's line is the only sign of it), and a fetch
-    // failure throws so the run hard-exits (2) rather than letting a missing allow-list
-    // masquerade as a verdict - we cannot verify identity without it.
+    // (github.com/thunderbird/webext-experiments), regardless of --allow-experiments: a
+    // bundled experiment whose name matches a known draft MUST be the unmodified
+    // upstream copy, which experiment-modified enforces. The verdict
+    // (experimentVerdict) is read from the review's own xpi/. It fetches the allow-list
+    // only when a group actually bundles files (a bare experiment_apis declaration
+    // stays offline -> unsupported, and the step's line is the only sign of it), and a
+    // fetch failure throws so the run hard-exits (2) rather than letting a missing
+    // allow-list masquerade as a verdict - we cannot verify identity without it.
     //
     // The verdict is the one reader of --allow-experiments. Without it, an unsupported
     // experiment is rejected, and the review's first check, experiment-not-allowed, reports
@@ -860,13 +858,14 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
               .verification;
     },
 
-    // An Experiment's declared APIs are part of its platform - a rejected one's too, whose
-    // review experiment-not-allowed stops first: register each namespace it adds, with the members its own schema declares, so the developer's
-    // calls into them (e.g. browser.calendar.*) resolve instead of tripping unknown-api
-    // - and a call to a member the schema does NOT declare still does, because it
-    // reaches nothing at run time. A namespace whose schema could not be read registers
-    // opaque. From the XPI (in SCA the experiment schema/scripts live in the built XPI,
-    // so the manifest.json's paths resolve there).
+    // An Experiment's declared APIs are part of its platform - a rejected one's too,
+    // whose review experiment-not-allowed stops first: register each namespace it adds,
+    // with the members its own schema declares, so the developer's calls into them (e.g.
+    // browser.calendar.*) resolve instead of tripping unknown-api - and a call to a
+    // member the schema does NOT declare still does, because it reaches nothing at run
+    // time. A namespace whose schema could not be read registers opaque. From the XPI (in
+    // SCA the experiment schema/scripts live in the built XPI, so the manifest.json's
+    // paths resolve there).
     "experiment-schema": () => {
       schema.registerExperimentApis(
         experimentApiMembers(webExtManifestRecord?.json, xpiAddon.files)

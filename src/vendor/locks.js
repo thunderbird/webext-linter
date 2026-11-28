@@ -1251,8 +1251,8 @@ export function localInstalls(addon) {
   const out = [];
   const judge = (token, name, spec, baseDir, target) => {
     // A path in the lock is relative to the package root's own importer, and the folders the
-    // loader saw are keyed from the extracted archive, so it is resolved from where the package
-    // root sits in it: a workspace sibling beside the package root is a folder the
+    // loader saw are keyed from the extracted archive, so it is resolved from where the
+    // package root sits in it: a workspace sibling beside the package root is a folder the
     // submission holds.
     const from = baseDir
       ? packageRootKey(addon, baseDir)

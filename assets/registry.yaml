@@ -6,13 +6,13 @@
 # mode - `response-for-xpi` and `response-for-sca`, both of them, and no `response`. The
 # two forms are exclusive (assertResponse refuses a mix), and the per-mode pair is for a
 # check whose ADVICE differs by submission: what an XPI submission can be asked to fix is
-# not what a source code submission can. The mode is the review's (--sca-extracted or not), and it
-# changes nothing but this text.
+# not what a source code submission can. The mode is the review's (a source review or not), and
+# it changes nothing but this text.
 #
 # The check-bearing sections below ARE the phases: a check's phase IS the section it
 # lives in, so no entry declares one. The orchestrator (runChecks) knows this closed set
 # and looks up the phase it runs: deterministic. A section it never asks for is inert, so
-# every other top-level section here (permission-prompts, manual-checks, messages, ...) is
+# every other top-level section here (permission-prompts, manual-checks, llm-phases, ...) is
 # simply not a phase.
 
 deterministic-phase:
@@ -1952,9 +1952,9 @@ deterministic-phase:
 # other review - a manual-checks twin of each (`<check>-manual`, `when: NOT listing`) puts the
 # question to the reviewer, who looks at the live listing page. missing-payment-disclosure
 # splits on its own fact instead (`listing-payment-known`): a listing that does not record its
-# payment flag leaves the agent nothing to act on, so its twin asks there too. Findings are facts read off
-# the listing, so there is nothing for the agent to verify. No ask-hint and no default-note:
-# the agent answers with a verdict alone.
+# payment flag leaves the agent nothing to act on, so its twin asks there too. A finding is a
+# fact read off the listing or the agent's own verdict, so verify has nothing to audit. No
+# ask-hint and no default-note: the agent answers with a verdict alone.
 
 # The listing should have an English version: no English language among the listing's is
 # reported, and otherwise the agent judges it.
@@ -2025,7 +2025,7 @@ deterministic-phase:
   instructions-for-human: |-
     Test the add-on’s functionality in a test profile. Verify whether the
     add-on’s main function requires a subscription, a licence or another form
-    of payment, upfront or once a free trial ends, but the "needs payment" flag
+    of payment, upfront or once a free trial ends, but the "requires payment" flag
     on the add-on’s ATN listing page is not enabled. A paid optional feature
     does not count.
   response: |-
@@ -2250,8 +2250,8 @@ deterministic-phase:
 # Deterministic check: user-facing text hardcoded in a non-English language when
 # the add-on ships no English _locales. franc detects the language over the HTML
 # visible text and the manifest.json name/description (see the check). A confident
-# non-English result is the finding. Too little or ambiguous text routes to
-# manual review via `instructions`.
+# non-English result is the finding. Too little or ambiguous text is raised as a
+# case (`instructions-for-llm`, `instructions-for-human`).
 - title: Missing English localization
   severity: warning
   check: missing-english-localization
@@ -2300,8 +2300,8 @@ deterministic-phase:
     The following file(s) are obfuscated. Extensions using obfuscated code are not permitted, regardless of whether they are hosted on addons.thunderbird.net (ATN) or not. Extensions using obfuscated code are in violation of our Add-on Policy and are subject to being blocked. The archive must carry these files readable. A build may minify what the XPI ships, but obfuscated code is not permitted in either.
 
 # Checks whose scan finds cases it cannot settle: those escalate to a person
-# instead of becoming a finding, and the entry's `instructions` is what the
-# reviewer is shown for each one.
+# instead of becoming a finding, and the entry's `instructions-for-human` is what
+# the reviewer is shown for each one.
 
 # functions/events added after the declared strict_min_version. Every such call
 # escalates (strict-min-version-api.js emits no finding of its own): which
@@ -2564,8 +2564,8 @@ deterministic-phase:
     the user or composed and sent by the add-on (body, subject, recipients,
     headers, attachments), or onto the clipboard, and every rule above holds
     otherwise, answer "ask": text can carry content the user does not see,
-    so a reviewer looks at it. Replace "askHint" with where the output goes
-    and whether the user sees it before it is sent.
+    so a reviewer looks at it. Say in "askHint" where the output goes and
+    whether the user sees it before it is sent.
     Do not read or disassemble the module's bytes, because a module is judged
     by what it is given and what is done with what it returns.
   instructions-for-human: |-
@@ -2603,8 +2603,7 @@ deterministic-phase:
   input: source
   settle-verbs: [reported, cleared, ask]
   # The agent's `ask` says where the module's output goes, which the reviewer reads on the
-  # case's location line, after where its bytes come
-  # from and what it is given.
+  # case's location line, after where its bytes come from and what it is given.
   ask-hint: true
   review-late-exit: unreviewable-code
   instructions-for-llm: |-
@@ -2617,8 +2616,8 @@ deterministic-phase:
     it if they are one of the module files "hint" names, because that file is
     judged on its own, or, in a source review, a module the release build
     makes, because its source is reviewed. Clear it also if they come from a
-    remote host: that is remote code, which the remote-code check judges at
-    the same location. Where the module is compiled here
+    remote host: that is remote code, which the remote-resources check judges
+    at the same location. Where the module is compiled here
     and instantiated elsewhere, follow it to every place it is instantiated,
     and judge the import object there.
 
@@ -2653,8 +2652,8 @@ deterministic-phase:
     the user or composed and sent by the add-on (body, subject, recipients,
     headers, attachments), or onto the clipboard, and every rule above holds
     otherwise, answer "ask": text can carry content the user does not see,
-    so a reviewer looks at it. Replace "askHint" with where the output goes
-    and whether the user sees it before it is sent.
+    so a reviewer looks at it. Say in "askHint" where the output goes and
+    whether the user sees it before it is sent.
     Do not clear it because the bytes look harmless, because a module is
     judged by what it is given and what is done with what it returns.
   instructions-for-human: |-
@@ -2732,7 +2731,7 @@ deterministic-phase:
 # scans nothing: it exists to carry the blind spot. Its `sweep-instruction` is what the
 # report lists for a reviewer covering that by hand, and what an agent sweeps for when one
 # is reviewing. A hint the sweep returns becomes a case of this check, screened against
-# the LLM text and handed to the reviewer if it survives - which is why it offers `ask`
+# its `instructions-for-llm` and handed to the reviewer if it survives - which is why it offers `ask`
 # and not `reported`: whether shipped content breaches the policy is a person's ruling.
 - title: Check the package for unacceptable content
   severity: error
@@ -2936,8 +2935,8 @@ manual-checks:
   severity: error
   instructions: |-
     Judge whether the add-on targets a limited or non-public audience (for
-    example an internal, single-organization, or test-only add-on) and should
-    better self-hosted than publicly listed on ATN.
+    example an internal, single-organization, or test-only add-on) and would
+    be better self-hosted than publicly listed on ATN.
   response: |-
     Due to its limited or non-public audience, this add-on is not suitable for listing on ATN (addons.thunderbird.net). Please consider self-hosting and distributing it yourself.
 
@@ -2993,7 +2992,7 @@ manual-checks:
   instructions: |-
     Test the add-on’s functionality in a test profile. Verify whether the
     add-on’s main function requires a subscription, a licence or another form
-    of payment, upfront or once a free trial ends, but the "needs payment" flag
+    of payment, upfront or once a free trial ends, but the "requires payment" flag
     on the add-on’s ATN listing page is not enabled. A paid optional feature
     does not count.
   response: |-
@@ -3181,12 +3180,13 @@ review-early-exit:
 # ends there and nothing is asked: the review's build-review question takes its place. Otherwise
 # the linter audits the package root's lock (src/build-check/audit.js). A lock it cannot read in
 # full, or one with a declared dependency nobody can review, ends the build check with nothing
-# built and nothing asked. The reviewer then reads the Build Review Details and makes the one
-# decision about the build, alone (`decision`), unless the agent-builds test switch answered it
-# up front: after a safe verdict, let the agent build or build it themselves, after an unsafe
-# one, build nothing or let the agent build anyhow, and after either, override the verdict with
-# reasons of their own why building is unsafe. Unless the agent may build, the build check ends.
-# Allowed, the audit's result decides. A clean lock is BUILT by the reader in the work folder's
+# built and nothing asked. The reviewer then reads the Build Review Details. After an unsafe
+# verdict they first say whether to override it (`override-unsafe`): skipping builds nothing,
+# and the build check ends. A safe verdict, or an overridden one, leads to the one decision
+# about the build, alone (`decision`): for a clean lock, let the agent build or build it
+# themselves, for a vulnerable one, let the agent rescue it or build nothing, and either way,
+# hold the build unsafe with reasons of their own. Unless the agent may build, the build check
+# ends. Allowed, the audit's result decides. A clean lock is BUILT by the reader in the work folder's
 # build/, which the linter fills with a copy of the whole sca/ (`build`). Where the lock
 # installs a package with a known high or critical advisory, the linter copies the whole sca/
 # into the work folder's rescued/, and the reader RESCUES the copy in one loop (`rescue`): it
@@ -3203,8 +3203,9 @@ review-early-exit:
 # and the Submission values for an add-on with Experiments, `analyze` by the run that derived
 # SCA_PACKAGE_ROOT (or first, with the intro, by --llm-auto-review for an add-on without
 # Experiments and by --llm-review given --sca-extracted), with SCA_SOURCE, SCA_PACKAGE_ROOT,
-# SCA_BUILD_REPORT and ANSWERS, `decision` by the run that read the verdict and audited the
-# lock, with ANSWERS and the Build Review Details ({{buildDetails}}), `build` by the run that
+# SCA_BUILD_REPORT and ANSWERS, `override-unsafe` by the run that read an unsafe verdict and
+# audited the lock, and `decision` by that run after a safe verdict or by the run that read the
+# override, both with ANSWERS and the Build Review Details ({{buildDetails}}), `build` by the run that
 # read the reviewer's decision on a clean lock, with SCA_PACKAGE_ROOT, LLM_BUILD_ROOT
 # (SCA_PACKAGE_ROOT's place in build/) and SCA_BUILD_REPORT, and `rescue` by the run that made
 # the rescued copy, with the copy's package root as RESCUE_ROOT, LLM_BUILD_ROOT and
@@ -3249,7 +3250,7 @@ llm-sca-review-prompt:
     - text: |-
         Find everything the release build reaches for outside the declared dependencies, in the files it actually runs or reads, and in no other: a script, target or hook the release build never reaches is not part of it, whatever it holds. What to look for: a download (curl, wget, a raw URL), a git clone that is not pinned, a CDN, an install hook that downloads or runs code from outside the declared dependencies, or a step whose source is not in the tree. A release build may use Node.js, its package manager and the dependencies the lock pins (a compiler among them), and nothing else. The shell commands a package.json script runs belong to the package manager. A step that runs any other tool (make, python, a shell script file, a compiler the lock does not install) is an issue too, one issue per such step.
 
-        Open ANSWERS, given above. Answer its entry whose "index" is SCA_BUILD_SAFETY_ISSUES with a list holding one entry for each thing you found, and an empty list, [], where you found nothing. An entry names the absolute path of the "file" it is in, inside SCA_SOURCE, the "line" it sits on, left out where it sits on none, and a "hint" of at most {{maxHint}} characters saying what it does. Count it from that file's own first line, reading the file on its own or counting yourself. Do not take it from output that numbers several files in one run, because that count runs on from one file into the next. Nothing else: no verdict, which the linter reads off the list. An entry reads:
+        Open ANSWERS, given above. Answer its entry whose "index" is SCA_BUILD_SAFETY_ISSUES with a list holding one entry for each thing you found, and an empty list, [], where you found nothing. An entry names the absolute path of the "file" it is in, inside SCA_SOURCE, the "line" it sits on, left out where it sits on none, and a "hint" of at most {{maxHint}} characters saying what it does. Count the line from that file's own first line, reading the file on its own or counting yourself. Do not take it from output that numbers several files in one run, because that count runs on from one file into the next. Nothing else: no verdict, which the linter reads off the list. An entry reads:
 
         {{issueShape}}
 
@@ -3261,11 +3262,11 @@ llm-sca-review-prompt:
     - text: |-
         That run checks the source and prints the next prompt. Follow it from there - this one is done.
   # Printed after the build analysis and the audit of the lock where the verdict is unsafe,
-  # unless the agent-builds test switch answered for the reviewer, a build-guard check is
-  # switched off, or the audit found nothing the agent may build. The Build Review Details end
-  # the agent's turn, as at `decision`, and the question is put once the reviewer has replied.
-  # It takes one of its two labels and nothing else: it is only whether the verdict is
-  # overridden, and reasons of the reviewer's own are given at `decision`.
+  # unless a build-guard check is switched off or the audit found nothing the agent may
+  # build. The Build Review Details end the agent's turn, as at `decision`, and the question
+  # is put once the reviewer has replied. It takes one of its two labels and nothing else: it
+  # is only whether the verdict is overridden, and reasons of the reviewer's own are given at
+  # `decision`.
   override-unsafe:
     - text: |-
         Give the reviewer this block under a "Build review details" heading, exactly as it is written here, as the last thing you write this turn. Then end your turn, and put no question to them in it. Go on with the next step only once the reviewer has replied: what they reply does not matter.
@@ -3282,11 +3283,10 @@ llm-sca-review-prompt:
     - text: |-
         That run reads the answer and prints the next prompt. Follow it from there - this one is done.
   # Printed after the build analysis and the audit of the lock where the verdict is safe, or
-  # after the reviewer overrode an unsafe one at `override-unsafe`, unless the agent-builds
-  # test switch answered its question up front, a build-guard check is switched off, or the
-  # audit found nothing the agent may build. The Build Review Details end the agent's turn, as
-  # a turn-ending pass of the review loop does, and the question is put once the reviewer has
-  # replied. After an override they were shown at `override-unsafe` already, so the first step
+  # after the reviewer overrode an unsafe one at `override-unsafe`, unless a build-guard check
+  # is switched off or the audit found nothing the agent may build. The Build Review Details
+  # end the agent's turn, as a turn-ending pass of the review loop does, and the question is
+  # put once the reviewer has replied. After an override they were shown at `override-unsafe` already, so the first step
   # is left out (`build-overridden`).
   decision:
     - when: NOT build-overridden
@@ -3431,7 +3431,7 @@ llm-sca-review-prompt:
 # The REVIEW LOOP's prompts: what --llm-review prints, and what each --llm-handback run
 # prints back, until the review is settled. One phase is handed out per pass.
 #
-# Five layers assemble a pass, and only the middle three are authored here per phase:
+# Six layers assemble a pass, and only INTRO and STEPS are authored here per phase:
 #
 #   PREAMBLE     on the first prompt only, and not where that prompt is already the closing
 #                one (its parts' `when:`): what is about to happen, and nothing
@@ -3445,15 +3445,15 @@ llm-sca-review-prompt:
 #   STEPS        per phase, numbered over what survives its `when:` condition, exactly
 #                as llm-sca-review-prompt's step lists do. No step numbers itself. A
 #                condition is AND / OR / NOT over the facts REVIEW_PROMPT_FACTS names - the
-#                flags given, `aborted`, `sca`, `build-guarded`, `build-checked`, `sweep-<artifact>`,
-#                `first`, `spawned`, `decided`, `closing`, `unbuildable`, and
-#                the build result: `agent-built`, `agent-build-failed`, `rescue-failed`,
-#                `rescue-mismatch`, `build-unsafe` or `self-build` - and over the process
-#                values recorded so
+#                flags given, `aborted`, `sca`, `build-guarded`, `build-checked`,
+#                `sweep-<artifact>`, `first`, `spawned`, `decided`, `review-url`, `closing`,
+#                `unbuildable`, and the build result: `agent-built`, `agent-build-failed`,
+#                `rescue-failed`, `rescue-mismatch`, `vulnerable-build-skipped`,
+#                `build-unsafe` or `self-build` - and over the process values recorded so
 #                far, read with value(phase, id) (src/checks/condition.js).
 #   HANDOVER     ONE text, appended by the linter as the last numbered step of every phase
-#                but `close`, which nothing is handed back after. Not
-#                one per phase and not one per slot: every entry in every phase carries
+#                but `close`, which nothing is handed back after. Not one per phase and not
+#                one per slot: every entry in every phase carries
 #                "answer": null, so the agent learns the file once and never relearns it.
 #                What an answer IS - a verb, a reviewer's words - the phase's own step
 #                already has to say. It also covers the phase that lists NO entry, because
@@ -3471,17 +3471,16 @@ llm-sca-review-prompt:
 # Placeholders the linter fills: {{review}} the review file, {{command}} the hand-back,
 # {{summary}} the file the summary report is written to, {{xpiRoot}} the extracted XPI,
 # {{scaRoot}} the folder the source is read in, which [SCA] paths are relative to,
-# {{maxHint}} the longest hint an agent writes,
-# {{sweepXpi}} and {{sweepSca}} the sweep request for each tree - one sweep agent's whole
-# brief, so the step
-# that starts it relays nothing else - {{sweepXpiAnswers}} and {{sweepScaAnswers}} the
-# file each sweep's reply is written to, {{details}} the Review
-# Details block, {{buildDetails}} the Build Review Details block, {{tally}} the closing
-# summary, {{maxNote}} the longest answer in a reviewer's own words, {{readingRule}} how the
-# add-on's files are read, and {{schema}} - what
-# a verdict is judged against, printed by the phases
-# that judge and by no other. The artifacts are NOT named here: each entry carries its own resolved paths
-# (src/report/handback.js), so nothing is left for the agent to join. A path is printed by
+# {{maxHint}} the longest hint an agent writes, {{sweepXpi}} and {{sweepSca}} the sweep
+# request for each tree - one sweep agent's whole brief, so the step that starts it relays
+# nothing else - {{sweepXpiAnswers}} and {{sweepScaAnswers}} the file each sweep's reply is
+# written to, {{details}} the Review Details block, {{buildDetails}} the Build Review Details
+# block, {{tally}} the closing summary, {{maxNote}} the longest answer in a reviewer's own
+# words, {{readingRule}} how the add-on's files are read, {{proseStyle}} how an agent writes
+# its own prose, {{reviewLink}} the review-link lines, and {{schema}} - what a verdict is
+# judged against, printed by the phases that judge and by no other. The artifacts are NOT
+# named here: each entry carries its own resolved paths (src/report/handback.js), so nothing
+# is left for the agent to join. A path is printed by
 # the thing that needs it, which is why the preamble names none of them: it is too early,
 # and a value with no step behind it reads as an assignment.
 llm-phases:
@@ -3557,9 +3556,6 @@ llm-phases:
     rescue-mismatch: "not reviewed as rescued: its build does not reproduce the XPI"
     vulnerable-build-skipped: "not built: skipped for known vulnerabilities"
     build-unsafe: "not built: unsafe"
-  # Refused: the agent handed back a file that is not what the pass asked for. The prompt is
-  # NOT re-printed - the agent still has it, and re-issuing the same text against the same
-  # input invites a loop. "{{problem}}" names what is wrong, exactly.
   # The first and last line of every prompt either half of a review prints, build check steps
   # included (src/review/issue.js): each prompt is also saved as its own numbered file, and
   # these name it, so an agent that cut the output short, or needs an earlier step, reads it
@@ -3577,6 +3573,9 @@ llm-phases:
   review-link: |-
     Continue the review on addons.thunderbird.net:
     [{{url}}]({{url}})
+  # Refused: the agent handed back a file that is not what the pass asked for. The prompt is
+  # NOT re-printed - the agent still has it, and re-issuing the same text against the same
+  # input invites a loop. "{{problem}}" names what is wrong, exactly.
   refused: |-
     The hand-back was refused: {{problem}}. You still have the prompt you were following. Read it again carefully, redo that pass, and run its command exactly as written. If it fails a second time, abort the review and say why.
   # The RESTART prompt, issued in place of the closing prompt where the review would close
@@ -3856,8 +3855,8 @@ llm-phases:
     # Puts to the reviewer the files of a source archive the review does not count as reviewed
     # that the add-on is built from: the unreviewed-source cases the agent sent on from `settle`
     # (`sent-on-to: read-source`). Issued only while such a case is open, before `ask`. The
-    # reviewer's words, as in `ask`: the check's own two
-    # choices, or words of their own. Not `ends-turn`: it shows no details block.
+    # reviewer's words, as in `ask`: the check's own two choices, or words of their own. Not
+    # `ends-turn`: it shows no details block.
     - name: read-source
       answer: words
       verbs: []

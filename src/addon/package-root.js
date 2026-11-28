@@ -8,13 +8,13 @@
 // that rule - it runs before it. The review itself reads the whole extracted archive.
 //
 // It exists because the package root is NAMED by someone who has not looked inside yet. A
-// source archive is extracted by whoever extracts it for the review, into a destination this tool
-// worked out by path math alone, and an archive that carries its contents in one directory of
-// its own leaves the build files one level below that destination. The review then reads a
-// package root holding nothing, reports a build it cannot reproduce, and never audits the
-// dependency tree sitting just below it - a submission with critical advisories reviewed as
-// though it declared none. So the package root a reviewer names is a HINT, and the
-// Experiment folder is taken as it is named.
+// source archive is extracted by whoever extracts it for the review, into a destination this
+// tool worked out by path math alone, and an archive that carries its contents in one
+// directory of its own leaves the build files one level below that destination. The review
+// then reads a package root holding nothing, reports a build it cannot reproduce, and never
+// audits the dependency tree sitting just below it - a submission with critical advisories
+// reviewed as though it declared none. So the package root a reviewer names is a HINT, and
+// the Experiment folder is taken as it is named.
 //
 // DOWN ONLY. The folder ABOVE the source is the reviewer's submission folder, holding the
 // .xpi and the archive itself, and nothing there was submitted as source: a package root found
@@ -177,8 +177,8 @@ function packageRootBelow(root) {
     if (subs.length !== 1) {
       // A fork, or nowhere left to go. One package file among them is the build, several are
       // decided by the lock beside it - that is the pair an install reads, and what tells a
-      // wrapper from a `tools/` or `examples/` folder carrying a package file of its own. Anything
-      // still ambiguous is not guessed at.
+      // wrapper from a `tools/` or `examples/` folder carrying a package file of its own.
+      // Anything still ambiguous is not guessed at.
       const found = subs.filter(hasPackageFile);
       const narrowed = found.length > 1 ? found.filter(hasLock) : found;
       return narrowed.length === 1 ? narrowed[0] : null;

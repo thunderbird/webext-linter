@@ -143,10 +143,10 @@ function walkOrder(settled) {
  * What came of the build, as the one BUILD_RESULT_FACTS name that holds: the agent's build
  * as the build check recorded it (`agent-built`, `agent-build-failed`, `rescue-failed`,
  * `rescue-mismatch`), else a vulnerable lock's build the reviewer skipped
- * (`vulnerable-build-skipped`), which nobody builds, else
- * a build the reviewer held unsafe in the build check (`build-unsafe`), which nothing builds,
- * else a build the reviewer makes (`self-build`): the agent was not let build, or nothing was
- * checked. Read off the build results the record's permanent part holds (`build`).
+ * (`vulnerable-build-skipped`), which nobody builds, else a build the reviewer held unsafe in
+ * the build check (`build-unsafe`), which nothing builds, else a build the reviewer makes
+ * (`self-build`): the agent was not let build, or nothing was checked. Read off the build
+ * results the record's permanent part holds (`build`).
  * @param {object} record
  * @returns {string}
  */
@@ -172,8 +172,8 @@ export function buildResultFact(record) {
 
 /**
  * Whether the phase that starts the review's own agents - the report agent and the sweep
- * agents - went out. A review that never issued it started none of them, and so
- * has none of their files to wait for or to name.
+ * agents - went out. A review that never issued it started none of them, and so has none of
+ * their files to wait for or to name.
  * @param {object} state
  * @returns {boolean}
  */
@@ -286,10 +286,10 @@ function reviewBody(review, start, record) {
   const skip = opts.llmSkip ?? [];
   const meta = { ...review.report.meta };
   // Where the prompt's reader writes the summary report, and where it writes the build
-  // report: both sit in the review's work folder, and this tool writes
-  // neither. A path printed for a file nobody is asked to write would be an instruction with
-  // no step behind it, so the summary report is not named under --llm-skip-summary, and the
-  // build report not in a review that is not a source code one.
+  // report: both sit in the review's work folder, and this tool writes neither. A path
+  // printed for a file nobody is asked to write would be an instruction with no step behind
+  // it, so the summary report is not named under --llm-skip-summary, and the build report
+  // not in a review that is not a source code one.
   const summaryPath = skip.includes("llm-skip-summary") ? null : work.summary;
   const buildPath = sca ? work.build : null;
   meta.prompting = true;
@@ -834,7 +834,7 @@ function recordVerdicts(state, answers, hints = new Map()) {
   );
   for (const [ref, value] of answers) {
     if (value === VERB.ask) {
-      // Not settled: moved. The case itself carries where it is asked now (phaseOf). A case
+      // Not settled: moved. The case itself carries the phase it is asked in (phaseOf). A case
       // sent on for the first time goes to the phase its check names (`sent-on-to`), else
       // to `ask`. One already sent on goes to `ask`, so no phase sends a case back to itself.
       const item = stored.get(ref);

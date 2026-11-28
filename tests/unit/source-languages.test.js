@@ -28,9 +28,8 @@ function source(files) {
   return { files: map, store: map, at: locusMinter(ARTIFACT_SCA) };
 }
 
-// Every media type the old suffix list named is told by its magic bytes instead. A type
-// file-type cannot name would be reviewed as unknown, so this is the proof the content test
-// covers what the list did.
+// Every media sample is told by its magic bytes. A type file-type cannot name would be
+// reviewed as unknown, so this proves the content test covers each one.
 test("every media sample is no code, by its content type", async () => {
   const files = Object.fromEntries(
     fs

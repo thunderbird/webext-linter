@@ -3651,7 +3651,7 @@ test("unused-permission escalates unlimitedStorage (gates no API)", async () => 
     apiUsages: [],
   };
   const out = await unusedPermissionProducer.run(withManifest(ctx));
-  // Both escalate now. Nothing is hand-exempt.
+  // Both escalate. Nothing is hand-exempt.
   assert.deepEqual(
     out.escalations.map((e) => e.item),
     ["unlimitedStorage", "tabs"]
@@ -6676,8 +6676,8 @@ test("background-module flags module syntax without type: module", async () => {
 });
 
 // unrecognized-file-type: the backstop for the JS suffix list. reachability's
-// manifest.json walk and <script> walk record any LIVE referenced packaged file whose suffix is
-// not in RECOGNIZED_EXTS (a file the browser loads but no check could classify). The check
+// manifest.json walk and <script> walk record any LIVE referenced packaged file of no kind
+// fileKind knows (a file the browser loads but no check could classify). The check
 // reports them. input: xpi. A helper builds a routed-to-the-artifact ctx with reachability
 // inputs (files + shipped manifest.json + parsed sources).
 // A real image and a real font, as their magic bytes name them: reachability tells media by
@@ -6722,7 +6722,7 @@ test("unrecognized-file-type flags a manifest-declared script with an unknown su
   assert.deepEqual(await urtFiles(ctx), ["bg.weird"]);
 });
 
-// The <script> walk classifies against JS_EXTENSIONS, not RECOGNIZED_EXTS: a <script src>
+// The <script> walk classifies against JS_EXTENSIONS, not by fileKind: a <script src>
 // loads its target AS CODE whatever the extension, so BOTH an unrecognized suffix (.weird)
 // and a recognized-but-non-JS suffix (.txt executed as a script) are flagged - the latter is
 // exactly the evasion of hiding JS behind a resource extension.

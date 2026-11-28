@@ -38,9 +38,9 @@ import { withExperiment } from "../addon/store.js";
  * @property {{file: string, line: number, column: number, api: string, imports: ?string,
  *   compiles: boolean, bytes: ?object, modules: string[], authored: boolean}[]} places
  *   Each place the code runs WebAssembly: `compiles` where the call only compiles and its
- *   imports are given where the module is instantiated, `bytes` where its bytes come from (src/parse/
- *   wasm-sites.js), `modules` the module files its literal names, none where it names none, `authored` false in a trusted
- *   library's own code.
+ *   imports are given where the module is instantiated, `bytes` where its bytes come from
+ *   (src/parse/wasm-sites.js), `modules` the module files its literal names, none where it
+ *   names none, `authored` false in a trusted library's own code.
  */
 
 /**

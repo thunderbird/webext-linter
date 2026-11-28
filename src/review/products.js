@@ -1,10 +1,10 @@
-// The review's DATA, computed when a check first asks for it. Every piece a check reads
-// beyond the artifact's own files - its vendor reading and audits, the classification of its
-// bundled code, its parsed sources and their API usage, the build review - sits behind an
-// async getter on the check's context (ctx.vendor(), ctx.bundled(), ctx.jsSources(),
-// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()). A getter answers from what was already computed, or
-// computes it first, once per artifact. So a review computes what its checks read and
-// nothing else: a check that never runs - one after an abort, one left out by
+// The review's DATA, computed when a check first asks for it. Every piece a check reads beyond
+// the artifact's own files - its vendor reading and audits, the classification of its bundled
+// code, its parsed sources and their API usage, the build review - sits behind an async getter
+// on the check's context (ctx.vendor(), ctx.bundled(), ctx.jsSources(), ctx.apiUsages(),
+// ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()). A getter answers from what was
+// already computed, or computes it first, once per artifact. So a review computes what its
+// checks read and nothing else: a check that never runs - one after an abort, one left out by
 // --checks-only - costs nothing.
 //
 // Each getter answers only FINAL data. The stages behind it run in the order they always
@@ -13,17 +13,16 @@
 // A getter resolves every stage that writes its answer before it hands it over, so no check
 // ever reads a value a later stage would still change.
 //
-// The stages are the pipeline's own functions, called as they were before. They keep their
-// working state on the artifact (addon.vendor, addon.bundled), where the functions they call
-// look for it. A check never reads it there, only through the getters (a test holds the
-// checks and their accessors to that).
+// The stages are the pipeline's own functions. They keep their working state on the artifact
+// (addon.vendor, addon.bundled), where the functions they call look for it. A check never
+// reads it there, only through the getters (a test holds the checks and their accessors to
+// that).
 //
 // Belongs here: the stages, their order and dependencies, memoizing them, and narrating each
 // as it runs. Does NOT belong here: what a stage computes (src/vendor/*, src/lib/bundled.js,
-// src/lib/cdn-lookup.js, src/checks/extract.js, src/build/analyze.js,
-// src/vendor/locks.js, src/lib/content-types.js), which data stays
-// eager (src/pipeline.js: the schema, the Experiment verdict, loading the archive), or how a
-// check reads it (src/checks/context.js).
+// src/lib/cdn-lookup.js, src/checks/extract.js, src/build/analyze.js, src/vendor/locks.js,
+// src/lib/content-types.js), which data stays eager (src/pipeline.js: the schema, the
+// Experiment verdict, loading the archive), or how a check reads it (src/checks/context.js).
 
 import { resolveVendor } from "../vendor/resolve.js";
 import {

@@ -10,7 +10,7 @@ This refresh covers **every** check the tool runs - no subset.
 **What it may change:** the pages in `docs/checks/`, and the `CHECKS` array in
 `docs/index.html` that lists them in the sidebar. Nothing else. Every other file
 under `docs/` is hand written and is left alone: `docs/spec.html` (the
-specification), `docs/llm-review.md`, the rest of `docs/index.html` (its shell and
+specification), the rest of `docs/index.html` (its shell and
 `GUIDE_PAGES`), and `docs/assets/`.
 
 ---
@@ -57,8 +57,8 @@ that no longer exist.
    intent. EVERY entry declares a
    `severity`, the `manual-checks` ones included - the loader refuses one that does not.
    EVERY entry declares an `input` too - a route for a check that runs, `none` for a
-   by-hand one. Entries may also carry `when` (the condition a check runs under, over `sca`,
-   `eslint`, `build-judged` and `build-safe` - a page must say where its check runs), `sweep-instruction`
+   by-hand one. Entries may also carry `when` (the condition a check runs under, over the facts
+   `CHECK_FACTS` in `src/checks/registry-vocabulary.js` names - a page must say where its check runs), `sweep-instruction`
    (the class of code the check cannot see, listed in the report's Standard Code Review
    section - or `sweep-instruction-for-xpi`/`sweep-instruction-for-sca` on `input: all`,
    which names no tree of its own and so says which per sweep), `default-note` (the marker a reported case carries when the reviewer wrote
@@ -132,8 +132,8 @@ that no longer exist.
      check the rule module for a hardcoded `findings: []` before drawing any
      ERROR/WARNING/INFO terminal.
    - `manual-checks` entries have no rule module and no branches at all: the entry is
-     emitted unconditionally for every review. Give those pages no invented decision
-     gate and no `no finding` terminal - the only real gate is that an aborted
+     listed in every review its `when:` admits. Give those pages no invented decision
+     gate and no `no finding` terminal - the only other gate is that an aborted
      review drops the whole list.
 5. **Update the sidebar.** Rebuild the `CHECKS` array in `docs/index.html` so it
    lists every check in registry order, grouped by category. `NAV` combines

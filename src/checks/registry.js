@@ -151,10 +151,10 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  *   check that delegates has. Carried here because runOneCheck takes no registry.
  * @property {?object} when  The condition the check runs under (`when:`), parsed, or null for
  *   a check that runs wherever its route does (conditionEligible).
- * @property {"source"|"xpi"|"sca"|"all"|undefined} input  Which artifact is
- *   ctx.artifact when the check runs (VALID_CHECK_INPUTS, registry-vocabulary.js). NOT what its findings
- *   are about - a locus answers that, from the holder that minted it. Required for every
- *   check. runChecks routes it (see buildXpiCtx / buildScaCtx).
+ * @property {"source"|"xpi"|"sca"|"all"|undefined} input  Which artifact is ctx.artifact when
+ *   the check runs (VALID_CHECK_INPUTS, registry-vocabulary.js). NOT what its findings are
+ *   about - a locus answers that, from the holder that minted it. Required for every check.
+ *   runChecks routes it (see buildXpiCtx / buildScaCtx).
  * @property {?string} section  Which to-do section its escalations are listed under
  *   (SECTION in src/report/finding.js), derived by sectionFor from the reader this check
  *   authored wording for. Null when it never escalates. The wording itself is NOT carried
@@ -696,12 +696,12 @@ export class Registry {
   /**
    * The answers a manual review question offers, in the order the reviewer sees them.
    *
-   * Each carries the `label` and `description` the reviewer reads and the `verdict` it
-   * settles the item with - the last of which never leaves this process: the entry the
-   * agent relays carries the first two, the answer comes back as the reviewer gave it,
-   * and mapping it to a verdict happens here. Read once per review, and required: a question with no
-   * answers to offer cannot be asked. A check may word its own (`manual-choices`), which its
-   * cases offer in their place, so given a check id this answers that check's answers.
+   * Each carries the `label` and `description` the reviewer reads and the `verdict` it settles
+   * the item with - the last of which never leaves this process: the entry the agent relays
+   * carries the first two, the answer comes back as the reviewer gave it, and mapping it to a
+   * verdict happens here. Read once per review, and required: a question with no answers to
+   * offer cannot be asked. A check may word its own (`manual-choices`), which its cases offer
+   * in their place, so given a check id this answers that check's answers.
    * @param {string} [ruleId]  The check whose case is asked.
    * @returns {{label: string, verdict: string, description: string}[]}
    */
@@ -752,12 +752,12 @@ export class Registry {
   }
 
   /**
-   * The reason this check gives for aborting the review LATE, or null when it names none.
-   * The default way to abort. An error from such a check stops nothing while the review
-   * runs: every check runs, and the loop still spawns, verifies and settles, so verify can
-   * withdraw a wrong finding first. The review is aborted once nothing but the reviewer's questions and the close
-   * is left (src/report/loop.js runOf), and a plain report is aborted at its end. The
-   * reason is one of the same `review-early-exit` reasons (assertEarlyExit).
+   * The reason this check gives for aborting the review LATE, or null when it names none. The
+   * default way to abort. An error from such a check stops nothing while the review runs:
+   * every check runs, and the loop still spawns, verifies and settles, so verify can withdraw
+   * a wrong finding first. The review is aborted once nothing but the reviewer's questions and
+   * the close is left (src/report/loop.js runOf), and a plain report is aborted at its end.
+   * The reason is one of the same `review-early-exit` reasons (assertEarlyExit).
    * @param {string} ruleId
    * @returns {?string}
    */
@@ -880,14 +880,14 @@ export class Registry {
    * its text and the two answers it offers, each by its id (BUILD_OVERRIDE_VALUES).
    * `buildDecision` is the reviewer's one decision about a build held safe, which the decision
    * prompt puts: its text and the answers it offers, each by its id (BUILD_DECISION_VALUES)
-   * and with its `when:` parsed, or null for one offered for every build. Each step's {{maxNote}} is filled with the length a
-   * reviewer's own words are held to, and {{maxHint}} with the length of an issue's hint. The
-   * analyze prompt's {{issueShape}} is a block filled where it is printed, with the shape of
-   * one issue in SCA_SOURCE, the one the hand-back holds them to (src/report/format.js
-   * scaPromptLines, src/report/sweep.js). `buildOutput` and `rescueOutput` are the entries the
-   * build and rescue prompts name what the build produced in: the question, and the one
-   * answer each offers besides a path. How that output compares with the submitted XPI is
-   * the linter's own comparison, asked of nobody.
+   * and with its `when:` parsed, or null for one offered for every build. Each step's
+   * {{maxNote}} is filled with the length a reviewer's own words are held to, and {{maxHint}}
+   * with the length of an issue's hint. The analyze prompt's {{issueShape}} is a block filled
+   * where it is printed, with the shape of one issue in SCA_SOURCE, the one the hand-back
+   * holds them to (src/report/format.js scaPromptLines, src/report/sweep.js). `buildOutput`
+   * and `rescueOutput` are the entries the build and rescue prompts name what the build
+   * produced in: the question, and the one answer each offers besides a path. How that output
+   * compares with the submitted XPI is the linter's own comparison, asked of nobody.
    * @returns {{permissionRule: string, intro: string,
    *   steps: Record<string, {when: ?object, text: string}[]>,
    *   buildOverride: BuildValueAsk, buildDecision: BuildValueAsk,
@@ -2558,13 +2558,15 @@ export function checkSelected(registry, id, { only, skip } = {}) {
 }
 
 /**
- * Load and filter the check modules named by the registry, GROUPED BY PHASE - a check's
- * phase is which list it lands in (its registry section), so no LoadedCheck carries one.
- * Every phase in PHASE_SECTIONS gets a list (loadRegistry has already asserted that none of
- * their sections is missing or empty, but a list can still come out empty here once the
- * mode gate and --checks-only/--checks-skip have been applied). A `check:` that names a missing
- * module, or a module without a `run` export, throws hard - a broken registry should abort
- * the review, not silently drop a check.
+ * Load and filter the check modules named by the registry, GROUPED BY PHASE - a check's phase
+ * is which list it lands in (its registry section), so no LoadedCheck carries one. Every phase
+ * in PHASE_SECTIONS gets a list (loadRegistry has already asserted that none of their sections
+ * is missing or empty, but a list can still come out empty here once the mode gate and
+ * --checks-only/--checks-skip have been applied). A `check:` that names a missing module, or a
+ * module without a `run` export, throws hard - a broken registry should abort the review, not
+ * silently drop a check. A check whose condition fails is not loaded (conditionEligible):
+ * gated here, before the import, so code-sanity's eslint dependency is not pulled in when it
+ * will not run.
  * @param {Registry} registry
  * @param {object} [opts]
  * @param {string[]} [opts.only]  If set, only these ids load.
@@ -2588,8 +2590,6 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   true or false, the `listing-payment-known` fact.
  * @param {boolean} [opts.listingNoIcon]  The listing says the site showed no icon of its own,
  *   the `listing-no-icon` fact.
- *   A check whose condition fails is not loaded (conditionEligible): gated here, before the
- *   import, so code-sanity's eslint dependency is not pulled in when it will not run.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
  */
 export async function loadChecks(
@@ -2891,11 +2891,11 @@ export function ctxForRule(registry, ruleId, siblings) {
 }
 
 /**
- * Run the selected checks. A check returns its verdicts as findings, and may
- * also return `escalations` (cases it could not settle), which this orchestrator
- * - the sole authority on manual review - repacks as manual items via escalation.js. Every finding is stamped with the owning
- * check's id and severity (the registry entry is the source of severity, unless it
- * declares `auto`). A check that throws ends the run.
+ * Run the selected checks. A check returns its verdicts as findings, and may also
+ * return `escalations` (cases it could not settle), which this orchestrator - the sole
+ * authority on manual review - repacks as manual items via escalation.js. Every finding
+ * is stamped with the owning check's id and severity (the registry entry is the source
+ * of severity, unless it declares `auto`). A check that throws ends the run.
  *
  * One boolean selects which checks run: `earlyExit` true runs only the checks that end a
  * review early (`review-early-exit`), false every check but those. Both runs read the same

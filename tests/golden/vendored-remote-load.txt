@@ -92,7 +92,8 @@ Continue manual review for the following checks:
 
 1) Check suitability for listing: Judge whether the add-on targets a limited or
    non-public audience (for example an internal, single-organization, or
-   test-only add-on) and should better self-hosted than publicly listed on ATN.
+   test-only add-on) and would be better self-hosted than publicly listed on
+   ATN.
 Suggested verdict: error
 Suggested response: Due to its limited or non-public audience, this add-on is not suitable for listing on ATN (addons.thunderbird.net). Please consider self-hosting and distributing it yourself.
 
@@ -120,8 +121,8 @@ Suggested response: The add-on listing page on ATN (addons.thunderbird.net) shou
 5) Check for a missing payment disclosure: Test the add-on’s functionality in a
    test profile. Verify whether the add-on’s main function requires a
    subscription, a licence or another form of payment, upfront or once a free
-   trial ends, but the "needs payment" flag on the add-on’s ATN listing page is
-   not enabled. A paid optional feature does not count.
+   trial ends, but the "requires payment" flag on the add-on’s ATN listing page
+   is not enabled. A paid optional feature does not count.
 Suggested verdict: hold
 Suggested response: It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 

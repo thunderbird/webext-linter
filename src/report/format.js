@@ -444,8 +444,9 @@ function isValueBlock(paragraph) {
 
 /** The values the `experiment-folder` prompt hands its reader, in the order its steps use
  *  them. Named here because the prompt's steps name them: the facts are a table the reader
- *  looks up, never a sentence they have to extract a path from. The first three are read off the submission.
- *  EXTRACT_TO is the work folder's own: where the linter extracted the source archive. */
+ *  looks up, never a sentence they have to extract a path from. The first three are read off
+ *  the submission. EXTRACT_TO is the work folder's own: where the linter extracted the source
+ *  archive. */
 const SUBMISSION_VALUES = [
   ["XPI", (v) => v.submission.xpi],
   ["SOURCE_ARCHIVE", (v) => v.submission.source],
@@ -490,9 +491,9 @@ function valueLines(entries) {
  * SCA_BUILD_REPORT on the build's, and RESCUE_ROOT, LLM_BUILD_ROOT and SCA_BUILD_REPORT on
  * the rescue's. The STEPS are prose, and they name those given values - and the one the
  * reader of `experiment-folder` has to work out, <SCA_EXPERIMENTS> - instead of carrying
- * paths themselves. The FLAGS are the finished command, one flag per line, filled into the step
- * that says to run it, and the COPY is the rescue's two commands that make the build copy,
- * filled into its step the same way.
+ * paths themselves. The FLAGS are the finished command, one flag per line, filled into the
+ * step that says to run it, and the COPY is the rescue's two commands that make the build
+ * copy, filled into its step the same way.
  * The intro opens a run's first prompt only (`first`): it says what the build check is, once.
  *
  * A step whose `when:` does not hold is dropped, and the surviving steps are numbered 1..N
@@ -516,20 +517,21 @@ function valueLines(entries) {
  *   Experiment folder.
  * @param {string} [values.scaSource]  On the analyze prompt: the copy of the extracted source
  *   archive, `sca/`, all of which the build analysis reads.
- * @param {string} [values.scaPackageRoot]  On the analyze and build prompts: the package root, in
- *   `sca/`.
+ * @param {string} [values.scaPackageRoot]  On the analyze and build prompts: the package
+ *   root, in `sca/`.
  * @param {string} [values.buildRoot]  On the build and rescue prompts: the package root in
  *   `build/`, where the agent builds.
  * @param {string[]} [values.buildDetails]  On the override-unsafe and decision prompts: the
  *   Build Review Details block, its waiting line included, filled into the step that shows it.
- * @param {string} [values.rescueRoot]  On the rescue prompt: the package root in the rescued copy.
+ * @param {string} [values.rescueRoot]  On the rescue prompt: the package root in the rescued
+ *   copy.
  * @param {string[]} [values.copy]  On the rescue prompt: the commands that replace `build/`
  *   with a copy of the whole `rescued/`, composed by the front-end.
  * @param {string[]} values.flags  The command the prompt's run prints, composed by the
  *   front-end (src/cli.js), which owns the flag names: the finished flag lines. Laid out
  *   here, never added to, trimmed or second-guessed.
- * @param {boolean} [values.findExperiment]  Whether `experiment-folder` asks for the Experiment
- *   folder (src/build-check/steps.js asksExperiments).
+ * @param {boolean} [values.findExperiment]  Whether `experiment-folder` asks for the
+ *   Experiment folder (src/build-check/steps.js asksExperiments).
  * @param {boolean} [values.buildOverridden]  On the decision prompt: whether the reviewer
  *   overrode an unsafe verdict at `override-unsafe`, which already showed the Build Review
  *   Details.
@@ -727,10 +729,10 @@ function schemaLine(meta) {
  * can click. The two agree on WHICH facts are named and on nothing else, and a single
  * renderer trying to be both would be a chain of conditionals around every line.
  *
- * Each row carries its own link text rather than deriving one from its path. Some of
- * these the reviewer supplied (XPI_FILE) and some this tool named - and a name this tool chose ends in
- * a timestamp, which is not what a reader wants to click. Naming each row for what it IS
- * reads the same either way, so the block does not depend on which kind a path is.
+ * Each row carries its own link text rather than deriving one from its path. Some of these
+ * the reviewer supplied (XPI_FILE) and some this tool named - and a name this tool chose
+ * ends in a timestamp, which is not what a reader wants to click. Naming each row for what it
+ * IS reads the same either way, so the block does not depend on which kind a path is.
  *
  * XPI_FILE links the submitted .xpi under the name it was submitted by.
  * @param {ReviewMeta} meta
@@ -765,13 +767,13 @@ function sourceRows(folders) {
 /**
  * The details rows alone, one per value the meta holds, in the blocks' order: every details
  * block is these rows (src/report/loop.js detailsMeta), and the Review Details add the
- * schema line. XPI_FILE is named by what was submitted and LLM_BUILD_OUTPUT by its own basename,
- * which is what the submission and the build called them.
+ * schema line. XPI_FILE is named by what was submitted and LLM_BUILD_OUTPUT by its own
+ * basename, which is what the submission and the build called them.
  *
- * The rows are grouped by prefix. XPI_ and SCA_ describe
- * the submission, the build report and its safety assessment among them, since both are about
- * how the source builds. LLM_ is what the agent's own build attempt produced.
- * ADDON_SUMMARY_REPORT and REVIEW_REPORT, which only the later blocks carry, come last.
+ * The rows are grouped by prefix. XPI_ and SCA_ describe the submission, the build report
+ * and its safety assessment among them, since both are about how the source builds. LLM_ is
+ * what the agent's own build attempt produced. ADDON_SUMMARY_REPORT and REVIEW_REPORT, which
+ * only the later blocks carry, come last.
  *
  * SCA_SOURCE is the copy of the submitted source, and SCA_RESCUED the rescued copy the review
  * read instead, where there is one (sourceRows). SCA_BUILD is the copy the agent built in,
@@ -780,11 +782,11 @@ function sourceRows(folders) {
  * @param {ReviewMeta & {buildSafety?: string,
  *   buildVulnerabilities?: import("../build-check/audit.js").VulnerabilityCounts,
  *   rescuedVulnerabilities?: import("../build-check/audit.js").VulnerabilityCounts,
- *   buildResult?: string, buildCopy?: string, buildMatch?: string}} meta  The review's meta and
- *   what it holds beside it: the build judgement, the submitted lock's vulnerable packages by
- *   severity and the rescued copy's, the wording of what came of the build, the copy the agent
- *   built in, and the agent's comparison of its output with the submitted XPI, shown only
- *   beside that output.
+ *   buildResult?: string, buildCopy?: string, buildMatch?: string}} meta  The review's meta
+ *   and what it holds beside it: the build judgement, the submitted lock's vulnerable
+ *   packages by severity and the rescued copy's, the wording of what came of the build, the
+ *   copy the agent built in, and the agent's comparison of its output with the submitted
+ *   XPI, shown only beside that output.
  * @returns {string[]}
  */
 export function detailRows(meta) {
@@ -881,7 +883,8 @@ export function detailRows(meta) {
  * @param {Record<string, string>} [verdictIntros]
  * @param {(f: import("./finding.js").Finding) => string} [labelOf]  Artifact label
  *   ([XPI]/[SCA]) for a finding's file:line, "" when none (see reviewBodyLines).
- * @param {import("../lib/enum.js").ReviewMode} [mode]  The review mode. SCA appends the label legend footer.
+ * @param {import("../lib/enum.js").ReviewMode} [mode]  The review mode. SCA appends the
+ *   label legend footer.
  * @returns {string[]}
  */
 function issuesLines(

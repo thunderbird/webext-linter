@@ -4,9 +4,9 @@
 // new ones, never a truncated cache that the next run happily reads as valid.
 //
 // Belongs here: the write-then-rename dance (and cleaning up the temp file when it
-// fails), and writing a file that is to stay read-only. Does NOT belong here: what is written, where a cache lives, or whether a
-// failed write matters - each caller decides that (a download throws, a cache logs
-// and carries on).
+// fails), and writing a file that is to stay read-only. Does NOT belong here: what is
+// written, where a cache lives, or whether a failed write matters - each caller decides
+// that (a download throws, a cache logs and carries on).
 
 import fs from "node:fs";
 import path from "node:path";

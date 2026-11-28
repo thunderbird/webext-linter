@@ -2,8 +2,8 @@
 // from it.
 //
 // A sweep agent is the one sub-agent whose findings the review CONSUMES - the summary
-// report and the build report are the reviewer's, and the linter never opens them. So it is the one
-// that needs a shape, and the round trip gives it one:
+// report and the build report are the reviewer's, and the linter never opens them. So it is
+// the one that needs a shape, and the round trip gives it one:
 //
 //   the request   TEXT, printed inline in the step that spawns the agent. Prose is the
 //                 bulk of it, and the agent reads it as its whole brief.
@@ -88,8 +88,8 @@ function sweepRequest({ sweepTarget, sweeps, proseStyle, readingRule }) {
  *
  * The entry itself is resultShape of the folder swept, the shape checkedResult refuses
  * against (src/report/sweep.js), so what an agent is shown and what the door accepts are one
- * string, its file an absolute path in that folder. Its hint is a placeholder: a plausible finding here is a suggestion about what
- * to go and find.
+ * string, its file an absolute path in that folder. Its hint is a placeholder: a plausible
+ * finding here is a suggestion about what to go and find.
  * @param {{label: number}[]} sweeps
  * @param {string} folder  The folder swept, absolute.
  * @returns {string}

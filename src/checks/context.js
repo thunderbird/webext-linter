@@ -1,10 +1,10 @@
-// Builds the sibling RunContexts every check runs against. There is ONE ctx per artifact -
-// the built XPI, and in a source review the submitted archive - plus the route that carries
-// every artifact at once. `source` gets no ctx of its own: it points at whichever artifact
-// the review mode makes the target. They all project ONE shared review env: the schema,
-// the shipped manifest.json and experiments, and the mode. Each per-artifact ctx also carries
-// that artifact's DATA getters (ctx.vendor(), ctx.bundled(), ctx.jsSources(),
-// ctx.apiUsages(), ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()), which compute on first ask
+// Builds the sibling RunContexts every check runs against. There is ONE ctx per artifact - the
+// built XPI, and in a source review the submitted archive - plus the route that carries every
+// artifact at once. `source` gets no ctx of its own: it points at whichever artifact the
+// review mode makes the target. They all project ONE shared review env: the schema, the
+// shipped manifest.json and experiments, and the mode. Each per-artifact ctx also carries that
+// artifact's DATA getters (ctx.vendor(), ctx.bundled(), ctx.jsSources(), ctx.apiUsages(),
+// ctx.buildReview(), ctx.lockInstalls(), ctx.contentTypes()), which compute on first ask
 // (src/review/products.js).
 //
 // Belongs here: assembling the per-artifact sibling ctxs from the shared review env and the
@@ -24,8 +24,9 @@ import { wiringError } from "../lib/errors.js";
  *   by the pipeline (src/pipeline.js) and handed to every ctx builder. It carries only what is
  *   the SAME across artifacts, so a sibling can never drift from another: the schema, the
  *   shipped manifest.json and experiments, and the review mode. Where the source and the
- *   Experiment sit on disk is NOT here: it is settled once, when the archive is split into views (src/addon/load.js scaViews), and a
- *   check reads the files it was routed rather than a path.
+ *   Experiment sit on disk is NOT here: it is settled once, when the archive is split into
+ *   views (src/addon/load.js scaViews), and a check reads the files it was routed rather than
+ *   a path.
  * @property {import("../schema/index.js").SchemaIndex} schema
  * @property {object} mode  The REVIEW_MODE enum member (XPI/SCA), read as `mode?.sca`.
  * @property {?import("../addon/load.js").WebExtManifestRecord} manifest
@@ -71,8 +72,8 @@ function projectCtx(env, { artifact, data }) {
     buildReview: data.buildReview,
     lockInstalls: data.lockInstalls,
     contentTypes: data.contentTypes,
-    // "xpi" (a built add-on) or "sca" (a source-code archive review, --sca-extracted). Gates checks
-    // via modeEligible (the route) and a check's `when:` (the `sca` fact).
+    // "xpi" (a built add-on) or "sca" (a source-code archive review, --sca-extracted). Gates
+    // checks via modeEligible (the route) and a check's `when:` (the `sca` fact).
     mode: env.mode,
     // The authoritative manifest.json and experiments are the SHIPPED artifact's (the built
     // XPI) - what Thunderbird actually loads. Explicit shared context like `schema`, so the

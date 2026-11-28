@@ -44,7 +44,7 @@
 flowchart TD
   A["Every review"] --> L{"A listing read?"}
   L -- yes --> T([skip - the agent check<br/>missing-atn-description<br/>runs instead])
-  L -- no --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
+  L -- no --> X{"An aborted review?<br/>(an early or late exit,<br/>e.g. a rejected Experiment)"}
   X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
   X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
 

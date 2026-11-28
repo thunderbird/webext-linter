@@ -68,7 +68,7 @@ The options, grouped as in `--help`:
 the linter runs - visible on purpose, so a developer packing their add-on folder sees it and
 leaves it out (the linter reports it as junk in an XPI that carries it). Folders left by
 older versions (`.schema-cache`, `.experiments-cache`, `.lib-mozilla-hash-db-cache`,
-`.lib-cdn-lookup-cache`) are no longer read and can be deleted.
+`.lib-cdn-lookup-cache`) are not read and can be deleted.
 
 A cached download older than a day is downloaded again before it is used: the schemas
 (all six together, once any of them is that old), the library-hash DB and the
@@ -120,9 +120,8 @@ and whether it has a privacy policy, and the English listing pages, the icon and
 policy saved beside it. `--llm-auto-review` reads them (shown as `LISTING_ROOT`): a fact that
 alone decides a listing check settles it, and the agent judges the rest from the saved files,
 the privacy-policy cases among them. No case names those files, so nothing the collector saved
-reaches the developer. What the listing does not give is put to the reviewer.
-The whole round
-trip, the phases, the answer vocabulary and what the reviewer is handed are specified in
+reaches the developer. What the listing does not give is put to the reviewer. The whole
+round trip, the phases, the answer vocabulary and what the reviewer is handed are specified in
 **[docs/spec.html](docs/spec.html#agent-handed)**, section 5 "What the agent is handed".
 
 | Option | Description |
@@ -295,7 +294,7 @@ may hold the real source beside the copy.
     agent hands its issues back as a list, which the linter writes to `build-issues.md` and
     links in the Build Review Details, and reads the verdict off: none is a safe build.
 
-  Any of them reported aborts the review late. A source whose build check gave its rescue up,
+  Any of them reported aborts the review late. A source whose vulnerable build was skipped,
   or whose rescued build did not reproduce the XPI, is reviewed as submitted: it ends the
   review through its vulnerability findings, and is not built. A source with no
   usable package.json or no single readable lock skips the build question. The review
@@ -405,10 +404,10 @@ verify and settle run as usual, so verify can withdraw a wrong finding first (ne
 decision or an outside fact, `llm-verification: false`) and the
 developer is told everything in one round. A finding that still stands ends the review
 before anyone is asked a question or to install the add-on, and a review without
-`--llm-review` is aborted the same way at its end. The package.json and lock checks also
-say that no build can be made from the source (`review-unbuildable: true`), so a review
-holding one of their findings, or one whose build check gave its rescue up or whose rescue
-did not reproduce the XPI, asks nobody to build it.
+`--llm-review` is aborted the same way at its end. The package.json, lock and
+`unpopular-source-dependency` checks say no build can be made from the source
+(`review-unbuildable: true`), so a review holding one of their findings, or whose vulnerable
+build was skipped or whose rescue did not reproduce the XPI, asks nobody to build it.
 
 **Early** (`review-early-exit:`) is for the two cases where the rest of the review is no
 use: `experiment-not-allowed` (*Experiment APIs not accepted*), a submission refused
@@ -628,7 +627,7 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 | `unacceptable-listing-content-manual` | Only where no listing was read. The ATN listing page - its summary, description and screenshots - for spam, inappropriate or misleading content, and against Mozilla's Acceptable Use Policy. Every fix here is a listing edit, so no new version is needed. |
 | `missing-english-atn-localization-manual` | Only where no listing was read. Whether the ATN listing page also has an English version. |
 | `missing-atn-description-manual` | Only where no listing was read. Whether the ATN listing page explains how to use the add-on and where to find its entry points, with screenshots. |
-| `missing-payment-disclosure-manual` | Only where the listing does not record its "requires payment" flag, no listing among them. The add-on running in a test profile: whether its main function requires a subscription, a licence or another payment, upfront or once a free trial ends, while the listing's "needs payment" flag is off. A paid optional feature does not count. |
+| `missing-payment-disclosure-manual` | Only where no listing records its "requires payment" flag. The add-on running in a test profile: whether its main function requires a subscription, a licence or another payment, upfront or once a free trial ends, while the listing's "needs payment" flag is off. A paid optional feature does not count. |
 | `icon-trademark-imitation-manual` | Only where no listing was read. Whether the icon on the ATN listing page imitates or incorporates the Thunderbird, Firefox or Mozilla logo. |
 | `add-on-functionality` | The add-on running in a test profile: whether it acts as its ATN listing describes, generally works, reaches the described functionality with the developer's credentials, and makes clear what it sends to any remote server. |
 | `testing-information` | Whether the review needs anything the submission does not carry - credentials for a service the add-on signs in to, a test account, or instructions for reaching a feature. Asked after the test above, because that is where the need shows itself. |

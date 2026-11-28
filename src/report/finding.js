@@ -123,9 +123,9 @@ const SEVERITY_RANK = Object.fromEntries(
  *   when they answered its question in their own words instead of picking an answer
  *   (src/report/verdicts.js), or the reasons they gave in the build check for holding the
  *   build unsafe (build-unsafe, which reports that answer). No other check sets it. Printed
- *   as the last part of the location line, after any `hint`: it is what a person added about
- *   THIS location, so it travels with the location rather
- *   than with the response paragraph, which stays wholly the registry's.
+ *   as the last part of the location line, after any `hint`: it is what a person added
+ *   about THIS location, so it travels with the location rather than with the response
+ *   paragraph, which stays wholly the registry's.
  * @property {false} [llmVerification]  Set, to false, only on a finding of a check the agent
  *   does not verify (`llm-verification: false`), which no phase opens (src/report/phases.js
  *   phaseOf). Never set by a check.
@@ -319,9 +319,9 @@ export function sortFindings(findings) {
  * @property {boolean} [listItem]  Surface the SUBJECT (`item`) on the location line
  *   (the instructions did not consume `{{item}}`). Set by the resolver.
  * @property {boolean} [extended]  True for a check that escalated to manual
- *   review (rendered under "Extended Code Review" or "Extended Manual Review"), false/absent for a
- *   registry manual-checks entry (rendered under "Standard Manual Review"). Set
- *   by the pipeline when it assembles the list.
+ *   review (rendered under "Extended Code Review" or "Extended Manual Review"), false/absent
+ *   for a registry manual-checks entry (rendered under "Standard Manual Review"). Set by the
+ *   pipeline when it assembles the list.
  */
 
 /**

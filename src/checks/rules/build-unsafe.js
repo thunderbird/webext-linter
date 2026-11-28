@@ -3,14 +3,13 @@
 // decision (decision). It runs only then (`when: build-judged AND NOT build-safe`), so it
 // always reports. Where the reviewer gave reasons of their own, one finding, anchored where
 // the build checks anchor, carries them as its note. Where they skipped the build the agent
-// judged unsafe, each issue the build analysis listed is a finding of its own,
-// at its file and line in the extracted archive, with the agent's hint. With neither, the one
-// finding stands alone.
-// The review then goes on, and is aborted late with this check's reason and response.
+// judged unsafe, each issue the build analysis listed is a finding of its own, at its file and
+// line in the extracted archive, with the agent's hint. With neither, the one finding stands
+// alone. The review then goes on, and is aborted late with this check's reason and response.
 //
 // Belongs here: reporting it. Does NOT belong here: the decision and the issues
-// (-> src/build-check/steps.js), handing them to the source (-> src/pipeline.js), when it runs or
-// the wording (-> assets/registry.yaml).
+// (-> src/build-check/steps.js), handing them to the source (-> src/pipeline.js), when it runs
+// or the wording (-> assets/registry.yaml).
 
 import { VERDICT } from "../../lib/enum.js";
 import { finding } from "../../report/finding.js";

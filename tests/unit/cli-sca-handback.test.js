@@ -369,7 +369,7 @@ test("--llm-auto-review refuses what it cannot be combined with", () => {
 
 // --llm-auto-review reviews a submission folder only: an .xpi on its own is reviewed with
 // --llm-review, and anything that is no folder is refused before anything is made, as is a
-// folder with no .xpi in it. The flag it replaced is no option any more.
+// folder with no .xpi in it. --llm-sca-review is no option.
 test("--llm-auto-review takes a submission folder only, and refuses the rest", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wl-auto-"));
   const xpi = path.join(dir, "addon.xpi");

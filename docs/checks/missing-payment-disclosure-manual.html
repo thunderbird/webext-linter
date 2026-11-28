@@ -21,8 +21,7 @@
         This is a human-review item with no automated logic behind it. It is
         the by-hand stand-in for
         <a href="missing-payment-disclosure.html">missing-payment-disclosure</a>,
-        listed wherever the listing does not record its "requires payment" flag,
-        a review with no listing among them. A reviewer tests the add-on in a
+        listed wherever no listing records its "requires payment" flag. A reviewer tests the add-on in a
         test profile and verifies whether its main function requires a
         subscription, a licence or another payment, upfront or once a free trial
         ends, while the "needs payment" flag on its ATN listing page is not
@@ -43,7 +42,7 @@
 flowchart TD
   A["Every review"] --> L{"The listing records<br/>its payment flag?"}
   L -- yes --> T([skip - the agent check<br/>missing-payment-disclosure<br/>runs instead])
-  L -- no --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
+  L -- no --> X{"An aborted review?<br/>(an early or late exit,<br/>e.g. a rejected Experiment)"}
   X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
   X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
 

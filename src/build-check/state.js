@@ -21,9 +21,9 @@
 // the build results it adds to the record's permanent part once done, where a package root
 // lies in each of the folders, and reading the package files of the package root a rescue
 // copied. Does NOT belong here: reading and writing the record and its two parts
-// (-> src/review/record.js), what each step does and when
-// the record moves on (-> ./steps.js), the audit that decides it (-> ./audit.js), the folder's
-// names (-> src/util/dest.js workPaths), or how a prompt is printed (-> src/report/format.js).
+// (-> src/review/record.js), what each step does and when the record moves on (-> ./steps.js),
+// the audit that decides it (-> ./audit.js), the folder's names (-> src/util/dest.js
+// workPaths), or how a prompt is printed (-> src/report/format.js).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -64,8 +64,8 @@ import {
  *   what it named and compares it with the submitted XPI, and the rescue counts only where
  *   all three hold.
  * - `done`: the review may start here. A folder whose rescue failed or did not reproduce the
- *   XPI is `done` too, its roots back in `sca/`. A review start that failed leaves the folder here, and the next
- *   hand-back starts it again.
+ *   XPI is `done` too, its roots back in `sca/`. A review start that failed leaves the folder
+ *   here, and the next hand-back starts it again.
  */
 export const BUILD_CHECK_STEP = Object.freeze({
   analyze: "analyze",
@@ -108,14 +108,14 @@ const COUNTED = ["moderate", "high", "critical"];
  *   work folder's build-issues.md, which the review links, and reported by build-unsafe where
  *   the reviewer skips the build at `override-unsafe`.
  * @property {?string} buildSafety  The verdict read off `buildIssues`, a BUILD_SAFETY_VALUES
- *   id, unsafe where it holds an entry, and null before it.
- *   The review starts with it as its build's judgement (state.build.safety).
+ *   id, unsafe where it holds an entry, and null before it. The review starts with it as its
+ *   build's judgement (state.build.safety).
  * @property {?boolean} buildSafe  The reviewer's one decision about the build: whether it is
- *   safe, the agent's verdict as they kept it or, at `override-unsafe`, overrode it (an
- *   unsafe verdict held safe is an overridden one), and false where they skipped it or gave
- *   reasons of their own. Null before it, and where a build-guard check
- *   is switched off or the audit found nothing the agent may build, which asks nothing. The review reads it as its `build-judged` and
- *   `build-safe` facts.
+ *   safe, the agent's verdict as they kept it or, at `override-unsafe`, overrode it (an unsafe
+ *   verdict held safe is an overridden one), and false where they skipped it or gave reasons
+ *   of their own. Null before it, and where a build-guard check is switched off or the audit
+ *   found nothing the agent may build, which asks nothing. The review reads it as its
+ *   `build-judged` and `build-safe` facts.
  * @property {?string} buildReasons  The reviewer's own words for holding the build unsafe,
  *   where they answered the question with them, which build-unsafe reports. Held only
  *   where `buildSafe` is false.

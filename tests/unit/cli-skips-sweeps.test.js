@@ -171,8 +171,8 @@ test("a skip without --llm-review is refused", () => {
 });
 
 // The manual questions are always put to the reviewer: there is no flag to leave them out,
-// and the one that did is refused like any option the tool does not know.
-test("--llm-skip-manual is no longer an option", () => {
+// and --llm-skip-manual is refused like any option the tool does not know.
+test("--llm-skip-manual is not an option", () => {
   const addon = path.join(ROOT, "tests", "addons", "clean");
   const r = run([addon, ...OFFLINE_FLAGS, "--llm-review", "--llm-skip-manual"]);
   assert.equal(r.code, 2);

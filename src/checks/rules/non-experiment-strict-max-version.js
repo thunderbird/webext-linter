@@ -4,15 +4,14 @@
 // (which need one) and for other add-ons that omit it.
 //
 // Belongs here: flagging a strict_max_version declared by an add-on that is
-// neither an Experiment nor a theme experiment.
-// Does NOT belong here: detecting Experiment or theme experiment status or
-// reading the max version (-> needsStrictMax and strictMaxVersion in
-// src/lib/util.js). Requiring a max version on an Experiment (->
-// experiment-missing-strict-max-version.js) or on a theme experiment (->
-// theme-experiment-missing-strict-max-version.js).
-// Authored wording (-> assets/registry.yaml). Severity (-> the non-
-// experiment-strict-max-version registry entry, stamped by src/checks/
-// registry.js).
+// neither an Experiment nor a theme experiment. Does NOT belong here: detecting
+// Experiment or theme experiment status or reading the max version
+// (-> needsStrictMax and strictMaxVersion in src/lib/util.js). Requiring a max
+// version on an Experiment (-> experiment-missing-strict-max-version.js) or on
+// a theme experiment (-> theme-experiment-missing-strict-max-version.js).
+// Authored wording (-> assets/registry.yaml). Severity (-> the
+// non-experiment-strict-max-version registry entry, stamped by
+// src/checks/registry.js).
 
 import { VERDICT } from "../../lib/enum.js";
 import { finding } from "../../report/finding.js";

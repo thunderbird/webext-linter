@@ -94,7 +94,7 @@ const COMPARED = [
   "Compare nothing with the submitted XPI: the linter does that itself.",
 ];
 
-/** What the build and rescue prompts no longer hold, now the linter compares the output. */
+/** What the build and rescue prompts leave out, since the linter compares the output. */
 const NOT_COMPARED = ["SUBMITTED_XPI", "LLM_BUILD_XPI_MATCH"];
 
 /** How the build and rescue prompts install: as the lock pins it, and with no install script,
