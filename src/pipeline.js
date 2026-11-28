@@ -323,6 +323,9 @@ export function selectionOf(opts, ctx, build) {
     listing: Boolean(ctx.listing),
     // The listing says the submission is a theme: only a listing read and saying so.
     listingTheme: ctx.listing?.theme === true,
+    // The listing stores its "requires payment" flag, true or false: only then can the agent
+    // act on the payment question, and otherwise its manual-checks twin asks the reviewer.
+    listingPaymentKnown: typeof ctx.listing?.requiresPayment === "boolean",
   };
 }
 

@@ -18,27 +18,26 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        Whether the add-on, or the service it relies on, requires payment while
-        the listing's "requires payment" flag is off. A listing whose flag is
-        set raises no case: nothing is undisclosed. Where the flag is off, the
-        agent judges from the add-on's code and the saved English listing pages
-        whether payment is required.
+        Whether the add-on's main function requires payment while the listing's
+        "requires payment" flag is off: a purchase, a subscription or a licence,
+        upfront or once a free trial ends, or paid software or a paid service
+        the main function cannot do without. A paid optional feature, or a
+        request for donations, does not count.
       </p>
       <p>
-        What the listing says comes from the submission folder that
-        <code>--llm-auto-review</code> is given, as the ATN review collector
-        writes it: its <code>info.json</code> and the files saved beside it. A
-        fact the folder does not give is never read as "the listing has none".
-        The check runs only where a listing was read. Where none was, its
-        by-hand twin
+        The check runs only where the submission folder that
+        <code>--llm-auto-review</code> is given records the listing's flag
+        (<code>"requiresPayment"</code> true or false in its
+        <code>info.json</code>). Everywhere else, a review with no listing among
+        them, its by-hand twin
         <a href="missing-payment-disclosure-manual.html"
           >missing-payment-disclosure-manual</a
         >
-        asks the reviewer. The agent reads the folder its prompt names as
-        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
-        collector saved may reach the developer. Where a file the agent needs
-        was not saved, the case is put to the reviewer. The agent answers
-        with a verdict alone: reported, cleared, or ask, which puts the case to
+        asks the reviewer. The flag recorded as set discloses the payment, so
+        there is no case. Recorded as off, the rule raises one case, and the
+        agent judges it from the add-on's code alone. The agent answers with a
+        verdict alone: reported, cleared, or ask where it cannot tell from the
+        code whether the paid part is the main function, which puts the case to
         the reviewer.
       </p>
 
@@ -46,18 +45,19 @@
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review that is not aborted,<br/>where a listing was read"] --> E{"The payment<br/>flag set?"}
+  A["Every review that is not aborted,<br/>where the listing records its payment flag"] --> E{"The flag set?"}
   E -- yes --> OK([no case])
-  E -- "no, or not known" --> C["one case, no hint"]
-  C --> G{"An English page saved,<br/>and the flag known?"}
-  G -- no --> N([ask: the reviewer<br/>looks at the listing])
-  G -- yes --> J([the agent judges:<br/>does it require payment?])
+  E -- no --> C["one case, no hint"]
+  C --> J{"The agent judges from the code:<br/>does the main function<br/>require payment?"}
+  J -- yes --> R([reported])
+  J -- no --> CL([cleared])
+  J -- "cannot tell" --> N([ask: the reviewer<br/>tests the add-on])
 
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
   classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class OK ok;
-  class J manual;
+  class OK,CL ok;
+  class R bad;
   class N manual;
         </pre>
       </div>
@@ -65,7 +65,8 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The developer is told a payment appears to be required to use the add-on
-        or its service, and is asked to update the payment status to yes.
+        or the service it relies on, and is asked to update the payment status
+        to yes.
       </div>
 
       <p class="source-note">

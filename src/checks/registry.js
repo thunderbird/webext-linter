@@ -2584,6 +2584,8 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   fact.
  * @param {boolean} [opts.listingTheme]  The listing says the submission is a theme, the
  *   `listing-theme` fact.
+ * @param {boolean} [opts.listingPaymentKnown]  The listing stores its "requires payment" flag,
+ *   true or false, the `listing-payment-known` fact.
  *   A check whose condition fails is not loaded (conditionEligible): gated here, before the
  *   import, so code-sanity's eslint dependency is not pulled in when it will not run.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
@@ -2602,6 +2604,7 @@ export async function loadChecks(
     vulnerableBuildSkipped,
     listing,
     listingTheme,
+    listingPaymentKnown,
   } = {}
 ) {
   const facts = checkFacts({
@@ -2614,6 +2617,7 @@ export async function loadChecks(
     vulnerableBuildSkipped,
     listing,
     listingTheme,
+    listingPaymentKnown,
   });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
   for (const entry of registry.checkEntries()) {
@@ -2756,7 +2760,8 @@ export function conditionEligible(entry, facts) {
  * The facts a check's condition reads in a run: each of CHECK_FACTS that holds.
  * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
  *   buildAttempted?: boolean, buildReproduced?: boolean,
- *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean}} run
+ *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean,
+ *   listingPaymentKnown?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2769,6 +2774,7 @@ export function checkFacts({
   vulnerableBuildSkipped,
   listing,
   listingTheme,
+  listingPaymentKnown,
 } = {}) {
   return new Set(
     [
@@ -2781,6 +2787,7 @@ export function checkFacts({
       vulnerableBuildSkipped ? "vulnerable-build-skipped" : null,
       listing ? "listing" : null,
       listingTheme ? "listing-theme" : null,
+      listingPaymentKnown ? "listing-payment-known" : null,
     ].filter(Boolean)
   );
 }

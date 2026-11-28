@@ -210,6 +210,9 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *  - `listing-theme`: the submission folder's listing (src/addon/listing.js) says the
  *    submission is a theme. Only a listing read and saying so sets it: one not given, or not
  *    telling the type, leaves it false.
+ *  - `listing-payment-known`: the submission folder's listing stores its "requires payment"
+ *    flag (`requiresPayment` true or false), so the agent can act on it. A listing not given,
+ *    or a flag not recorded, leaves it false, and the reviewer looks at the live listing.
  *
  *  Never a loop fact or a --llm-skip-* flag: those shape what the loop hands out, and a
  *  check's findings do not depend on them. */
@@ -223,6 +226,7 @@ export const CHECK_FACTS = [
   "vulnerable-build-skipped",
   "listing",
   "listing-theme",
+  "listing-payment-known",
 ];
 
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and

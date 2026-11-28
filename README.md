@@ -332,12 +332,14 @@ A section it never asks for is inert.
   check may carry a `when:` condition for what a route cannot say, over the facts known
   before any check runs (`sca`, `eslint`, `build-judged`, `build-safe`,
   `build-attempted`, `build-reproduced`, `vulnerable-build-skipped`, `listing`,
-  `listing-theme`), in the syntax the loop's steps use:
+  `listing-theme`, `listing-payment-known`), in the syntax the loop's steps use:
   `when: NOT sca` keeps the two that judge the shipped XPI's own lock out of a source review,
   `when: eslint` runs `code-sanity` only under `--eslint`, the reviewer's build decision
   and what came of the agent's build pick which of `build-review`, `build-reproduces-xpi`,
   `build-not-reproduced-confirm` and `build-unsafe` asks about the build, or that none does,
-  and `when: listing` runs the listing checks only where a listing was read.
+  `when: listing` runs the listing checks only where a listing was read, and
+  `when: listing-payment-known` hands the payment question to the agent only where the
+  listing records its "requires payment" flag.
 - **`manual-checks`** - checks the tool can't make itself, surfaced as a todo list. Not
   a phase: the orchestrator never asks for this section. An entry may carry a `when:` over
   the same facts, and is listed only where it holds.
@@ -598,7 +600,9 @@ saved, the agent puts the case to the reviewer. These checks run only where a li
 read (`when: listing`). In every other review, a by-hand twin of each (`<check>-manual`,
 under [Manual checks](#manual-checks)) puts its question to the reviewer, who looks at the
 live listing page. `missing-atn-theme-description` has no twin: only a listing read can say
-the submission is a theme. The privacy-policy cases are not among these checks: they run in
+the submission is a theme. `missing-payment-disclosure` splits on its own fact: it runs only
+where the listing records its "requires payment" flag (`when: listing-payment-known`), and its
+twin asks the reviewer everywhere else. The privacy-policy cases are not among these checks: they run in
 every review and go to the reviewer where no listing was read.
 
 | Check id (`check:`) | Settled by the listing | Judged by the agent |
@@ -606,7 +610,7 @@ every review and go to the reviewer where no listing was read.
 | `missing-english-atn-localization` | No language of the listing is English: reported. | Whether the English listing is written in English, all of it. |
 | `missing-atn-description` | The listing has no screenshot: reported. Not run where the listing says the submission is a theme. | Whether the English listing has some substance about what the add-on does and how it is used (a feature list is enough, and its accuracy is not checked). |
 | `missing-atn-theme-description` | Runs only where the listing says the submission is a theme, whose listing cannot have screenshots. | Whether the English listing describes the theme. |
-| `missing-payment-disclosure` | The "requires payment" flag is set: no case. | With the flag off, whether the add-on or the service it relies on requires payment, from the code and the English listing. |
+| `missing-payment-disclosure` | Runs only where the listing records the "requires payment" flag. Set: no case. | With the flag off, whether the add-on's main function requires payment (a purchase, a subscription or a licence, upfront or once a free trial ends), from the code alone. A paid optional feature does not count. |
 | `icon-trademark-imitation` | The site showed the listing has no icon of its own: no case. | Whether the listing's icon, judged as it is shown at its own size, is or includes the Thunderbird, Firefox or Mozilla logo: reported only where the agent is confident, put to the reviewer where it is unsure. The icons the package ships are a separate check. |
 | `unacceptable-listing-content` | Nothing: every listing read raises one case. | Whether the English listing's name, summary and description are an ordinary description of the add-on: cleared where they are, put to the reviewer otherwise, since whether a listing breaches Mozilla's Acceptable Use Policy is the reviewer's ruling. The screenshots are not judged, because the saved pages only link them. |
 
@@ -623,7 +627,7 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 | `unacceptable-listing-content-manual` | Only where no listing was read. The ATN listing page - its summary, description and screenshots - for spam, inappropriate or misleading content, and against Mozilla's Acceptable Use Policy. Every fix here is a listing edit, so no new version is needed. |
 | `missing-english-atn-localization-manual` | Only where no listing was read. Whether the ATN listing page also has an English version. |
 | `missing-atn-description-manual` | Only where no listing was read. Whether the ATN listing page explains how to use the add-on and where to find its entry points, with screenshots. |
-| `missing-payment-disclosure-manual` | Only where no listing was read. The add-on running in a test profile: whether it requires a subscription or another payment while the listing's "needs payment" flag is off. |
+| `missing-payment-disclosure-manual` | Only where the listing does not record its "requires payment" flag, no listing among them. The add-on running in a test profile: whether its main function requires a subscription, a licence or another payment, upfront or once a free trial ends, while the listing's "needs payment" flag is off. A paid optional feature does not count. |
 | `icon-trademark-imitation-manual` | Only where no listing was read. Whether the icon on the ATN listing page imitates or incorporates the Thunderbird, Firefox or Mozilla logo. |
 | `add-on-functionality` | The add-on running in a test profile: whether it acts as its ATN listing describes, generally works, reaches the described functionality with the developer's credentials, and makes clear what it sends to any remote server. |
 | `testing-information` | Whether the review needs anything the submission does not carry - credentials for a service the add-on signs in to, a test account, or instructions for reaching a feature. Asked after the test above, because that is where the need shows itself. |

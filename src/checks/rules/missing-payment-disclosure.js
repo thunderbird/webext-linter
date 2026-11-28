@@ -1,12 +1,12 @@
-// Whether the add-on requires payment while its ATN listing's "requires payment" flag is off.
-// The flag is a fact of the review page (src/addon/listing.js): set, nothing is undisclosed
-// and there is no case. Otherwise the agent judges from the code and the saved English
-// listing whether the add-on, or the service it relies on, requires payment.
-// Runs only where a listing was read (`when: listing`). Where none was, its manual-checks twin
-// (missing-payment-disclosure-manual) asks the reviewer. The case carries no hint: the agent
-// reads the listing in the folder its prompt names (LISTING_ROOT).
+// Whether the add-on's main function requires payment while its ATN listing's "requires
+// payment" flag is off. Runs only where the listing stores the flag (`when:
+// listing-payment-known`, src/addon/listing.js). Where it does not, its manual-checks twin
+// (missing-payment-disclosure-manual) asks the reviewer, who looks at the live listing. The
+// flag stored as set discloses the payment, so there is no case. Stored as off, the rule
+// raises one case, and the agent judges it from the add-on's code alone. The case carries
+// no hint.
 //
-// Belongs here: whether the listing decides it. Does NOT belong here: reading the listing (->
+// Belongs here: whether the flag decides it. Does NOT belong here: reading the listing (->
 // src/addon/listing.js), the wording (-> assets/registry.yaml).
 
 import { listingLocus } from "../../lib/listing-cases.js";

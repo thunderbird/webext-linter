@@ -21,24 +21,27 @@
         This is a human-review item with no automated logic behind it. It is
         the by-hand stand-in for
         <a href="missing-payment-disclosure.html">missing-payment-disclosure</a>,
-        listed only where no listing was read. A reviewer tests the add-on in a
-        test profile and verifies whether it requires a subscription or another
-        payment to work while the "needs payment" flag on its ATN listing page
-        is not enabled.
+        listed wherever the listing does not record its "requires payment" flag,
+        a review with no listing among them. A reviewer tests the add-on in a
+        test profile and verifies whether its main function requires a
+        subscription, a licence or another payment, upfront or once a free trial
+        ends, while the "needs payment" flag on its ATN listing page is not
+        enabled. A paid optional feature does not count.
       </p>
       <p>
         The flag is set on the listing, so the fix is an edit on
         addons.thunderbird.net and no new version is needed. A listing is read
         only where <code>--llm-auto-review</code> is given a submission folder
         whose <code>info.json</code> the ATN review collector wrote for this
-        add-on. Then the agent check runs instead, and this item is not listed.
+        add-on. Where that file records the flag, the agent check runs instead,
+        and this item is not listed.
       </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> L{"A listing read?"}
+  A["Every review"] --> L{"The listing records<br/>its payment flag?"}
   L -- yes --> T([skip - the agent check<br/>missing-payment-disclosure<br/>runs instead])
   L -- no --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
   X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])

@@ -115,6 +115,12 @@ const LISTING_TWINS = [
   "unacceptable-listing-content-manual",
 ];
 
+/** Whether the review put the manual-checks entry `id` to the reviewer. */
+const asked = (entries, id) => {
+  const base = `${loadRegistry().refBase(id)}.`;
+  return entries.some((e) => String(e.index).startsWith(base));
+};
+
 test("the collector's listing settles a fact and leaves the rest to the agent, naming nothing", () => {
   const dir = submission({});
   const { entries, prompts, closing, work } = drive(dir);
@@ -202,13 +208,8 @@ test("an info.json about another version is not read", () => {
       id
     );
   }
-  const registry = loadRegistry();
   for (const twin of LISTING_TWINS) {
-    const base = `${registry.refBase(twin)}.`;
-    assert.ok(
-      entries.some((e) => String(e.index).startsWith(base)),
-      twin
-    );
+    assert.ok(asked(entries, twin), twin);
   }
   for (const prompt of prompts) {
     assert.doesNotMatch(prompt, /LISTING_ROOT/);
@@ -216,6 +217,30 @@ test("an info.json about another version is not read", () => {
   assert.doesNotMatch(closing, /LISTING_ROOT/);
   assert.doesNotMatch(closing, /Continue the review on/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// The payment question splits on whether the listing records its flag: off, the agent judges
+// the code. Not recorded, the agent has nothing to act on, and the twin asks the reviewer.
+test("the payment question goes to the agent only where the listing records its flag", () => {
+  const off = submission({ requiresPayment: false });
+  const offRun = drive(off);
+  assert.ok(
+    offRun.entries.some((e) => e.ruleId === "missing-payment-disclosure")
+  );
+  assert.equal(
+    asked(offRun.entries, "missing-payment-disclosure-manual"),
+    false
+  );
+  fs.rmSync(off, { recursive: true, force: true });
+
+  const unknown = submission({ requiresPayment: null });
+  const unknownRun = drive(unknown);
+  assert.equal(
+    unknownRun.entries.some((e) => e.ruleId === "missing-payment-disclosure"),
+    false
+  );
+  assert.ok(asked(unknownRun.entries, "missing-payment-disclosure-manual"));
+  fs.rmSync(unknown, { recursive: true, force: true });
 });
 
 // A listing that says the submission is a theme has its description judged by the theme's

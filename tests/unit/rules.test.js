@@ -144,7 +144,7 @@ async function everyCheck(registry, opts = {}) {
     { buildJudged: true, buildSafe: false },
     // A listing read, which the listing checks need, and one that says the submission is a
     // theme, which its own description check reads.
-    { listing: true },
+    { listing: true, listingPaymentKnown: true },
     { listing: true, listingTheme: true },
   ]) {
     for (const c of allChecks(
@@ -976,7 +976,6 @@ test("where a check runs: the route says it, or the condition says what a route 
     "missing-english-atn-localization":
       "missing-english-atn-localization-manual",
     "missing-atn-description": "missing-atn-description-manual",
-    "missing-payment-disclosure": "missing-payment-disclosure-manual",
     "icon-trademark-imitation": "icon-trademark-imitation-manual",
     "unacceptable-listing-content": "unacceptable-listing-content-manual",
   };
@@ -990,6 +989,21 @@ test("where a check runs: the route says it, or the condition says what a route 
       for (const [id, twin] of Object.entries(LISTING_TWINS)) {
         assert.equal(conditionEligible(by(id), facts), listing, id);
         assert.equal(twins.has(twin), !listing, twin);
+      }
+      // The payment question splits on whether the listing records its flag: the agent acts
+      // on a recorded one, and the twin asks the reviewer about any other, exactly then.
+      for (const listingPaymentKnown of listing ? [false, true] : [false]) {
+        const paymentFacts = checkFacts({ sca, listing, listingPaymentKnown });
+        assert.equal(
+          conditionEligible(by("missing-payment-disclosure"), paymentFacts),
+          listingPaymentKnown
+        );
+        assert.equal(
+          registry
+            .manualChecks({ sca }, paymentFacts)
+            .some((m) => m.ruleId === "missing-payment-disclosure-manual"),
+          !listingPaymentKnown
+        );
       }
     }
   }
@@ -2943,7 +2957,7 @@ test("manual checks have unique, doc-backed check ids distinct from rule ids", a
   const manualIds = reg.manualCheckIds();
   const manualTitles = reg.manualChecks();
   // One id per manual-checks entry: the five by-hand reminders every review carries, and the
-  // five listing twins (`NOT listing`).
+  // five listing twins (`NOT listing`, and `NOT listing-payment-known` for the payment one).
   assert.equal(manualIds.length, 10);
   assert.equal(new Set(manualIds).size, manualIds.length, "ids are unique");
   // Manual ids are NOT in the runnable check namespace (no rule module).
@@ -6319,6 +6333,7 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
     judged
   );
 
+  // The flag stored as set discloses the payment, and stored as off is the agent's to judge.
   assert.deepEqual(
     run(missingPayment, listing({ requiresPayment: true })),
     none

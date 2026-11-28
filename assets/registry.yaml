@@ -1950,7 +1950,9 @@ deterministic-phase:
 # its files, in a hint or anywhere else: nothing the collector saved may reach the developer.
 # These checks run only where a listing was read (`when: listing`). Where none was - every
 # other review - a manual-checks twin of each (`<check>-manual`, `when: NOT listing`) puts the
-# question to the reviewer, who looks at the live listing page. Findings are facts read off
+# question to the reviewer, who looks at the live listing page. missing-payment-disclosure
+# splits on its own fact instead (`listing-payment-known`): a listing that does not record its
+# payment flag leaves the agent nothing to act on, so its twin asks there too. Findings are facts read off
 # the listing, so there is nothing for the agent to verify. No ask-hint and no default-note:
 # the agent answers with a verdict alone.
 
@@ -2006,21 +2008,26 @@ deterministic-phase:
   response: |-
     The theme's listing page on ATN (addons.thunderbird.net) should include a description of the theme, so users know what it changes and how it looks. Please update the listing.
 
-# A listing whose "requires payment" flag is set raises no case, and otherwise the agent
-# judges it.
+# Whether the add-on's main function requires payment. The agent can act on it only where
+# the listing stores its "requires payment" flag (`listing-payment-known`), and its twin asks
+# the reviewer everywhere else. The flag stored as set raises no case: it discloses the
+# payment. Stored as off, the agent judges from the code alone. A paid optional feature does
+# not need the flag.
 - title: Check for a missing payment disclosure
   check: missing-payment-disclosure
-  when: listing
+  when: listing-payment-known
   severity: hold-or-error
   llm-verification: false
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the "requires payment" flag of the add-on's listing on addons.thunderbird.net. Where "requiresPayment" in LISTING_ROOT/info.json is false, the flag is off: judge from the saved English listing pages, LISTING_ROOT/listings/en-*.html, and from the add-on's code, whether the add-on, or the service it relies on, requires a subscription or another payment to work, upfront, after a trial or with paid software. Answer "reported" only if it does, since the flag then hides it. Answer "cleared" if it does not. Answer "ask" where "requiresPayment" is not false, because only the reviewer can then look at the flag.
+    The "requires payment" flag of this add-on's listing on addons.thunderbird.net is off. Judge from the add-on's code whether its main function requires a payment: a purchase, a subscription or a licence, upfront or once a free trial ends, or paid software or a paid service it cannot do its main function without. Answer "reported" only if it does, since the flag then hides it. Answer "cleared" where the main function works without paying, even if a paid licence unlocks an optional feature or the code asks for donations, because the flag marks an add-on that cannot be used without paying. Answer "ask" where you cannot tell from the code whether the paid part is the main function.
   instructions-for-human: |-
     Test the add-on’s functionality in a test profile. Verify whether the
-    add-on requires a subscription or other form of payment to function but the
-    "needs payment" flag on the add-on’s ATN listing page is not enabled.
+    add-on’s main function requires a subscription, a licence or another form
+    of payment, upfront or once a free trial ends, but the "needs payment" flag
+    on the add-on’s ATN listing page is not enabled. A paid optional feature
+    does not count.
   response: |-
     It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 
@@ -2976,15 +2983,19 @@ manual-checks:
   response: |-
     The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
 
+# The payment question's twin runs wherever the listing does not record its "requires payment"
+# flag, a review given no listing among them (`NOT listing-payment-known`).
 - title: Check for a missing payment disclosure
   check: missing-payment-disclosure-manual
-  when: NOT listing
+  when: NOT listing-payment-known
   input: none
   severity: hold-or-error
   instructions: |-
     Test the add-on’s functionality in a test profile. Verify whether the
-    add-on requires a subscription or other form of payment to function but the
-    "needs payment" flag on the add-on’s ATN listing page is not enabled.
+    add-on’s main function requires a subscription, a licence or another form
+    of payment, upfront or once a free trial ends, but the "needs payment" flag
+    on the add-on’s ATN listing page is not enabled. A paid optional feature
+    does not count.
   response: |-
     It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 

@@ -135,9 +135,10 @@ Suggested verdict: hold
 Suggested response: The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
 
 5) Check for a missing payment disclosure: Test the add-on’s functionality in a
-   test profile. Verify whether the add-on requires a subscription or other form
-   of payment to function but the "needs payment" flag on the add-on’s ATN
-   listing page is not enabled.
+   test profile. Verify whether the add-on’s main function requires a
+   subscription, a licence or another form of payment, upfront or once a free
+   trial ends, but the "needs payment" flag on the add-on’s ATN listing page is
+   not enabled. A paid optional feature does not count.
 Suggested verdict: hold
 Suggested response: It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 
