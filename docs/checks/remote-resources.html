@@ -36,8 +36,8 @@
         nowhere, and the finding sits on the line of the policy that names the
         host. Each of those definite
         remote loads is a finding directly. Cases static analysis cannot resolve
-        — a non-literal URL, or an inline <em>data:</em>/<em>blob:</em> script
-        source — escalate with the offending file, so the reviewer judges whether the
+        - a non-literal URL, or an inline <em>data:</em>/<em>blob:</em> script
+        source - escalate with the offending file, so the reviewer judges whether the
         loaded code is remote.
       </p>
       <p>
@@ -48,8 +48,8 @@
         <em>(await fetch(url)).arrayBuffer()</em> handed to
         <em>instantiate</em>, <em>compile</em> or <em>new WebAssembly.Module</em>.
         A literal remote URL is a finding. Every place in authored code, Experiment
-        code included, whose bytes the scan cannot place — a URL built at run time, bytes
-        passed through other functions — escalates, and the agent traces them:
+        code included, whose bytes the scan cannot place - a URL built at run time, bytes
+        passed through other functions - escalates, and the agent traces them:
         bytes from a remote host are reported, bytes written into the code, made
         at run time or read from a packaged file are cleared. Whether such a module
         is harmless is <em>wasm-runtime-code</em>'s question, at the same place.
@@ -68,7 +68,7 @@
       <p>
         That match is EOL-normalized, and can be earned without any declaration by a
         content-hash match against a published file of a pinned
-        <em>package.json</em> dependency — so it says the content is the release's,
+        <em>package.json</em> dependency - so it says the content is the release's,
         never that the add-on needs the file. Only an XPI review makes that <em>package.json</em> match. Such an item reaches the
         human report only: the JSON report carries just what the tool is certain of,
         so a case that would otherwise be an error there stops being grounds to
@@ -86,11 +86,11 @@ flowchart TD
   V -- yes --> DEC([left to vendored-remote-resources:<br/>ship the release as published?])
   V -- no --> ERR([ERROR: remote code loaded])
   C -- no --> D{"Statically resolvable<br/>to a bundled file?"}
-  D -- yes --> OK([no finding — bundled load])
+  D -- yes --> OK([no finding - bundled load])
   D -- "no, undecidable URL or<br/>inline data:/blob: source" --> V2{"HTML file whose content<br/>matches a published<br/>upstream release?"}
   D -- "no, WebAssembly bytes<br/>the scan cannot place" --> M
   V2 -- yes --> DEC
-  V2 -- no --> M(["escalate — the reviewer decides whether<br/>the source is remote or packaged"])
+  V2 -- no --> M(["escalate - the reviewer decides whether<br/>the source is remote or packaged"])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;

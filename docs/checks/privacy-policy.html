@@ -20,7 +20,7 @@
       <p class="lead">
         An add-on that transmits data to a hardcoded remote server. When this
         happens, the listing must carry a privacy policy that discloses what is
-        collected — but that policy lives in the listing field on the add-on
+        collected - but that policy lives in the listing field on the add-on
         site, not in the package, so it cannot be verified automatically. The
         trigger is deterministic, but the outcome is escalated to a human
         reviewer rather than reported as a finding.
@@ -49,14 +49,15 @@
       <p>
         With <code>--llm-auto-review</code> of a folder the ATN review collector
         wrote, the agent screens the case, then judges it against the add-on's
-        ATN listing, in the folder the Review Details name as
+        ATN listing, in the folder its prompt names as
         <code>LISTING_ROOT</code>: reported where the listing has no privacy
         policy, cleared where the saved policy names this service and what is
         sent there, reported where it leaves either out. The case names nothing
         of that folder: nothing the collector saved may reach the developer. A
-        case the policy does not let it tell, and every case where the Review
-        Details name no <code>LISTING_ROOT</code> or the policy was not saved,
-        goes to the reviewer.
+        case the policy does not let it tell, and every case where the prompt
+        names no <code>LISTING_ROOT</code> (no listing was read) or the policy
+        was not saved, goes to the reviewer. So the check runs with or without
+        a listing, and has no by-hand twin.
       </p>
 
       <h2>Decision flow</h2>
@@ -87,7 +88,7 @@ flowchart TD
         data is sent and to which services, where the listing has none or the
         policy leaves this service out. The developer
         guidance explains that the policy must be the actual text pasted into the
-        add-on site field — not a link to a remotely hosted policy — and that it
+        add-on site field - not a link to a remotely hosted policy - and that it
         must describe how the extension collects, uses, stores, shares or
         discloses information about people.
       </div>

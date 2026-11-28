@@ -24,14 +24,14 @@
         does not yet exist, so an unconditional call throws.
       </p>
       <p>
-        Only real, schema-resolved APIs are considered — a misspelled or
+        Only real, schema-resolved APIs are considered - a misspelled or
         non-existent name is left to the unknown-API check. The same too-new API
         can be used safely if it is
         guarded so it runs only where it exists (optional chaining, a typeof or
         existence test, a guard clause earlier in the function that returns or throws
         when the API is missing, or a runtime version gate). Which constructions do so
         is open-ended, and reading a real guard out of the AST is a judgement whose
-        wrong answer rejects a working add-on — so every site escalates and a reader
+        wrong answer rejects a working add-on - so every site escalates and a reader
         settles it in the call's own file. Each call site is listed separately: a flag
         can cover one use and not the next.
       </p>
@@ -45,10 +45,10 @@ flowchart TD
   Z -- yes --> B{"Reachable as plain<br/>WebExtension code?<br/>not Experiment, not dead code"}
   B -- no --> S
   B -- yes --> C{"Resolves to a real schema<br/>function or event with a<br/>version_added?"}
-  C -- no --> S2([skip — unknown or<br/>always-available API])
+  C -- no --> S2([skip - unknown or<br/>always-available API])
   C -- yes --> D{"version_added newer than<br/>strict_min_version?"}
   D -- no --> OK([no finding])
-  D -- yes --> MAN(["escalate — the reviewer decides whether<br/>the call is kept off the versions<br/>that lack the API"])
+  D -- yes --> MAN(["escalate - the reviewer decides whether<br/>the call is kept off the versions<br/>that lack the API"])
 
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;

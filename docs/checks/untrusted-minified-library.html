@@ -20,8 +20,8 @@
       <p class="lead">
         A bundled file the tool could not confirm as a known dependency, and
         which is also minified or otherwise machine-generated. Either its bytes
-        match a pinned upstream release — recognised via the jsDelivr CDN or a
-        declared VENDOR source — whose package is not a widely-used library, or
+        match a pinned upstream release - recognised via the jsDelivr CDN or a
+        declared VENDOR source - whose package is not a widely-used library, or
         its declared source was never checked at all: none was given, it is on a
         host we do not fetch from, or it has no such release.
       </p>
@@ -41,9 +41,9 @@ flowchart TD
   A["A bundled file declared or<br/>identified as a third-party library"] --> C{"Could its source<br/>be checked at all?<br/>declared · trusted host · release exists"}
   C -- no --> R
   C -- yes --> P{"Did it clear the<br/>popularity trust bar?"}
-  P -- yes --> S([skip — trusted library,<br/>exempt from review])
+  P -- yes --> S([skip - trusted library,<br/>exempt from review])
   P -- no --> R{"Is the file minified<br/>or obfuscated?"}
-  R -- no --> OK([no finding here —<br/>handled by untrusted-library])
+  R -- no --> OK([no finding here -<br/>handled by untrusted-library])
   R -- yes --> ERR([ERROR: readable build or<br/>source archive required])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
@@ -58,9 +58,9 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The add-on is told each named file is a third-party library whose origin
-        could not be confirmed — either it matches an upstream release whose
+        could not be confirmed - either it matches an upstream release whose
         package is not a widely-used library, or its declared source could not
-        be checked at all — so it is not trusted as a known dependency, and that
+        be checked at all - so it is not trusted as a known dependency, and that
         because it is minified or otherwise machine-generated it cannot be
         reviewed in this form. It is asked to ship the library's readable build
         instead, which is then reviewed as authored code.

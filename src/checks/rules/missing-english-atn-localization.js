@@ -2,8 +2,9 @@
 // texts in are a fact of the developer edit page (src/addon/listing.js): none of them English
 // reports the case. Otherwise the agent judges whether the saved English listing really is
 // written in English.
-// The case carries no hint: the agent reads the listing in the folder the Review Details name
-// (LISTING_ROOT), and answers "ask" where they name none, so the reviewer gets the question.
+// Runs only where a listing was read (`when: listing`). Where none was, its manual-checks twin
+// (missing-english-atn-localization-manual) asks the reviewer. The case carries no hint: the
+// agent reads the listing in the folder its prompt names (LISTING_ROOT).
 //
 // Belongs here: whether the listing decides it. Does NOT belong here: reading the listing (->
 // src/addon/listing.js), the wording (-> assets/registry.yaml).

@@ -183,7 +183,7 @@ body {
 .badge.auto {
   background: #6b46c1;
 }
-/* `manual`: no automated severity — escalated to human review. */
+/* `manual`: no automated severity - escalated to human review. */
 /* A check that emits no findings (severity: none): the badge names the to-do section its
    cases are listed under instead. Distinct from `manual`, which marks the static by-hand
    list, and from each other so a reader can tell who settles the case. */

@@ -20,7 +20,7 @@
         information, not as a defect that breaks loading.
       </p>
       <p>
-        It runs only when the manifest is present and parsed — a missing or
+        It runs only when the manifest is present and parsed - a missing or
         unparsable manifest is left to the manifest error checks. It also stays
         silent if the schema lists no valid keys at all. Otherwise it walks
         every top-level key and reports each one the schema does not know,
@@ -37,7 +37,7 @@
         <pre class="mermaid">
 flowchart TD
   A["The reviewed add-on"] --> B{"Manifest present and parsed?"}
-  B -- no --> S([skip — left to the<br/>manifest error checks])
+  B -- no --> S([skip - left to the<br/>manifest error checks])
   B -- yes --> C{"Schema defines a set of<br/>valid manifest keys?"}
   C -- no --> S2([skip])
   C -- yes --> D["For each top-level key<br/>in the manifest"]

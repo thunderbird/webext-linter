@@ -18,7 +18,7 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        A remote load — a script, style, frame or media reference — sitting inside a
+        A remote load - a script, style, frame or media reference - sitting inside a
         bundled file whose content matches a published file of a known
         upstream release. The line is that release's own, so it is not something the
         developer wrote and not theirs to defend.
@@ -32,7 +32,7 @@
         It turns on the content match, never on a declaration. A file declared as
         vendored but not verified is reviewed as the developer's own code, and its remote
         loads stay
-        <a href="remote-resources.html">Remote resources</a> findings — which is the
+        <a href="remote-resources.html">Remote resources</a> findings - which is the
         whole point: a declaration must never buy an exemption on its own.
       </p>
       <p>
@@ -46,8 +46,8 @@
         <pre class="mermaid">
 flowchart TD
   A["A remote load found by the shared scan<br/>(HTML refs, CSS url()/@import)"] --> B{"Is it inside a file whose CONTENT<br/>matched a published upstream release?"}
-  B -- no --> S([skip — the developer's own line,<br/>so Remote resources reports it])
-  B -- yes --> M(["escalate — a person decides whether<br/>shipping the release as published is<br/>acceptable here"])
+  B -- no --> S([skip - the developer's own line,<br/>so Remote resources reports it])
+  B -- yes --> M(["escalate - a person decides whether<br/>shipping the release as published is<br/>acceptable here"])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;

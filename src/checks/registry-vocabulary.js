@@ -188,8 +188,8 @@ export const WORDED_BUILD_FACTS = [
  *  buildResultFact). */
 export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
 
-/** The facts a CHECK's `when:` condition can name (src/checks/registry.js loadChecks), all
- *  known before any check runs:
+/** The facts a CHECK's `when:` condition can name (src/checks/registry.js loadChecks), and a
+ *  manual-checks entry's (manualChecks), all known before any check runs:
  *
  *  - `sca`: a source code review;
  *  - `eslint`: the run was given --eslint;
@@ -205,6 +205,8 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *    with the submitted XPI matched (src/build-check/steps.js xpiMatch);
  *  - `vulnerable-build-skipped`: the reviewer skipped the build of a lock the audit found
  *    vulnerable (`skip-vulnerable`), so nobody built it;
+ *  - `listing`: the submission folder's listing (src/addon/listing.js) was read, so the
+ *    listing checks the agent settles run, and their by-hand manual-checks twins do not;
  *  - `listing-theme`: the submission folder's listing (src/addon/listing.js) says the
  *    submission is a theme. Only a listing read and saying so sets it: one not given, or not
  *    telling the type, leaves it false.
@@ -219,6 +221,7 @@ export const CHECK_FACTS = [
   "build-attempted",
   "build-reproduced",
   "vulnerable-build-skipped",
+  "listing",
   "listing-theme",
 ];
 

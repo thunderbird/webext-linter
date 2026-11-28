@@ -26,7 +26,7 @@
         library identifier: jsDelivr indexes the raw SHA-256 of every file it
         serves, so a single content-addressed lookup
         (<code>data.jsdelivr.com/v1/lookup/hash/&lt;sha256&gt;</code>) names the
-        exact package and version a bundle came from — no filename guessing, so it
+        exact package and version a bundle came from - no filename guessing, so it
         works even if the file was renamed.
       </p>
       <p>
@@ -43,9 +43,9 @@
         trusted. A <em>popular</em> match joins the vendored family exactly like a
         Mozilla hash match: the file is treated as real third-party code (excluded from
         <code>minified-code</code>) and is audited for known vulnerabilities just like a
-        declared dependency — an undeclared but vulnerable bundle is reported by
+        declared dependency - an undeclared but vulnerable bundle is reported by
         <code>vendor-vulnerable</code>. A match that does <em>not</em> clear the bar
-        must also have a package name matching the file's name — the same bytes can be
+        must also have a package name matching the file's name - the same bytes can be
         a copy vendored <em>inside</em> an unrelated package, and naming that package
         as the upstream would misattribute the file; a mismatched not-popular match is
         discarded like a miss. A name-matching one is identified but untrusted: a
@@ -92,7 +92,7 @@ flowchart TD
         <strong>When it fires</strong>
         The add-on is told which third-party library and version each file was
         identified as on the CDN, and is given the jsDelivr source URL to declare
-        in a VENDOR file — pairing the file with that source — so the bundled copy
+        in a VENDOR file - pairing the file with that source - so the bundled copy
         can be verified against the published release.
       </div>
 

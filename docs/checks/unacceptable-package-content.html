@@ -54,12 +54,12 @@
         <pre class="mermaid">
 flowchart TD
   A["Every review"] --> X{"Did an earlier check<br/>abort the review?<br/>(e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — this check<br/>never runs])
+  X -- yes --> S([skip - this check<br/>never runs])
   X -- no --> B(["listed under Standard Code Review:<br/>what to look for in the package"])
   B --> C{"Is an agent sweeping?"}
   C -- no --> M([the reviewer covers it by hand])
   C -- yes --> D{"The sweep returns a location"}
-  D -- "screened: ordinary content" --> OK([cleared — never reaches the reviewer])
+  D -- "screened: ordinary content" --> OK([cleared - never reaches the reviewer])
   D -- "screened: may breach the policy" --> Q(["put to the reviewer, who reports<br/>it or clears it"])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;

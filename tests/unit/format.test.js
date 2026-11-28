@@ -2068,6 +2068,60 @@ test("the report header strips control characters from submission text", () => {
   assert.match(headerLines(meta).join("\n"), /XPI_ROOT\s+\/tmp\/root/);
 });
 
+// The listing is no artifact, so its folder is named once, in the block a judging phase is
+// given, where the listing cases' instructions read it as LISTING_ROOT - and only where the
+// review read a listing.
+test("the schema block names LISTING_ROOT exactly where a listing was read", () => {
+  const meta = {
+    xpiRoot: "/tmp/root",
+    schemaBranch: "release-mv3",
+    applicationVersion: "140",
+    manifestVersion: 3,
+  };
+  const without = schemaLines(meta, "/tmp/cache");
+  assert.equal(
+    without.some((l) => l.startsWith("LISTING_ROOT")),
+    false
+  );
+  const withListing = schemaLines(
+    { ...meta, listingRoot: "/tmp/sub mission/" },
+    "/tmp/cache"
+  );
+  assert.equal(withListing.at(-1), "LISTING_ROOT /tmp/sub mission/");
+  assert.deepEqual(withListing.slice(0, -1), without);
+});
+
+// What an agent does where a tool refuses a step of the review is under the heading of
+// EVERY prompt, the review loop's and the build check's alike, so no prompt lacks it.
+test("every prompt carries the permission rule under its heading, once", () => {
+  const registry = loadRegistry();
+  const rule = registry.permissionRule();
+  assert.match(rule, /ask the reviewer/);
+  const once = (lines) => {
+    const text = lines.join(" ").replace(/\s+/g, " ");
+    return text.split(rule.replace(/\s+/g, " ")).length - 1;
+  };
+  const values = {
+    review: "/w/.review/answers.json",
+    command: "webext-linter --llm-handback /w",
+  };
+  for (const phase of registry.llmPhases().phases) {
+    assert.equal(
+      once(loopPromptLines(registry.llmPhases(), phase, [], values)),
+      1,
+      phase.name
+    );
+  }
+  const prompt = registry.llmScaReviewPrompt();
+  for (const list of Object.keys(prompt.steps)) {
+    assert.equal(
+      once(scaPromptLines(prompt, list, { flags: ["--llm-handback /w"] })),
+      1,
+      list
+    );
+  }
+});
+
 // The machine-readable report already guarded its findings on the stated grounds that a
 // consumer may PRINT them. `meta` is read by the same consumer and was spread raw.
 test("the JSON report guards meta as it guards findings", () => {

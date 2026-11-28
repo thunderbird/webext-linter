@@ -18,7 +18,7 @@
         An add-on requires a named permission but does not declare it in the
         manifest. A permission is required either because a reachable API call
         needs it, or because the add-on declares a script-injection manifest key
-        that implies it — a declared <code>compose_scripts</code> key requires
+        that implies it - a declared <code>compose_scripts</code> key requires
         <code>compose</code>, and <code>message_display_scripts</code> requires
         <code>messagesModify</code>. The shared permission analysis matches each
         reachable API call, and each such declared key, to the permission the
@@ -26,7 +26,7 @@
       </p>
       <p>
         The check only ever proves a permission is <em>required</em>. It never
-        reports a declared permission as unused — a permission can be needed only
+        reports a declared permission as unused - a permission can be needed only
         to read a permission-gated property of returned data, which a static scan
         cannot confirm. (That judgement belongs to the unused-permission check.) An API that needs a manifest key rather than a
         permission is handled by the missing-manifest-key check.

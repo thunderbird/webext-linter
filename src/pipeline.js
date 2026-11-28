@@ -62,6 +62,7 @@ import {
   scaViews,
 } from "./addon/load.js";
 import {
+  checkFacts,
   checkSelected,
   ctxForRule,
   loadRegistry,
@@ -317,6 +318,9 @@ export function selectionOf(opts, ctx, build) {
     // The reviewer skipped the build of a vulnerable lock: nobody built it, so no build
     // question is raised, and the vulnerabilities end the review.
     vulnerableBuildSkipped: build?.vulnerableBuildSkipped === true,
+    // A listing was read: the listing checks the agent settles run, and their by-hand
+    // manual-checks twins do not.
+    listing: Boolean(ctx.listing),
     // The listing says the submission is a theme: only a listing read and saying so.
     listingTheme: ctx.listing?.theme === true,
   };
@@ -381,7 +385,13 @@ export async function reviewLoadedSubmission({
       : {}),
   });
   if (!passed) {
-    const review = reviewOf(ctx, early, earlyIds, opts);
+    const review = reviewOf(
+      ctx,
+      early,
+      earlyIds,
+      opts,
+      checkFacts(selectionOf(opts, ctx, build))
+    );
     if (!llm) {
       return reportReview(
         settleReview(review, {}, registry),
@@ -452,7 +462,13 @@ export async function runTheNormalChecks(
     ctx.siblings
   );
   const ranIds = [...earlyIds, ...normal.checksRun.map((c) => c.id)];
-  const review = reviewOf(ctx, normal, ranIds, opts);
+  const review = reviewOf(
+    ctx,
+    normal,
+    ranIds,
+    opts,
+    checkFacts(selectionOf(opts, ctx, record.build ?? null))
+  );
   if (!llm) {
     return reportReview(
       settleReview(review, {}, registry),
@@ -505,9 +521,11 @@ function loopStart(ctx, opts, ranIds) {
  * @param {{findings: object[], manualItems: object[]}} out  What the checks returned.
  * @param {string[]} ranIds  The checks that ran, early-exit ones first.
  * @param {PipelineOpts} opts
+ * @param {Set<string>} facts  The run's check facts (checkFacts), which a manual-checks
+ *   entry's `when:` reads as a check's does.
  * @returns {import("./review/settle.js").StoredReview}
  */
-function reviewOf(ctx, out, ranIds, opts) {
+function reviewOf(ctx, out, ranIds, opts, facts) {
   const { registry, meta, mode, siblings, schema } = ctx;
   const findings = [...out.findings];
   // An XPI review restarted from a source review that did not need its archive: its one
@@ -542,7 +560,7 @@ function reviewOf(ctx, out, ranIds, opts) {
   });
   // The to-do list, beside the findings. Its `extended` items are the orchestrator's
   // escalations (resolved to their registry text), the rest the by-hand manual-checks
-  // entries, which every review carries unconditionally. The two origins are ONE list, each
+  // entries whose `when:` holds over the run's facts. The two origins are ONE list, each
   // carrying its own `default-note` where the check authors one: a case a check escalated and
   // a by-hand manual check are the same item to whoever answers it, so the note is appended
   // to both in one place.
@@ -552,7 +570,9 @@ function reviewOf(ctx, out, ranIds, opts) {
         ...m,
         extended: true,
       })),
-      ...registry.manualChecks(mode).map((m) => ({ ...m, extended: false })),
+      ...registry
+        .manualChecks(mode, facts)
+        .map((m) => ({ ...m, extended: false })),
     ],
     registry
   );

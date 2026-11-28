@@ -142,8 +142,10 @@ async function everyCheck(registry, opts = {}) {
     { buildJudged: true, buildSafe: true },
     { buildJudged: true, buildSafe: true, buildAttempted: true },
     { buildJudged: true, buildSafe: false },
-    // A listing that says the submission is a theme, which its own description check reads.
-    { listingTheme: true },
+    // A listing read, which the listing checks need, and one that says the submission is a
+    // theme, which its own description check reads.
+    { listing: true },
+    { listing: true, listingTheme: true },
   ]) {
     for (const c of allChecks(
       await loadChecks(registry, { ...opts, ...decision })
@@ -938,18 +940,26 @@ test("where a check runs: the route says it, or the condition says what a route 
       "build-reproduces-xpi",
       "build-not-reproduced-confirm",
       "build-unsafe",
+      "missing-english-atn-localization",
       "missing-atn-description",
       "missing-atn-theme-description",
+      "missing-payment-disclosure",
+      "icon-trademark-imitation",
+      "unacceptable-listing-content",
     ]
   );
   // A listing that says the submission is a theme has its description judged by the theme's
   // own check, which asks for no screenshot; every other listing by missing-atn-description.
-  // Exactly one of the two runs, in either mode.
+  // Exactly one of the two runs, in either mode, wherever a listing was read.
   for (const listingTheme of [false, true]) {
     for (const sca of [false, true]) {
       assert.deepEqual(
         ["missing-atn-description", "missing-atn-theme-description"].filter(
-          (id) => conditionEligible(by(id), checkFacts({ sca, listingTheme }))
+          (id) =>
+            conditionEligible(
+              by(id),
+              checkFacts({ sca, listing: true, listingTheme })
+            )
         ),
         [
           listingTheme
@@ -958,6 +968,29 @@ test("where a check runs: the route says it, or the condition says what a route 
         ],
         `theme ${listingTheme}, sca ${sca}`
       );
+    }
+  }
+  // The listing checks the agent settles run only where a listing was read. Where none was,
+  // their manual-checks twins put each question to the reviewer instead, and exactly then.
+  const LISTING_TWINS = {
+    "missing-english-atn-localization":
+      "missing-english-atn-localization-manual",
+    "missing-atn-description": "missing-atn-description-manual",
+    "missing-payment-disclosure": "missing-payment-disclosure-manual",
+    "icon-trademark-imitation": "icon-trademark-imitation-manual",
+    "unacceptable-listing-content": "unacceptable-listing-content-manual",
+  };
+  const registry = loadRegistry();
+  for (const listing of [false, true]) {
+    for (const sca of [false, true]) {
+      const facts = checkFacts({ sca, listing });
+      const twins = new Set(
+        registry.manualChecks({ sca }, facts).map((m) => m.ruleId)
+      );
+      for (const [id, twin] of Object.entries(LISTING_TWINS)) {
+        assert.equal(conditionEligible(by(id), facts), listing, id);
+        assert.equal(twins.has(twin), !listing, twin);
+      }
     }
   }
   assert.deepEqual(runsIn("xpi-lock-file-missing"), XPI_ONLY);
@@ -1147,6 +1180,7 @@ test("every escalating check lands in the section its reader implies", async () 
       "shipped-icon-trademark-imitation",
       "strict-min-version-api",
       "trademark-thunderbird-locale",
+      "unacceptable-listing-content",
       "unacceptable-package-content",
       "unknown-api",
       "unreviewed-source",
@@ -1315,6 +1349,7 @@ test("every check's severity is pinned to its band", async () => {
       "missing-payment-disclosure",
       "native-messaging",
       "privacy-policy",
+      "unacceptable-listing-content",
     ],
   });
 });
@@ -2130,6 +2165,7 @@ test("every check declares a valid input; the input:xpi set is exactly the pinne
     "trademark-thunderbird-locale",
     "trademark-thunderbird-name",
     "trademark-violation",
+    "unacceptable-listing-content",
     "unacceptable-package-content",
     "unrecognized-file-type",
     "unrecognized-manifest-key",
@@ -2906,8 +2942,9 @@ test("manual checks have unique, doc-backed check ids distinct from rule ids", a
   const reg = loadRegistry();
   const manualIds = reg.manualCheckIds();
   const manualTitles = reg.manualChecks();
-  // One id per manual-checks entry.
-  assert.equal(manualIds.length, 6);
+  // One id per manual-checks entry: the five by-hand reminders every review carries, and the
+  // five listing twins (`NOT listing`).
+  assert.equal(manualIds.length, 10);
   assert.equal(new Set(manualIds).size, manualIds.length, "ids are unique");
   // Manual ids are NOT in the runnable check namespace (no rule module).
   const runnable = new Set(reg.checkIds());
@@ -6916,6 +6953,7 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "theme-experiment-missing-strict-max-version",
       "trademark-thunderbird-name",
       "trademark-violation",
+      "unacceptable-listing-content",
       "unknown-api",
       "unpinned-vendor-source",
       "unpopular-source-dependency",

@@ -1,8 +1,10 @@
 // --llm-auto-review of a submission folder the ATN review collector wrote: what its
 // `info.json` says about the listing settles the listing checks where a fact alone decides
-// them. The agent judges the rest from the saved files, in the folder the Review Details name
+// them. The agent judges the rest from the saved files, in the folder its prompts name
 // (LISTING_ROOT): no case names that folder or its files, so nothing the collector saved
 // reaches the developer (src/addon/listing.js, the listing checks in assets/registry.yaml).
+// Where no listing is read, the listing checks do not run, and their manual-checks twins put
+// each question to the reviewer.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,6 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import AdmZip from "adm-zip";
+import { loadRegistry } from "../../src/checks/registry.js";
 import {
   ROOT,
   OFFLINE_FLAGS,
@@ -61,8 +64,8 @@ function submission(info) {
  * Drive the review to its close, answering every entry: `ask` where it is offered, the
  * claim upheld in verify, "Clear" for a question.
  * @param {string} dir
- * @returns {{entries: object[], closing: string}}  Every entry handed out, and the closing
- *   prompt.
+ * @returns {{entries: object[], prompts: string[], closing: string}}  Every entry handed out,
+ *   every prompt printed before the closing one, and the closing prompt.
  */
 function drive(dir) {
   let out = run([
@@ -75,7 +78,9 @@ function drive(dir) {
   assert.equal(out.code, 0, out.stderr);
   const file = reviewFile(out.stdout);
   const entries = [];
+  const prompts = [];
   while (/^\s+webext-linter --llm-handback /m.test(out.stdout)) {
+    prompts.push(out.stdout);
     const doc = JSON.parse(fs.readFileSync(file, "utf8"));
     entries.push(...doc.entries);
     doc.entries = doc.entries.map((e) => {
@@ -93,23 +98,60 @@ function drive(dir) {
     out = run(["--llm-handback", workOfReviewFile(file)]);
     assert.equal(out.code === 2, false, out.stdout);
   }
-  return { entries, closing: out.stdout, work: workOfReviewFile(file) };
+  return {
+    entries,
+    prompts,
+    closing: out.stdout,
+    work: workOfReviewFile(file),
+  };
 }
+
+/** The ids of the listing checks' manual-checks twins. */
+const LISTING_TWINS = [
+  "missing-english-atn-localization-manual",
+  "missing-atn-description-manual",
+  "missing-payment-disclosure-manual",
+  "icon-trademark-imitation-manual",
+  "unacceptable-listing-content-manual",
+];
 
 test("the collector's listing settles a fact and leaves the rest to the agent, naming nothing", () => {
   const dir = submission({});
-  const { entries, closing, work } = drive(dir);
+  const { entries, prompts, closing, work } = drive(dir);
   const cases = (id) => entries.filter((e) => e.ruleId === id);
 
   // Facts: no English language is reported, the payment flag is on - neither is asked.
   assert.deepEqual(cases("missing-english-atn-localization"), []);
   assert.deepEqual(cases("missing-payment-disclosure"), []);
-  // Judged by the agent from the folder the Review Details name, which no case names.
-  for (const id of ["missing-atn-description", "icon-trademark-imitation"]) {
+  // Judged by the agent from the folder its prompt names, which no case names.
+  for (const id of [
+    "missing-atn-description",
+    "icon-trademark-imitation",
+    "unacceptable-listing-content",
+  ]) {
     assert.ok(cases(id).length > 0, id);
   }
   for (const entry of entries) {
     assert.equal(JSON.stringify(entry).includes(dir), false, entry.ruleId);
+  }
+  // The prompt that settles them names the folder, beside SCHEMA.
+  const settle = prompts.find((p) => /Settle each entry yourself/.test(p));
+  assert.ok(settle, "a settle prompt went out");
+  assert.ok(
+    settle
+      .split("\n")
+      .some((l) => l.trim() === `LISTING_ROOT ${dir}${path.sep}`),
+    settle
+  );
+  // A listing was read, so no twin puts a listing question to the reviewer.
+  const registry = loadRegistry();
+  for (const twin of LISTING_TWINS) {
+    const base = `${registry.refBase(twin)}.`;
+    assert.equal(
+      entries.some((e) => String(e.index).startsWith(base)),
+      false,
+      twin
+    );
   }
 
   // The report says where the listing was read from, and reports the fact.
@@ -141,22 +183,35 @@ test("a listing with no icon of its own raises no icon case", () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-// An info.json about another version answers nothing: every listing check raises its case,
-// as in a review given no listing at all, and the Review Details name no LISTING_ROOT, so the
-// agent puts each to the reviewer.
+// An info.json about another version answers nothing, as in a review given no listing at
+// all: no listing check runs, no prompt names a LISTING_ROOT, and the manual-checks twins put
+// each listing question to the reviewer.
 test("an info.json about another version is not read", () => {
   const dir = submission({ version: "2.0" });
-  const { entries, closing } = drive(dir);
+  const { entries, prompts, closing } = drive(dir);
   for (const id of [
     "missing-english-atn-localization",
     "missing-atn-description",
     "missing-payment-disclosure",
     "icon-trademark-imitation",
+    "unacceptable-listing-content",
   ]) {
-    assert.ok(
+    assert.equal(
       entries.some((e) => e.ruleId === id),
+      false,
       id
     );
+  }
+  const registry = loadRegistry();
+  for (const twin of LISTING_TWINS) {
+    const base = `${registry.refBase(twin)}.`;
+    assert.ok(
+      entries.some((e) => String(e.index).startsWith(base)),
+      twin
+    );
+  }
+  for (const prompt of prompts) {
+    assert.doesNotMatch(prompt, /LISTING_ROOT/);
   }
   assert.doesNotMatch(closing, /LISTING_ROOT/);
   assert.doesNotMatch(closing, /Continue the review on/);

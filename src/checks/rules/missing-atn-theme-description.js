@@ -2,8 +2,8 @@
 // submission is a theme (`when: listing-theme`, src/addon/listing.js). Its listing cannot have
 // screenshots, and a theme has no use to explain, so the agent judges only the description
 // in the saved English listing. Every other listing is missing-atn-description's.
-// The case carries no hint: the agent reads the listing in the folder the Review Details name
-// (LISTING_ROOT), and answers "ask" where they name none, so the reviewer gets the question.
+// The case carries no hint: the agent reads the listing in the folder its prompt names
+// (LISTING_ROOT).
 //
 // Belongs here: the case. Does NOT belong here: reading the listing (->
 // src/addon/listing.js), the wording (-> assets/registry.yaml).

@@ -18,11 +18,11 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        Any write to an HTML sink — <em>innerHTML</em>, <em>outerHTML</em>,
+        Any write to an HTML sink - <em>innerHTML</em>, <em>outerHTML</em>,
         <em>srcdoc</em> or <em>insertAdjacentHTML</em>. The only sanctioned way to
         insert markup is the Sanitizer API (<em>Element.setHTML()</em>), so a sink
         write is flagged regardless of where the content comes from or whether it
-        was run through a sanitizer — a sanitizer is not a pass.
+        was run through a sanitizer - a sanitizer is not a pass.
       </p>
       <p>
         This is advisory (<span class="badge info">info</span>) for now: writing

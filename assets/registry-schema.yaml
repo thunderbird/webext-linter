@@ -226,7 +226,15 @@ shapes:
       kind: refused
       why: >-
         which only a check that RUNS can carry - a manual-checks entry lists its case
-        unconditionally and reads no artifact
+        wherever its `when:` holds, and reads no artifact
+    when:
+      kind: text
+      why: >-
+        the condition the entry is listed under, over the facts known before any check runs
+        (CHECK_FACTS, src/checks/registry-vocabulary.js), in the syntax a check's `when:`
+        uses - for a by-hand question that stands in for a check where that check does not
+        run, such as a listing check's twin (`NOT listing`), which the reviewer answers from
+        the live listing page where no listing was saved
     input:
       kind: one-of
       values: MANUAL_ENTRY_INPUTS
@@ -643,6 +651,13 @@ sections:
         why: >-
           how the agents that read the add-on's files read them, every line of every file,
           said in the description request and in each sweep request
+      permission-rule:
+        kind: text
+        required: true
+        why: >-
+          what an agent does where a tool refuses to write a file the review names or to run
+          its command - ask the reviewer for permission rather than end the review - printed
+          under the heading of every prompt, the review loop's and the build check's alike
       waiting:
         kind: object
         required: true

@@ -1,4 +1,4 @@
-# Hand-controlled data and docs — Prettier must not reformat these.
+# Hand-controlled data and docs - Prettier must not reformat these.
 assets/
 tests/addons/
 tests/schema-fixture/

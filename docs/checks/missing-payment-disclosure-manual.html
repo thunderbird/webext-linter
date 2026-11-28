@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Check for a missing payment disclosure</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          Check for a missing payment disclosure
+          <span class="badge manual">manual</span>
+        </h1>
+        <div class="check-id">missing-payment-disclosure-manual</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        This is a human-review item with no automated logic behind it. It is
+        the by-hand stand-in for
+        <a href="missing-payment-disclosure.html">missing-payment-disclosure</a>,
+        listed only where no listing was read. A reviewer tests the add-on in a
+        test profile and verifies whether it requires a subscription or another
+        payment to work while the "needs payment" flag on its ATN listing page
+        is not enabled.
+      </p>
+      <p>
+        The flag is set on the listing, so the fix is an edit on
+        addons.thunderbird.net and no new version is needed. A listing is read
+        only where <code>--llm-auto-review</code> is given a submission folder
+        whose <code>info.json</code> the ATN review collector wrote for this
+        add-on. Then the agent check runs instead, and this item is not listed.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["Every review"] --> L{"A listing read?"}
+  L -- yes --> T([skip - the agent check<br/>missing-payment-disclosure<br/>runs instead])
+  L -- no --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
+  X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
+  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class T skip;
+  class S skip;
+  class M manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is told a payment appears to be required to use the add-on
+        or its service, and is asked to update the payment status to yes.
+      </div>
+
+      <p class="source-note">
+        Source of truth: the manual-checks entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

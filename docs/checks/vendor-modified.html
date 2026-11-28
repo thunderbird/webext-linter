@@ -37,7 +37,7 @@ flowchart TD
   A["A trusted, pinned vendored file"] --> B{"Could the source<br/>be fetched?"}
   B -- no --> X([untrusted-library, or<br/>untrusted-minified-library if minified])
   B -- yes --> C{"Bytes match the source<br/>(EOL-tolerant)?"}
-  C -- yes --> OK([no finding — verified])
+  C -- yes --> OK([no finding - verified])
   C -- no --> ERR([ERROR: modified<br/>vendored library])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

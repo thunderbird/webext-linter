@@ -27,9 +27,9 @@
       </p>
       <p>
         This check fires when a VENDOR file is present but yielded no declaration.
-        The parse is all-or-nothing: a fault anywhere — a block naming a file with
+        The parse is all-or-nothing: a fault anywhere - a block naming a file with
         no source, a block naming two items, a source URL that no declaration
-        claimed — discards the <em>whole</em> file, so the developer is told the
+        claimed - discards the <em>whole</em> file, so the developer is told the
         file cannot be read rather than the review proceeding on a VENDOR file that
         is quietly missing libraries. The package name is not a declaration, and a bare
         repository link (such as a <em>github.com/owner/repo</em> page) is not a
@@ -43,13 +43,13 @@
         <pre class="mermaid">
 flowchart TD
   A["The add-on's VENDOR file"] --> B{"Is a VENDOR file present?"}
-  B -- no --> S([skip — nothing to check])
+  B -- no --> S([skip - nothing to check])
   B -- yes --> C{"Did any block mark a packaged<br/>file with a file source URL?"}
   C -- yes --> F{"Was every marked source<br/>claimed, and every block<br/>self-consistent?"}
-  F -- yes --> OK([no finding — the entry is checked<br/>by the other vendor checks])
+  F -- yes --> OK([no finding - the entry is checked<br/>by the other vendor checks])
   F -- no --> ERR
   C -- no --> D{"Did it declare a library file<br/>that is simply absent?"}
-  D -- yes --> OK2([no finding — missing vendored<br/>file handles it])
+  D -- yes --> OK2([no finding - missing vendored<br/>file handles it])
   D -- no --> ERR([ERROR: VENDOR file<br/>could not be parsed])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

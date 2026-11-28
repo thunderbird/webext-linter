@@ -54,8 +54,8 @@ flowchart TD
   A["An outbound sink in the<br/>add-on's authored JavaScript"] --> B{"Overt transmission<br/>to a remote or dynamic host?"}
   B -- yes --> M
   B -- no --> C{"URL channel to a non-local host,<br/>built with a runtime value<br/>or carrying a user-data call?"}
-  C -- no --> S([skip — nothing of the<br/>user's can leave here])
-  C -- yes --> M(["escalate — does sensitive data leave,<br/>and did the user set it up or<br/>is it the add-on's single purpose?"])
+  C -- no --> S([skip - nothing of the<br/>user's can leave here])
+  C -- yes --> M(["escalate - does sensitive data leave,<br/>and did the user set it up or<br/>is it the add-on's single purpose?"])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;

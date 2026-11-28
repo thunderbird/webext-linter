@@ -20,8 +20,8 @@
       <p class="lead">
         A declaration whose source cannot verify the files paired with it. Two
         shapes reach this check: a single source URL declared as the origin of
-        more than one bundled file — a file source verifies one file against the
-        bytes at that URL, so pairing it with several is ambiguous — and a
+        more than one bundled file - a file source verifies one file against the
+        bytes at that URL, so pairing it with several is ambiguous - and a
         directory declared against a source that is not an archive of the
         upstream release.
       </p>
@@ -30,7 +30,7 @@
         matching every file under the directory against its contents, so the
         source has to name that archive. Two do: a pinned npm package, resolved
         to its registry tarball, and a GitHub <code>/tree/</code> URL, resolved
-        to the repository ZIP. The URL of a single file does not — and neither
+        to the repository ZIP. The URL of a single file does not - and neither
         does a CDN's directory listing, which is a web page. That case is settled
         before anything is fetched, precisely because such a URL usually
         <em>is</em> fetchable: it answers 200 with an HTML page, so the request
@@ -38,8 +38,8 @@
         file under the directory unverified.
       </p>
       <p>
-        The fix is to give each bundled file its own distinct source URL, or — if
-        the files come from one release — to declare the containing directory
+        The fix is to give each bundled file its own distinct source URL, or - if
+        the files come from one release - to declare the containing directory
         against a source naming that release. The vendor resolver pulls these
         declarations out of the VENDOR file (it does not attempt to verify them,
         and does not request them) and this check turns each into an error.
@@ -50,12 +50,12 @@
         <pre class="mermaid">
 flowchart TD
   A["The VENDOR file's declarations"] --> B{"A file source paired with<br/>more than one bundled file?"}
-  B -- yes --> ERR([ERROR: ambiguous vendored source<br/>— one URL, many files])
+  B -- yes --> ERR([ERROR: ambiguous vendored source<br/>- one URL, many files])
   B -- no --> C{"A directory declaration?"}
   C -- no --> OK([no finding])
   C -- yes --> D{"Source names the whole release?<br/>pinned npm package, or a<br/>github /tree/ URL"}
   D -- yes --> OK
-  D -- no --> ERR2([ERROR: ambiguous vendored source<br/>— no archive to verify against])
+  D -- no --> ERR2([ERROR: ambiguous vendored source<br/>- no archive to verify against])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
@@ -68,7 +68,7 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The add-on is told that the listed source URLs cannot verify the files
-        declared against them — a file source verifies exactly one file, and a
+        declared against them - a file source verifies exactly one file, and a
         directory needs a source that can be fetched as an archive of the whole
         release. It is asked to give each file its own source URL, or to declare
         the containing directory against a pinned npm package or a GitHub tree

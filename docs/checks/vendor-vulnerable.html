@@ -19,19 +19,19 @@
         advisories. This covers a package.json dependency of a built XPI, a
         package the committed lock file of a source-code submission marks as
         declared and installs for production, an npm-sourced VENDOR
-        entry, and — even when it was never declared — a library the linter
+        entry, and - even when it was never declared - a library the linter
         identified by content hash (so a developer who bundled a vulnerable
         release without declaring it is still caught).
       </p>
       <p>
-        When a check first asks for the vendor reading, every pinned npm package and version — plus each
-        hash-identified library — is audited once against the OSV vulnerability
+        When a check first asks for the vendor reading, every pinned npm package and version - plus each
+        hash-identified library - is audited once against the OSV vulnerability
         database over the network. Each package with known advisories is recorded
         with the advisory ids, the affected version, the fixed versions, and a
         severity band. This check reads that result and emits one finding per
         vulnerable package, anchored at its declaration line (or, for an
         identified library, at the bundled file). Its severity is <strong>auto</strong>: rather than a
-        fixed level, each finding takes its severity from the advisory band —
+        fixed level, each finding takes its severity from the advisory band -
         high or critical becomes an error, moderate or medium becomes a warning,
         and anything else (low or unknown) is informational. An advisory saying
         the package itself is malicious states no band, and counts as critical.
@@ -73,7 +73,7 @@ flowchart TD
         The add-on is told a bundled dependency has known security
         vulnerabilities, with the affected version, the advisory ids, and the
         severity, and is asked to update to a fixed release, re-bundle, and
-        resubmit — or to explain why the advisory does not apply to how the
+        resubmit - or to explain why the advisory does not apply to how the
         add-on uses the dependency.
       </div>
 

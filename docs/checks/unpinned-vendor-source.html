@@ -16,7 +16,7 @@
       <h2>What it detects</h2>
       <p class="lead">
         A VENDOR-declared file whose source is on a trusted host but is not
-        pinned to an immutable reference — for example a link to a branch like
+        pinned to an immutable reference - for example a link to a branch like
         <em>main</em>, or an unversioned URL. Such a source can change after
         review, so the bundled bytes cannot be verified against it.
       </p>
@@ -38,7 +38,7 @@ flowchart TD
   A["A VENDOR entry's source URL"] --> B{"On a trusted host?"}
   B -- no --> X([untrusted-library, or<br/>untrusted-minified-library if minified])
   B -- yes --> C{"Pinned to a version,<br/>tag, or commit?"}
-  C -- yes --> OK([no finding — fetched<br/>and byte-compared])
+  C -- yes --> OK([no finding - fetched<br/>and byte-compared])
   C -- no --> ERR([ERROR: unpinned<br/>vendored source])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;
@@ -53,7 +53,7 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The add-on is told the vendored file cites a source that is not pinned to
-        an immutable version — a branch or unversioned URL — and is asked to link
+        an immutable version - a branch or unversioned URL - and is asked to link
         to a specific version, tag, or commit so the file can be verified against
         the exact bytes it was copied from.
       </div>

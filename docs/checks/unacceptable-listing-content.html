@@ -11,22 +11,41 @@
       <header class="check-header">
         <h1>
           Check the listing for unacceptable content
-          <span class="badge manual">manual</span>
+          <span class="badge hold-or-error">hold-or-error</span>
         </h1>
         <div class="check-id">unacceptable-listing-content</div>
       </header>
 
       <h2>What it detects</h2>
       <p class="lead">
-        This is a human-review item with no automated logic behind it. A
-        reviewer reads the add-on listing page on ATN: its summary, description
-        and screenshots.
+        Whether the add-on's listing on ATN, its name, summary and description,
+        is spam, inappropriate or misleading, or breaches Mozilla's Acceptable
+        Use Policy. No fact of the listing decides that, so every listing read
+        raises one case. The agent reads the saved English listing pages and
+        clears an ordinary listing. Any other goes to the reviewer, whose
+        ruling it is: the agent reports nothing. The screenshots are not
+        judged, because the saved pages only link them. The screenshot count is
+        <a href="missing-atn-description.html">missing-atn-description</a>'s.
       </p>
       <p>
-        Each is weighed for spam, inappropriate or misleading content, and
-        against Mozilla's Acceptable Use Policy. Nothing judged here is in the
-        package, so every fix is an edit on addons.thunderbird.net and no new
-        version is needed. What the add-on itself ships is judged separately by
+        What the listing says comes from the submission folder that
+        <code>--llm-auto-review</code> is given, as the ATN review collector
+        writes it: its <code>info.json</code> and the files saved beside it.
+        The check runs only where a listing was read. Where none was, its
+        by-hand twin
+        <a href="unacceptable-listing-content-manual.html"
+          >unacceptable-listing-content-manual</a
+        >
+        asks the reviewer. The agent reads the folder its prompt names as
+        <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
+        collector saved may reach the developer. Where no English listing page
+        was saved, the case is put to the reviewer. The agent answers with a
+        verdict alone: cleared, or ask, which puts the case to the reviewer.
+      </p>
+      <p>
+        Nothing judged here is in the package, so every fix is an edit on
+        addons.thunderbird.net and no new version is needed. What the add-on
+        itself ships is judged separately by
         <a href="unacceptable-package-content.html"
           >unacceptable-package-content</a
         >.
@@ -36,14 +55,17 @@
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — an aborted review<br/>asks the reviewer nothing])
-  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+  A["Every review that is not aborted,<br/>where a listing was read"] --> C["one case, no hint"]
+  C --> G{"An English listing<br/>page saved?"}
+  G -- no --> N([ask: the reviewer<br/>looks at the listing])
+  G -- yes --> J{"The agent judges:<br/>an ordinary description<br/>of the add-on?"}
+  J -- yes --> OK([cleared])
+  J -- "no, or not sure" --> N
 
-  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class S skip;
-  class M manual;
+  class OK ok;
+  class N manual;
         </pre>
       </div>
 
@@ -54,8 +76,9 @@ flowchart TD
       </div>
 
       <p class="source-note">
-        Source of truth: the manual-checks entry in
-        <code>assets/registry.yaml</code>.
+        Source of truth:
+        <code>src/checks/rules/unacceptable-listing-content.js</code> and its
+        entry in <code>assets/registry.yaml</code>.
       </p>
     </main>
 

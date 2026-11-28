@@ -18,8 +18,8 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        This check flags the developer's own code when it ships unreadable —
-        mechanically stripped of whitespace and meaningful names — and so cannot be
+        This check flags the developer's own code when it ships unreadable -
+        mechanically stripped of whitespace and meaningful names - and so cannot be
         reviewed as it stands. The signal is structural, not a long line on its own:
         one source line that packs ten or more statement starts (a long line of data
         is a single expression, and readable).
@@ -41,9 +41,9 @@ flowchart TD
   Z -- no --> L{"Recognized third-party library?<br/>(hash or CDN match)"}
   L -- yes --> S2([skip: missing-library's or<br/>the untrusted-library checks' concern])
   L -- no --> O{"Obfuscated?"}
-  O -- yes --> S3([skip — obfuscated-code's concern])
+  O -- yes --> S3([skip - obfuscated-code's concern])
   O -- no --> B{"Minified?<br/>one line packing many statements"}
-  B -- no --> OK([no finding — readable])
+  B -- no --> OK([no finding - readable])
   B -- yes --> ERR([ERROR: minified code])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

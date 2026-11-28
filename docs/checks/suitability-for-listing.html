@@ -22,7 +22,7 @@
         reviewer judges who the add-on is actually meant for.
       </p>
       <p>
-        Some submissions target a limited or non-public audience — for example
+        Some submissions target a limited or non-public audience - for example
         an internal tool, a single-organization add-on, or something built only
         for testing. Such add-ons are usually better self-hosted than published
         in the public ATN catalogue.
@@ -33,7 +33,7 @@
         <pre class="mermaid">
 flowchart TD
   A["Every review"] --> X{"An aborted review?<br/>(an early-exit check reported,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip — an aborted review<br/>asks the reviewer nothing])
+  X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
   X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;

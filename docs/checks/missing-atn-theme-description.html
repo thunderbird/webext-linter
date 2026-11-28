@@ -29,11 +29,15 @@
         <code>--llm-auto-review</code> is given, as the ATN review collector
         writes it: its <code>info.json</code> and the files saved beside it. A
         fact the folder does not give is never read as "the listing has none".
-        The agent reads the folder the Review Details name as
+        Only a listing read can say the submission is a theme, so the check
+        has no by-hand twin: where no listing was read,
+        <a href="missing-atn-description-manual.html"
+          >missing-atn-description-manual</a
+        >
+        asks the reviewer. The agent reads the folder its prompt names as
         <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
-        collector saved may reach the developer. Where the Review Details name
-        no <code>LISTING_ROOT</code> (every other review), or a file the agent
-        needs was not saved, the case is put to the reviewer. The agent answers
+        collector saved may reach the developer. Where a file the agent needs
+        was not saved, the case is put to the reviewer. The agent answers
         with a verdict alone: reported, cleared, or ask, which puts the case to
         the reviewer.
       </p>
@@ -48,7 +52,7 @@
         <pre class="mermaid">
 flowchart TD
   A["Every review that is not aborted, where<br/>the listing says it is a theme"] --> C["one case, no hint"]
-  C --> G{"LISTING_ROOT named,<br/>and an English page saved there?"}
+  C --> G{"An English page saved?"}
   G -- no --> N([ask: the reviewer<br/>looks at the listing])
   G -- yes --> J([the agent judges:<br/>does it describe the theme?])
 

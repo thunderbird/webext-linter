@@ -15,15 +15,15 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        Code whose source may be remote being executed dynamically — the
+        Code whose source may be remote being executed dynamically - the
         statically-undecidable pattern of fetching something and then running it,
         such as feeding the result of a fetch into eval. Executing remotely
         fetched code is not allowed, because that code never goes through review.
       </p>
       <p>
-        The definite dynamic-execution cases — a literal eval, the Function
+        The definite dynamic-execution cases - a literal eval, the Function
         constructor, a string-valued timer, and unsafe-eval or unsafe-inline in
-        the content security policy — are handled by separate deterministic
+        the content security policy - are handled by separate deterministic
         checks. This check covers only the ambiguous case: a deterministic scan
         finds each fetch-then-execute site, and because whether the executed code
         is remote cannot be decided statically, each site is escalated to a reviewer,
@@ -32,8 +32,8 @@
       <p>
         Like the other dynamic-execution checks, the shared scan looks only
         <em>outside</em> the pure WebExtension tree: a WebExtension sandbox cannot
-        execute fetched code without a permissive CSP — reported separately by the
-        <em>csp-unsafe-eval</em> check — so only privileged Experiment /
+        execute fetched code without a permissive CSP - reported separately by the
+        <em>csp-unsafe-eval</em> check - so only privileged Experiment /
         non-WebExtension code is considered here.
       </p>
 
@@ -41,9 +41,9 @@
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["A dynamic-execution site found by the shared<br/>eval scan — outside the WebExtension tree"] --> B{"An ambiguous fetch-then-execute<br/>site, e.g. fetch().then(eval)?"}
-  B -- "no, a definite eval/Function/<br/>timer/CSP case" --> S([skip — handled by the<br/>deterministic eval checks])
-  B -- yes --> M(["escalate — the reviewer decides<br/>whether the executed code is remote"])
+  A["A dynamic-execution site found by the shared<br/>eval scan - outside the WebExtension tree"] --> B{"An ambiguous fetch-then-execute<br/>site, e.g. fetch().then(eval)?"}
+  B -- "no, a definite eval/Function/<br/>timer/CSP case" --> S([skip - handled by the<br/>deterministic eval checks])
+  B -- yes --> M(["escalate - the reviewer decides<br/>whether the executed code is remote"])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;

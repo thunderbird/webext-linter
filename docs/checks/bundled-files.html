@@ -34,7 +34,7 @@
         is easy to forget) and nothing then reports the file it pointed at.
       </p>
       <p>
-        Only references that look like packaged files are judged — relative or
+        Only references that look like packaged files are judged - relative or
         root-relative paths with no URI scheme. Remote URLs, pseudo-schemes such
         as moz-extension or about, and bare fragments are left to other checks.
         Manifest references are anchored by the JSON path to the slot that holds
@@ -45,7 +45,7 @@
         the locale. Page-relative loader references are resolved against the
         calling script's host
         page directory, the rest against the package root. Loader references are
-        read only in scripts reachable from an entry point — an orphan script never
+        read only in scripts reachable from an entry point - an orphan script never
         runs, so its references are dead-code noise, an unused-files matter. A loader
         path naming a packaged folder, such as <code>getURL("images/")</code>, counts
         as present. Each remaining candidate that is absent from the package produces
@@ -57,7 +57,7 @@
         <pre class="mermaid">
 flowchart TD
   A["References from the manifest<br/>and from file-loading API calls"] --> B{"Looks like a packaged file?<br/>relative path, no URI scheme,<br/>not a bare fragment"}
-  B -- no --> S([skip — remote or external])
+  B -- no --> S([skip - remote or external])
   B -- yes --> C{"Is the referenced file<br/>present in the package?"}
   C -- yes --> OK([no finding])
   C -- no --> ERR([ERROR: referenced file<br/>is not bundled])

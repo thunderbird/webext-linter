@@ -25,7 +25,7 @@
       </p>
       <p>
         Which of them the review would read is otherwise decided by the order the
-        archive lists its entries in — so the same submission could be checked
+        archive lists its entries in - so the same submission could be checked
         against a different VENDOR file after nothing more than a rebuild. Choosing
         between them is not the tool's call: the developer says which file is the
         VENDOR file by shipping one. While it is ambiguous, neither file is read, so no
@@ -37,8 +37,8 @@
         <pre class="mermaid">
 flowchart TD
   A["Files in the package,<br/>at any depth"] --> B{"How many name themselves<br/>the VENDOR file?"}
-  B -- none --> S([skip — no VENDOR file])
-  B -- one --> OK([no finding — it is read<br/>by the other vendor checks])
+  B -- none --> S([skip - no VENDOR file])
+  B -- one --> OK([no finding - it is read<br/>by the other vendor checks])
   B -- "more than one" --> ERR([ERROR: more than one<br/>VENDOR file])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

@@ -22,7 +22,7 @@
         dependencies pulls in, whose installed version has published security
         advisories. It is never shipped, but this check runs only for a
         source-code submission, where the reviewer builds the add-on from source
-        — so it runs on the reviewer's own machine during the build.
+        - so it runs on the reviewer's own machine during the build.
       </p>
       <p>
         When a check first asks for the vendor reading, the committed lock file is read in full: every
@@ -31,7 +31,7 @@
         package is declared is the lock file's own record of what the
         submission's package files ask for; this check takes the ones nothing
         declares. Whether a package is build-time only comes from
-        the lock file itself — npm's own dev markers, or, for a pnpm lock that
+        the lock file itself - npm's own dev markers, or, for a pnpm lock that
         has none, whether the package is reachable from the project's production
         dependencies. Only <strong>high and critical</strong> advisories are
         kept, so every finding here is an error, and the advisory's own band is
@@ -76,7 +76,7 @@ flowchart TD
         affected version, the advisory ids and the severity, and that although
         it is not shipped, reviewers build the add-on from source so it runs on
         the reviewer's machine during the build. It is asked to update the
-        declared build dependency that pulls it in — which usually resolves it,
+        declared build dependency that pulls it in - which usually resolves it,
         because a newer release often already depends on a fixed version. Where
         no update resolves it, moving to a different or simpler build chain is
         named as the alternative.

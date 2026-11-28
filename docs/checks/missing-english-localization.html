@@ -26,8 +26,8 @@
         If the add-on uses a localization directory, the answer is settled by
         whether an English directory exists. If it ships no localization
         directories, the check detects the language of the hardcoded user-facing
-        text — the manifest name and description plus the visible text of every
-        packaged HTML page — with a language-detection library. Confident English
+        text - the manifest name and description plus the visible text of every
+        packaged HTML page - with a language-detection library. Confident English
         passes and confident non-English is a finding. When there is too little
         text to trust, or English nearly ties the top language, the call is too
         close to make automatically and is escalated, so a reviewer reads the
@@ -45,7 +45,7 @@ flowchart TD
   C -- no --> E{"Is there any hardcoded<br/>user-facing text?"}
   E -- no --> OK
   E -- yes --> F{"Too little text, or the<br/>language cannot be told?"}
-  F -- yes --> MAN(["escalate — the reviewer reads<br/>the add-on's strings"])
+  F -- yes --> MAN(["escalate - the reviewer reads<br/>the add-on's strings"])
   F -- no --> G{"Is the detected language<br/>English?"}
   G -- yes --> OK
   G -- no --> H{"Does English nearly tie<br/>the top language?"}

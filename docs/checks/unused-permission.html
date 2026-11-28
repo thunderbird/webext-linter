@@ -19,59 +19,59 @@
       <p class="lead">
         This check is a producer: it enumerates every declared named permission
         that a reachable call does not provably require. A permission a reachable
-        call provably needs is dropped — whether a WebExtension API call requires
+        call provably needs is dropped - whether a WebExtension API call requires
         it, or (for permissions the schema gates on a Web/DOM API instead of a
         <code>browser.*</code> member, like clipboard and geolocation) a matching
         <code>navigator.*</code> call proves it used, or (for a permission a
-        script-injection manifest key implies — a declared
+        script-injection manifest key implies - a declared
         <code>compose_scripts</code> requires <code>compose</code>,
         <code>message_display_scripts</code> requires <code>messagesModify</code>)
         the declared key proves it used. A permission whose registry prompt
         entries declare usage <code>tokens</code> (the code-level spellings of its
-        justifying usages — the injection calls <code>tabs.executeScript</code> and
+        justifying usages - the injection calls <code>tabs.executeScript</code> and
         <code>scripting.executeScript</code> for <code>compose</code>, the property
         name <code>cookieStoreId</code> for <code>cookies</code>) that appear
         nowhere in the add-on's live code (comments excluded) or manifest is
-        deterministically unused — a warning finding. Every remaining permission
-        escalates for human review. Host match patterns are out of scope here — they belong to the
+        deterministically unused - a warning finding. Every remaining permission
+        escalates for human review. Host match patterns are out of scope here - they belong to the
         minimize-host-permissions check. So is a name the schema knows as no
         permission: it cannot be unused, and manifest-unknown-permission reports it.
       </p>
       <p>
         <strong>The blindness guard.</strong> The check judges the
-        <strong>shipped add-on</strong> — the built XPI, the bytes that actually run,
+        <strong>shipped add-on</strong> - the built XPI, the bytes that actually run,
         so a build-time dependency is in view. A deterministic &ldquo;unused&rdquo;
         finding claims that nothing the permission gates can be in use, which only
-        holds while the scan can see every usage — so a token found nowhere really
+        holds while the scan can see every usage - so a token found nowhere really
         means nowhere. Four conditions make the scan blind, and each one stands the
         deterministic path down (the permission escalates instead):
       </p>
       <ul>
         <li>
-          <strong>obfuscated first-party code</strong> — an API name built at runtime
+          <strong>obfuscated first-party code</strong> - an API name built at runtime
           (string concatenation) or a mangled property read hides a gated call from
           both the API-usage walker and the token scan, so found-nowhere no longer
           means unused;
         </li>
         <li>
-          a file that <strong>failed to parse</strong> — it yields no API usages
+          a file that <strong>failed to parse</strong> - it yields no API usages
           and no limitations, which is indistinguishable from a clean, empty file
           unless it is checked for explicitly;
         </li>
         <li>
-          <strong>unresolved API surface</strong> — a computed or dynamic member
+          <strong>unresolved API surface</strong> - a computed or dynamic member
           chain, or a destructured alias, could spell a gated call without its token
           appearing anywhere;
         </li>
         <li>
-          <strong>no API-usage view at all</strong> — a context with no visibility
+          <strong>no API-usage view at all</strong> - a context with no visibility
           into the artifact's API surface is maximally blind, so it fails closed
           rather than reading as fully sighted.
         </li>
       </ul>
       <p>
         The guard gates only the <em>finding</em>. Token <em>presence</em> is always
-        trustworthy — a located occurrence is a real site — so the occurrences are
+        trustworthy - a located occurrence is a real site - so the occurrences are
         collected in every mode, and a reviewer judges them the same way whether or
         not the scan was decidable.
       </p>
@@ -89,15 +89,15 @@
 flowchart TD
   A["The add-on manifest"] --> P["Each declared named permission<br/>(required + optional)"]
   P --> H{"Is it a host match pattern?"}
-  H -- yes --> OK([no finding — host check's concern])
+  H -- yes --> OK([no finding - host check's concern])
   H -- no --> K{"Is it a permission the schema knows?"}
-  K -- no --> OK3([no finding — manifest-unknown-permission's concern])
+  K -- no --> OK3([no finding - manifest-unknown-permission's concern])
   K -- yes --> U{"Provably required by a reachable API call,<br/>a navigator.* Web/DOM call, or a declared<br/>script-injection manifest key?"}
-  U -- yes --> OK2([no finding — justified])
+  U -- yes --> OK2([no finding - justified])
   U -- no --> D{"Can the scan see every usage of the SHIPPED code?<br/>shipped code not obfuscated · every file parsed ·<br/>no unresolved dynamic API surface ·<br/>an API-usage view is present"}
   D -- no --> MAN(["a code-review reminder,<br/>naming the token sites"])
   D -- yes --> T{"Prompt entry declares usage tokens,<br/>and none occur in the live code<br/>(comments excluded) or manifest?"}
-  T -- yes --> WARN(["warning finding —<br/>deterministically unused"])
+  T -- yes --> WARN(["warning finding -<br/>deterministically unused"])
   T -- no --> MAN
 
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;

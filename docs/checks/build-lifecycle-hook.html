@@ -19,13 +19,13 @@
       <h2>What it detects</h2>
       <p class="lead">
         A source-code submission whose package.json declares an npm install
-        lifecycle hook — a <code>preinstall</code>, <code>install</code>,
+        lifecycle hook - a <code>preinstall</code>, <code>install</code>,
         <code>postinstall</code>, <code>prepare</code>, <code>prepublish</code>,
         <code>prepublishOnly</code>, or <code>prepack</code> script. These run
         automatically when the reviewer installs the declared dependencies, before
         the build even starts, so a hook that fetches and runs remote code is a
-        supply-chain vector the dependency audit — which only reads the declared
-        package.json and lock file — never sees.
+        supply-chain vector the dependency audit - which only reads the declared
+        package.json and lock file - never sees.
       </p>
       <p>
         The build process review
@@ -34,7 +34,7 @@
         <code>prepare</code>, a local codegen step) and only the command itself says
         which kind this is, so the scan cannot settle it. Each declared install hook
         escalates to <strong>Extended Code Review</strong>, anchored at its line in
-        package.json, with the hook and its command on the locus — so the hooks
+        package.json, with the hook and its command on the locus - so the hooks
         collapse into a single entry the reviewer reads command by command.
       </p>
 
@@ -46,7 +46,7 @@ flowchart TD
   B -- no --> OK([no escalation])
   B -- yes --> C{"Any install lifecycle hook?<br/>preinstall / install / postinstall / prepare /<br/>prepublish / prepublishOnly / prepack"}
   C -- no --> OK
-  C -- yes --> M(["escalate — the reviewer reads each command<br/>and decides whether it runs anything remote"])
+  C -- yes --> M(["escalate - the reviewer reads each command<br/>and decides whether it runs anything remote"])
 
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;

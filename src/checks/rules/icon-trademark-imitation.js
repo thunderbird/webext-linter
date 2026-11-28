@@ -2,8 +2,9 @@
 // Firefox or Mozilla logo. A listing the site showed to have no icon of its own has nothing
 // to imitate, so there is no case (src/addon/listing.js). Otherwise the agent judges the
 // saved icon. The icons the package ships are shipped-icon-trademark-imitation's.
-// The case carries no hint: the agent reads the listing in the folder the Review Details name
-// (LISTING_ROOT), and answers "ask" where they name none, so the reviewer gets the question.
+// Runs only where a listing was read (`when: listing`). Where none was, its manual-checks twin
+// (icon-trademark-imitation-manual) asks the reviewer. The case carries no hint: the agent
+// reads the listing in the folder its prompt names (LISTING_ROOT).
 //
 // Belongs here: whether the listing decides it. Does NOT belong here: reading the listing (->
 // src/addon/listing.js), the wording (-> assets/registry.yaml).

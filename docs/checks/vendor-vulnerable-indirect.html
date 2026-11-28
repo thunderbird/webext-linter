@@ -19,7 +19,7 @@
       <p class="lead">
         A package the add-on never declares, but that one of its declared
         dependencies pulls in, whose installed version has published security
-        advisories — and which the build installs for production, so it ends up
+        advisories - and which the build installs for production, so it ends up
         in the shipped code. Almost all of a real submission's vulnerable
         packages are of this kind rather than declared.
       </p>
@@ -30,8 +30,8 @@
         package is declared is the lock file's own record of what the
         submission's package files ask for; this check takes the ones nothing
         declares. Only <strong>high and critical</strong>
-        advisories are kept — a package nobody chose is worth the developer's
-        attention when it fails the review, not when it merely appears in one —
+        advisories are kept - a package nobody chose is worth the developer's
+        attention when it fails the review, not when it merely appears in one -
         so every finding here is an error, and the advisory's own band is still
         named in the text. An advisory saying the package itself is
         <em>malicious</em> rather than vulnerable states no severity at all, and
@@ -74,8 +74,8 @@ flowchart TD
         of its dependencies, has known security vulnerabilities, with the
         affected version, the advisory ids and the severity, and that this
         package ends up in the code it ships. It is asked to update the declared
-        dependency that pulls it in — which usually resolves it, because a newer
-        release often already depends on a fixed version — and to re-bundle and
+        dependency that pulls it in - which usually resolves it, because a newer
+        release often already depends on a fixed version - and to re-bundle and
         resubmit. Where no update resolves it, moving to a different or simpler
         build chain is named as the alternative.
       </div>

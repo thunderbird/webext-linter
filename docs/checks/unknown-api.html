@@ -24,7 +24,7 @@
         that exists but is explicitly marked unsupported.
       </p>
       <p>
-        Only the plain WebExtension code is checked — Experiment and privileged
+        Only the plain WebExtension code is checked - Experiment and privileged
         code legitimately use Thunderbird internals rather than the WebExtension
         schema, and dead code never runs, so both are excluded.
       </p>
@@ -45,8 +45,8 @@
       </p>
       <p>
         EVERY reference is listed, never one per name. Coping is a property of the
-        site — one reference may sit in a try/catch with a fallback while the next is
-        bare — so collapsing them would let a clear granted at the site someone read
+        site - one reference may sit in a try/catch with a fallback while the next is
+        bare - so collapsing them would let a clear granted at the site someone read
         cover the sites nobody did.
       </p>
 
@@ -58,7 +58,7 @@ flowchart TD
   B -- no --> S([skip])
   B -- yes --> C["Resolve the call against<br/>Thunderbird's schema"]
   C --> D{"Namespace unknown?"}
-  D -- yes --> MAN(["escalate — a reader decides whether the<br/>add-on copes without the API"])
+  D -- yes --> MAN(["escalate - a reader decides whether the<br/>add-on copes without the API"])
   D -- no --> E{"Member unknown, or<br/>marked 'unsupported'?"}
   E -- no --> OK([no finding])
   E -- yes --> MAN

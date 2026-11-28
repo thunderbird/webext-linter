@@ -40,14 +40,14 @@
         <pre class="mermaid">
 flowchart TD
   A["web_accessible_resources entries"] --> Z{"Any entries declared?"}
-  Z -- no --> S([skip — nothing to minimize])
+  Z -- no --> S([skip - nothing to minimize])
   Z -- yes --> B{"Over-broad resource pattern?"}
   B -- yes --> WARN([WARNING: over-broad<br/>exposure])
   B -- no --> C{"Concrete exposed file<br/>reachable by a web context?"}
-  C -- yes --> OK([no finding — exposure needed])
+  C -- yes --> OK([no finding - exposure needed])
   C -- no --> D{"Named by nothing or only dead code,<br/>AND no dynamic loaders?"}
   D -- yes --> WARN2([WARNING: needless exposure])
-  D -- no --> M(["escalate — the reviewer decides whether<br/>a web context really needs the file"])
+  D -- no --> M(["escalate - the reviewer decides whether<br/>a web context really needs the file"])
 
   classDef warn fill:#fcf3e3,stroke:#b7791f,color:#7a531a;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;

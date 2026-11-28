@@ -30,7 +30,7 @@
         because a review never rewrites the add-on's code, and
         undefined-symbol detection is off because WebExtension scripts share one
         global scope at runtime and would trip it constantly. Third-party,
-        vendored, minified and obfuscated files are skipped — they are not the
+        vendored, minified and obfuscated files are skipped - they are not the
         developer's authored source and are handled by the library and
         obfuscated-code checks instead.
       </p>
@@ -42,7 +42,7 @@ flowchart TD
   A["A JavaScript file in the add-on"] --> B{"Authored source?<br/>(not vendored, minified,<br/>obfuscated or a library)"}
   B -- no --> S([skip])
   B -- yes --> C{"Parses under module<br/>or script mode?"}
-  C -- no --> S2([skip — parse failure reported<br/>elsewhere])
+  C -- no --> S2([skip - parse failure reported<br/>elsewhere])
   C -- yes --> D{"Any enabled correctness<br/>rule reports a message?"}
   D -- no --> OK([no finding])
   D -- yes --> INFO([INFO: a likely code error<br/>per reported message])

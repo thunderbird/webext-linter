@@ -15,7 +15,7 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        A vendored library — typically sourced from a GitHub or CDN URL — that
+        A vendored library - typically sourced from a GitHub or CDN URL - that
         could not be matched to a known npm package, so its known-vulnerability
         status could not be determined automatically.
       </p>
@@ -24,7 +24,7 @@
         resolution step that tries to prove an npm identity for the bundled
         bytes by content-hash match against one candidate: the repository name at
         the declared ref. The hash is the proof, so a package whose name differs from
-        its repo — a scoped or renamed one — stays unresolved rather than guessed at.
+        its repo - a scoped or renamed one - stays unresolved rather than guessed at.
         Entries it can resolve are audited against the OSV database by
         the vulnerable-dependency check instead. First-party trusted-org GitHub
         sources are accepted by provenance and produce nothing here. Whatever
@@ -38,7 +38,7 @@
 flowchart TD
   A["A trusted, pinned VENDOR entry"] --> B{"Source kind?"}
   B -- "npm source" --> X([audited by<br/>vulnerable dependency])
-  B -- "first-party trusted org" --> OK([no finding — accepted<br/>by provenance])
+  B -- "first-party trusted org" --> OK([no finding - accepted<br/>by provenance])
   B -- "other github source" --> C{"Bundled bytes hash-match<br/>a candidate npm package?"}
   C -- yes --> X
   C -- no --> INFO([INFO: vendored library<br/>not vulnerability-checked])

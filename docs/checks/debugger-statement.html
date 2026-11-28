@@ -23,8 +23,8 @@
         The check looks only at the developer's own authored code; bundled,
         minified or otherwise non-authored files are skipped. Every remaining
         <em>debugger</em> statement is raised for a reviewer. An enclosing
-        <em>if</em> is not read as a licence: a condition on runtime data — a
-        message, a tab, a user setting — still fires in normal use, so only
+        <em>if</em> is not read as a licence: a condition on runtime data - a
+        message, a tab, a user setting - still fires in normal use, so only
         reading the condition says whether a build or configuration flag keeps
         the statement away from users.
       </p>
@@ -36,7 +36,7 @@ flowchart TD
   A["A JavaScript file in the add-on"] --> B{"Authored by the developer?<br/>not a bundled or minified library"}
   B -- no --> S([skip])
   B -- yes --> C["For each debugger statement"]
-  C --> M(["escalate — the reviewer reads the enclosing<br/>condition and decides whether a build or<br/>configuration flag keeps it from users"])
+  C --> M(["escalate - the reviewer reads the enclosing<br/>condition and decides whether a build or<br/>configuration flag keeps it from users"])
 
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;

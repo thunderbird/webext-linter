@@ -4,8 +4,8 @@
 // page say, the English listing pages, the listing's icon and the privacy policy. The
 // listing checks read the facts here (ctx.listing): a fact that alone decides a case settles
 // it there. The saved pages, icon and policy are what the agent judges the rest from, read
-// in the folder the Review Details name (LISTING_ROOT), so no case names them: nothing the
-// collector saved may reach the developer.
+// in the folder the agent's prompts name (LISTING_ROOT, src/report/format.js schemaLines),
+// so no case names them: nothing the collector saved may reach the developer.
 //
 // Every fact is null where the folder does not tell it: the collector marks a field it could
 // not read null. A missing file is never read as "the listing has none": only `info.json`

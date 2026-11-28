@@ -452,19 +452,22 @@ export class Registry {
   }
 
   /**
-   * The by-hand to-do items: every `manual-checks` entry, already in the rendered
-   * {title, instructions, response} shape (these carry no `{{item}}`). Emitted
-   * unconditionally for every review - what a check ESCALATES is surfaced by the
-   * orchestrator (escalation.js), not here.
+   * The by-hand to-do items: every `manual-checks` entry whose `when:` holds over the run's
+   * facts, already in the rendered {title, instructions, response} shape (these carry no
+   * `{{item}}`). An entry with no `when:` is in every review. One with a condition stands in
+   * for a check that runs where the condition fails, as the listing checks' twins do
+   * (`NOT listing`). What a check ESCALATES is surfaced by the orchestrator (escalation.js),
+   * not here.
    * @param {{sca?: boolean}} [mode]  The review mode, for an entry that words its
    *   response per mode (responseOf).
+   * @param {Set<string>} [facts]  The run's facts (checkFacts), none by default.
    * @returns {{title: string, instructions?: string, response: ?string, ruleId: string,
    *   verdict: ?string, file: null, loc: null, artifact: string}[]}  Each carries a
    *   locus like any other item, naming no file and no artifact of the submission.
    */
-  manualChecks(mode) {
+  manualChecks(mode, facts = checkFacts()) {
     return this.allEntries()
-      .filter((e) => e.manualCheck)
+      .filter((e) => e.manualCheck && conditionEligible(e, facts))
       .map((e) => ({
         title: e.title,
         instructions: e.instructions,
@@ -635,7 +638,10 @@ export class Registry {
    * build, per result shown (WORDED_BUILD_FACTS). A phase is `routed` where a check asks
    * its question there (`asked-in`), which ties issuing it to that check's open to-do
    * (src/report/phases.js nextPhase).
-   * @returns {{preamble: {when: ?object, text: string}[], frame: string, handover: string,
+   * `permissionRule` is what an agent does where a tool refuses a step of the review, printed
+   * under the heading of every prompt (permissionRule).
+   * @returns {{preamble: {when: ?object, text: string}[], permissionRule: string,
+   *   frame: string, handover: string,
    *   waiting: (name: string, count?: number) => string, refused: string,
    *   saved: (number: string, file: string) => {first: string, last: string},
    *   reviewLink: (url: string) => string,
@@ -656,6 +662,7 @@ export class Registry {
     );
     return {
       preamble: p.preamble.map(loadedStep),
+      permissionRule: this.permissionRule(),
       frame: p.frame,
       handover: p.handover,
       // The waiting line ending the block of `name`, naming what the reply leads to.
@@ -848,6 +855,17 @@ export class Registry {
   }
 
   /**
+   * What an agent does where a tool refuses to write a file the review names or to run its
+   * command (`llm-phases.permission-rule`): it asks the reviewer for permission, rather than
+   * ending the review. Printed under the heading of EVERY prompt, the review loop's and the
+   * build check's alike, so no condition decides where it is needed and no prompt lacks it.
+   * @returns {string}
+   */
+  permissionRule() {
+    return this.doc["llm-phases"]["permission-rule"];
+  }
+
+  /**
    * The texts of the build check of a source code review: the intro the first prompt opens
    * with, and one list of steps per prompt (SCA_PROMPT_STEPS). Required, all of them: a run
    * whose whole output is one of these has nothing to print without it.
@@ -870,7 +888,7 @@ export class Registry {
    * build and rescue prompts name what the build produced in: the question, and the one
    * answer each offers besides a path. How that output compares with the submitted XPI is
    * the linter's own comparison, asked of nobody.
-   * @returns {{intro: string,
+   * @returns {{permissionRule: string, intro: string,
    *   steps: Record<string, {when: ?object, text: string}[]>,
    *   buildOverride: BuildValueAsk, buildDecision: BuildValueAsk,
    *   buildOutput: BuildOutputAsk, rescueOutput: BuildOutputAsk}}
@@ -891,6 +909,7 @@ export class Registry {
       failed: { label: failed.label, description: failed.description },
     });
     return {
+      permissionRule: this.permissionRule(),
       intro: p.intro.replaceAll("{{proseStyle}}", this.proseStyle()),
       steps: Object.fromEntries(
         SCA_PROMPT_STEPS.map((name) => [
@@ -1149,13 +1168,15 @@ function assertEntry(entry, at) {
   const forHuman = authored("instructions-for-human");
   const wording = forHuman || authored("instructions");
   // A manual check IS a to-do item rather than a check that raises one, so it declares no
-  // `escalation` and no `input`: it reads no artifact and lists its case unconditionally.
+  // `escalation` and no `input`: it reads no artifact, and lists its case wherever its
+  // `when:` holds, in every review where it has none.
   if (entry.manualCheck) {
     if (!wording) {
       throw new Error(
         `${where} authors no \`instructions\` - the question a reviewer answers IS the entry`
       );
     }
+    assertCheckCondition(entry, where);
   } else {
     // A check does not declare where its cases are listed. It declares WHO its question
     // is for, by which wording it authors, and the section follows from that (sectionFor).
@@ -2559,6 +2580,8 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   with the submitted XPI matched, the `build-reproduced` fact.
  * @param {boolean} [opts.vulnerableBuildSkipped]  The reviewer skipped the build of a vulnerable
  *   lock, the `vulnerable-build-skipped` fact.
+ * @param {boolean} [opts.listing]  The submission folder's listing was read, the `listing`
+ *   fact.
  * @param {boolean} [opts.listingTheme]  The listing says the submission is a theme, the
  *   `listing-theme` fact.
  *   A check whose condition fails is not loaded (conditionEligible): gated here, before the
@@ -2577,6 +2600,7 @@ export async function loadChecks(
     buildAttempted,
     buildReproduced,
     vulnerableBuildSkipped,
+    listing,
     listingTheme,
   } = {}
 ) {
@@ -2588,6 +2612,7 @@ export async function loadChecks(
     buildAttempted,
     buildReproduced,
     vulnerableBuildSkipped,
+    listing,
     listingTheme,
   });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
@@ -2731,7 +2756,7 @@ export function conditionEligible(entry, facts) {
  * The facts a check's condition reads in a run: each of CHECK_FACTS that holds.
  * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
  *   buildAttempted?: boolean, buildReproduced?: boolean,
- *   vulnerableBuildSkipped?: boolean, listingTheme?: boolean}} run
+ *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2742,6 +2767,7 @@ export function checkFacts({
   buildAttempted,
   buildReproduced,
   vulnerableBuildSkipped,
+  listing,
   listingTheme,
 } = {}) {
   return new Set(
@@ -2753,6 +2779,7 @@ export function checkFacts({
       buildAttempted ? "build-attempted" : null,
       buildReproduced ? "build-reproduced" : null,
       vulnerableBuildSkipped ? "vulnerable-build-skipped" : null,
+      listing ? "listing" : null,
       listingTheme ? "listing-theme" : null,
     ].filter(Boolean)
   );

@@ -19,18 +19,18 @@
       <h2>What it detects</h2>
       <p class="lead">
         A bundled Experiment that is a recognised published Thunderbird API
-        draft, but is not the unmodified latest version — it has been changed
+        draft, but is not the unmodified latest version - it has been changed
         locally or is an older draft. The submission keeps full review feedback
         but is rejected until the unmodified latest upstream copy is bundled.
       </p>
       <p>
         It reads the per-experiment classification computed earlier in the
-        pipeline — which runs for every Experiment add-on, regardless of
+        pipeline - which runs for every Experiment add-on, regardless of
         <em>--allow-experiments</em>, so a modified copy of a known draft is
         rejected whether or not experiments are allowed. It raises one error per
         experiment marked as modified, and stays silent for non-Experiments and
         pristine experiments. An unsupported experiment (not a known upstream
-        draft) is skipped here — there is nothing to compare against; without
+        draft) is skipped here - there is nothing to compare against; without
         <em>--allow-experiments</em> it is rejected by the experiment-not-allowed
         check, which runs first and aborts the review.
       </p>

@@ -20,8 +20,8 @@
         absent.
       </p>
       <p>
-        Whatever a file that IS there turns out to hold — unparsable, or parsing
-        to something that is not an object — is the invalid-manifest-JSON check&rsquo;s
+        Whatever a file that IS there turns out to hold - unparsable, or parsing
+        to something that is not an object - is the invalid-manifest-JSON check&rsquo;s
         verdict. This one never looks inside.
       </p>
 
@@ -30,7 +30,7 @@
         <pre class="mermaid">
 flowchart TD
   A["The loaded add-on"] --> B{"Is a manifest.json present<br/>at the root?"}
-  B -- yes --> OK([no finding — what it holds is<br/>invalid manifest JSON's verdict])
+  B -- yes --> OK([no finding - what it holds is<br/>invalid manifest JSON's verdict])
   B -- no --> ERR([ERROR: missing manifest])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

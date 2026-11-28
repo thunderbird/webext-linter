@@ -18,15 +18,15 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        Data sent to a remote host over an unencrypted connection — a URL using
+        Data sent to a remote host over an unencrypted connection - a URL using
         one of the non-TLS schemes http://, ws:// or ftp://. Anything sent in
         cleartext can be read or tampered with in transit, so this is a warning
         whatever the payload is; there is no test for what is actually sent.
       </p>
       <p>
         The check looks only at the developer's own JavaScript and only at overt
-        transmission APIs — fetch and its relatives such as XMLHttpRequest,
-        WebSocket, EventSource and sendBeacon — aimed at a remote host. A URL
+        transmission APIs - fetch and its relatives such as XMLHttpRequest,
+        WebSocket, EventSource and sendBeacon - aimed at a remote host. A URL
         channel that carries data out (a resource load, a stylesheet, a window, a
         navigation) is the data-exfiltration check's, so it is not reported here
         too. An encrypted remote transmission over
@@ -40,9 +40,9 @@ flowchart TD
   A["An outbound sink in the<br/>add-on's authored JavaScript"] --> B{"Authored code?<br/>(not a bundled library)"}
   B -- no --> S([skip])
   B -- yes --> C{"Overt transmission API<br/>to a remote host?"}
-  C -- no --> OK([no finding — URL channels<br/>are data-exfiltration's])
+  C -- no --> OK([no finding - URL channels<br/>are data-exfiltration's])
   C -- yes --> D{"Destination scheme is non-TLS?<br/>http / ws / ftp"}
-  D -- no --> OK2([no finding — encrypted<br/>transmission is fine])
+  D -- no --> OK2([no finding - encrypted<br/>transmission is fine])
   D -- yes --> WARN([WARNING: cleartext data<br/>sent to a remote host])
 
   classDef warn fill:#fcf3e3,stroke:#b7791f,color:#7a531a;
@@ -58,7 +58,7 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The add-on is told that data is sent over an unencrypted connection,
-        listing each line that sends it, and that all data must travel over an encrypted channel —
+        listing each line that sends it, and that all data must travel over an encrypted channel -
         use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and
         to refuse or upgrade such a URL where the user enters one. The sweep also
         reports code that sends to a URL the user entered without refusing or

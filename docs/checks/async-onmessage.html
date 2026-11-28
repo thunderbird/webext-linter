@@ -19,17 +19,17 @@
       <h2>What it detects</h2>
       <p class="lead">
         An async function passed straight to the <em>addListener</em> of a runtime
-        message event — one that answers the sender with whatever its listener
+        message event - one that answers the sender with whatever its listener
         returns. An async listener always returns a Promise, which the messaging
         system reads as "I will respond" for every message it sees, including the
-        ones the listener meant to decline — that claims the response channel, and
+        ones the listener meant to decline - that claims the response channel, and
         the other listeners never get to answer.
       </p>
       <p>
         The check looks only at the developer's own authored code; bundled,
         minified or otherwise non-authored files are skipped. It matches an
         <em>addListener</em> call on a recognised API root, then asks the schema
-        whether that event answers with its listener's return value — it hands the
+        whether that event answers with its listener's return value - it hands the
         listener a <em>sendResponse</em> and declares a return. That covers
         <em>runtime.onMessage</em>, <em>onMessageExternal</em> and
         <em>onUserScriptMessage</em>, and excludes <em>onConnect</em> and

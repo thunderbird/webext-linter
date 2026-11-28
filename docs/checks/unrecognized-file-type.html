@@ -60,7 +60,7 @@
         <pre class="mermaid">
 flowchart TD
   A["A packaged file referenced by the manifest<br/>or a &lt;script src&gt;"] --> L{"Is the referrer live<br/>(actually loaded)?"}
-  L -- no --> S([skip — dead reference])
+  L -- no --> S([skip - dead reference])
   L -- yes --> W{"Referenced by"}
   W -- "a &lt;script src&gt;" --> J{"A JavaScript suffix?<br/>(JS_EXTENSIONS)"}
   J -- yes --> OK([no finding])

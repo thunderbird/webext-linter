@@ -19,8 +19,8 @@
       <h2>What it detects</h2>
       <p class="lead">
         A source-code submission that ships a committed node_modules folder.
-        Installed dependencies are build output — the reviewer installs them from
-        the declared package.json and lock file at build time — so a node_modules
+        Installed dependencies are build output - the reviewer installs them from
+        the declared package.json and lock file at build time - so a node_modules
         folder anywhere in the source archive is useless bloat and, worse, a decoy: the
         committed bytes can differ from the declared dependencies, smuggling in code
         from an undeclared source.
@@ -36,7 +36,7 @@
       <p>
         That skip belongs to the submitted source and to nothing else. It is asked
         for at load, by the one caller that reads a source archive, because there an
-        installed tree is not part of the submission — the reviewer installs it. In
+        installed tree is not part of the submission - the reviewer installs it. In
         the <strong>built add-on</strong> the name means nothing: a folder called
         node_modules is shipped content, so it is loaded, reviewed and reported like
         any other folder, and this check does not run against it.

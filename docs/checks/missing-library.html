@@ -24,7 +24,7 @@
         known-library database (Mozilla dispensary's
         <code>hashes.txt</code>), fetched and cached like the schema. Because it is
         a byte-exact match, the check names the exact library and version it found
-        — for example <code>bootstrap 5.3.0</code>.
+        - for example <code>bootstrap 5.3.0</code>.
       </p>
       <p>
         It is the backup for a forgotten VENDOR declaration: files declared in a
@@ -40,7 +40,7 @@
       </p>
       <p>
         The same exact release id means an identified library is
-        also audited for known vulnerabilities just like a declared dependency —
+        also audited for known vulnerabilities just like a declared dependency -
         an undeclared but vulnerable bundle is reported by
         <code>vendor-vulnerable</code>, since it is real third-party code, not the
         developer's.
@@ -68,8 +68,8 @@ flowchart TD
       <div class="outcome">
         <strong>When it fires</strong>
         The add-on is told which third-party library and version each file was
-        recognised as, and is asked to declare it and link its source — commonly
-        via a VENDOR file at the add-on root — so the bundled copy can be verified
+        recognised as, and is asked to declare it and link its source - commonly
+        via a VENDOR file at the add-on root - so the bundled copy can be verified
         against the linked release.
       </div>
 

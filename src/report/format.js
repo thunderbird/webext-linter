@@ -300,7 +300,8 @@ const BLOCK_VALUES = new Set([
  * The values a step names are filled here rather than carried in the file: `{{paths}}`-style
  * blocks are printed by the step that uses them, which is the same rule today's prompt
  * follows - a path is printed by the thing that needs it.
- * @param {{frame: string, handover: string}} texts  From registry.llmPhases().
+ * @param {{frame: string, handover: string, permissionRule?: string}} texts  From
+ *   registry.llmPhases().
  * @param {{name: string, intro: string}} phase
  * @param {{text: string}[]} steps  Already filtered by src/report/phases.js stepsOf.
  * @param {Object<string, string>} values  What the texts and steps name: review, command,
@@ -327,6 +328,10 @@ export function loopPromptLines(texts, phase, steps, values, preamble = []) {
     .filter((name) => values[name])
     .map((name) => ({ name: `{{${name}}}`, lines: values[name].split("\n") }));
   const lines = [...section("LLM Prompt"), ""];
+  // Under the heading of every prompt: what to do where a tool refuses a step of the review.
+  if (texts.permissionRule) {
+    lines.push(...promptProse(texts.permissionRule), "");
+  }
   for (const part of preamble) {
     lines.push(...promptProse(fill(part.text)), "");
   }
@@ -532,6 +537,10 @@ function valueLines(entries) {
  */
 export function scaPromptLines(prompt, list, values) {
   const lines = [...section("SCA Review Prompt")];
+  // Under the heading of every prompt: what to do where a tool refuses a step of the review.
+  if (prompt.permissionRule) {
+    lines.push("", ...wrapText(prompt.permissionRule));
+  }
   if (values.first) {
     lines.push("", ...wrapText(prompt.intro));
   }
@@ -597,12 +606,15 @@ export function scaPromptLines(prompt, list, values) {
 }
 
 /**
- * The schema a phase's verdicts are judged against.
+ * What a judging phase's verdicts are judged against: the schema, and the ATN listing where
+ * the review read one.
  *
  * NOT the artifacts: every path an agent is given is given per entry, resolved against
  * the artifact that entry is about (src/report/handback.js entriesFor). A root printed
  * once, above a list of relative paths, would leave the agent to join them - and in a
  * source review to pick which root first, which is a step it can get wrong in silence.
+ * The listing is no artifact: its cases name no file and no root (src/lib/listing-cases.js),
+ * and their instructions read it as LISTING_ROOT, so its folder is named here, once.
  *
  * SCHEMA is a line, not a path: the cache holds several branches, and the one this review
  * read is the only one its verdicts mean anything against.
@@ -616,6 +628,9 @@ export function schemaLines(meta, schemaCache) {
     values.push(["SCHEMA_CACHE", schemaCache]);
   }
   values.push(["SCHEMA", schemaSentence(meta)]);
+  if (meta.listingRoot) {
+    values.push(["LISTING_ROOT", meta.listingRoot]);
+  }
   // Guarded by the RENDERER, the way valueLines guards the rows it lays out: one of these
   // is a path the reviewer gave and one is read from the submission, and a row added later
   // should not have to remember.

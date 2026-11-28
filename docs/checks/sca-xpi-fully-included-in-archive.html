@@ -60,7 +60,7 @@
 flowchart TD
   A["--sca-extracted submitted"] --> S["a source code review, never re-routed to the XPI"]
   S --> X{"Is every file the XPI ships byte-identical<br/>to some file in the archive?"}
-  X -- "no (something was built)" --> OK([no finding — the archive was needed])
+  X -- "no (something was built)" --> OK([no finding - the archive was needed])
   X -- yes --> ERR([ERROR: nothing built, or the build output was committed.<br/>The review is aborted])
 
   classDef err fill:#fbeae8,stroke:#c0392b,color:#7a241b;

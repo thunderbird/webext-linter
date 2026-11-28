@@ -3,8 +3,8 @@
 // must confirm the ATN listing carries a privacy policy that discloses the collection.
 // The trigger is deterministic, but the policy lives in the ATN listing field rather than
 // in the package, so it cannot be verified from the code - hence a case rather than a
-// finding. The agent judges it against the listing in the folder the Review Details name
-// (LISTING_ROOT), and puts it to the reviewer where they name none. The hint never names
+// finding. The agent judges it against the listing in the folder its prompt names
+// (LISTING_ROOT), and puts it to the reviewer where the prompt names none. The hint never names
 // that folder or anything in it: nothing the ATN review collector saved may reach the
 // developer.
 //

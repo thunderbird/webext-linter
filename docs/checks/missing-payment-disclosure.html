@@ -29,11 +29,15 @@
         <code>--llm-auto-review</code> is given, as the ATN review collector
         writes it: its <code>info.json</code> and the files saved beside it. A
         fact the folder does not give is never read as "the listing has none".
-        The agent reads the folder the Review Details name as
+        The check runs only where a listing was read. Where none was, its
+        by-hand twin
+        <a href="missing-payment-disclosure-manual.html"
+          >missing-payment-disclosure-manual</a
+        >
+        asks the reviewer. The agent reads the folder its prompt names as
         <code>LISTING_ROOT</code>. The case names nothing of it: nothing the
-        collector saved may reach the developer. Where the Review Details name
-        no <code>LISTING_ROOT</code> (every other review), or a file the agent
-        needs was not saved, the case is put to the reviewer. The agent answers
+        collector saved may reach the developer. Where a file the agent needs
+        was not saved, the case is put to the reviewer. The agent answers
         with a verdict alone: reported, cleared, or ask, which puts the case to
         the reviewer.
       </p>
@@ -42,10 +46,10 @@
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review that is not aborted"] --> E{"The payment<br/>flag set?"}
+  A["Every review that is not aborted,<br/>where a listing was read"] --> E{"The payment<br/>flag set?"}
   E -- yes --> OK([no case])
   E -- "no, or not known" --> C["one case, no hint"]
-  C --> G{"LISTING_ROOT named,<br/>and an English page,<br/>and the flag known saved there?"}
+  C --> G{"An English page saved,<br/>and the flag known?"}
   G -- no --> N([ask: the reviewer<br/>looks at the listing])
   G -- yes --> J([the agent judges:<br/>does it require payment?])
 
