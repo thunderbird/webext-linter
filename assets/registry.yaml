@@ -1972,9 +1972,10 @@ deterministic-phase:
   response: |-
     The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
 
-# The listing should explain how to use the add-on, with screenshots: a listing without
-# screenshots is reported, and otherwise the agent judges its text. A theme's listing
-# cannot have screenshots, so a listing that says it is a theme is the next check's.
+# The listing should explain how to use the add-on, with screenshots. The agent judges the
+# text and the screenshot count together: a description with substance or screenshots passes,
+# and a listing with neither is reported. A theme's listing cannot have screenshots, so a
+# listing that says it is a theme is the next check's.
 - title: Missing ATN description or details
   check: missing-atn-description
   when: listing AND NOT listing-theme
@@ -1983,7 +1984,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved there, or where "screenshotCount" in LISTING_ROOT/info.json is not a number, because the listing must also have screenshots.
+    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough, whatever the screenshot count. Also answer "cleared" if "screenshotCount" in LISTING_ROOT/info.json is above 0, because the listing then has screenshots to show how the add-on works. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does, and "screenshotCount" is 0. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved there, or where the description has no substance and "screenshotCount" is not a number.
   instructions-for-human: |-
     Verify that the add-on listing page on ATN includes detailed instructions on
     how to use the add-on and where to find its entry points. It should also

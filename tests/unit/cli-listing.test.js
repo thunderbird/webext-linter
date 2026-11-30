@@ -243,6 +243,18 @@ test("the payment question goes to the agent only where the listing records its 
   fs.rmSync(unknown, { recursive: true, force: true });
 });
 
+// A listing with no screenshot is not reported by a fact: the agent judges its text with the
+// count, so a good description passes without screenshots.
+test("a listing with no screenshot goes to the agent, not reported by a fact", () => {
+  const dir = submission({ screenshotCount: 0 });
+  const { entries } = drive(dir);
+  const cases = entries.filter((e) => e.ruleId === "missing-atn-description");
+  assert.equal(cases.length, 1);
+  assert.ok(cases[0].answers.some((a) => a.label === "reported"));
+  assert.ok(cases[0].answers.some((a) => a.label === "cleared"));
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 // A listing that says the submission is a theme has its description judged by the theme's
 // own check, which never asks for screenshots: a theme's listing cannot have any.
 test("a theme's description is judged by its own check, never for screenshots", () => {

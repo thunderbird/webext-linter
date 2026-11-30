@@ -6329,9 +6329,11 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
     judged
   );
 
+  // A listing with no screenshot is the agent's to judge too: a description with substance
+  // passes without them.
   assert.deepEqual(
     run(missingAtnDescription, listing({ screenshotCount: 0 })),
-    reported
+    judged
   );
   assert.deepEqual(run(missingAtnDescription, listing()), judged);
   assert.deepEqual(
