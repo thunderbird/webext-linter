@@ -329,7 +329,7 @@ test("each module file with no trusted release is one wasm-module case", async (
       file: "data/core.json",
       line: null,
       item: "no trusted release",
-      hint: "no place names its file",
+      hint: "the scan traced no WebAssembly call to it",
     },
   ]);
   // Both places name a module file: no wasm-runtime-code case.

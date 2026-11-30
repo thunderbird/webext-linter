@@ -6,9 +6,10 @@
 // A trusted release (src/lib/wasm-places.js: the known-library list, a popular jsDelivr hit, or
 // a verified VENDOR entry) raises no case: its module and its published glue are trusted, as a
 // recognised JavaScript library is, and a judgment of it would judge its authors, which the
-// developer cannot change. Every other module is a black box. The case names the places the
-// code names the file, by its file name. The agent finds every place the file is run, and
-// judges the module once, there, by the black-box rules (assets/registry.yaml).
+// developer cannot change. Every other module is a black box. The case names the places whose
+// bytes the scan traced to the file, by its file name, or says it traced none. The agent
+// finds every place the file is run, and judges the module once, there, by the black-box
+// rules (assets/registry.yaml).
 // A module file nothing runs is cleared, and unused-files reports it in the XPI. A module the
 // code runs from bytes that are no file of the artifact is wasm-runtime-code's. A module
 // Experiment code runs is judged as any other, where it runs.
@@ -53,7 +54,7 @@ export default {
         item: "no trusted release",
         hint: named.length
           ? `named at ${named.join(", ")}`
-          : "no place names its file",
+          : "the scan traced no WebAssembly call to it",
       });
     }
     return { findings: [], escalations };

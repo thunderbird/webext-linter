@@ -41,7 +41,7 @@ Suggested verdict: error
 Suggested response: The following WebAssembly module(s) cannot be accepted. A module that is no published release of a widely used package is a black box: it may be handed nothing but its memory, numbers and functions that cannot act for it, and never a way to reach any global or API by a name it passes. What it returns may reach the page or the add-on's UI only as text, and must never be used as a URL, go to another add-on, a native application or a download, carry hidden content into a message or onto the clipboard, or decide what the add-on does. A module that does more than compute must be a published release of a widely used package, declared in your VENDOR file.
 Read more: https://webextension-api.thunderbird.net/en/mv3/guides/vendoring.html
  - counter.wasm - no trusted release - named at background.js:4
- - tally.wasm - no trusted release - no place names its file
+ - tally.wasm - no trusted release - the scan traced no WebAssembly call to it
 
 4) WebAssembly that is no module file: The location below runs WebAssembly that
    is no module file of the add-on. Report it if anything handed to the module
