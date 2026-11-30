@@ -1,11 +1,13 @@
 // What a submission folder says about the add-on's ATN listing, for --llm-auto-review: the
 // folder the ATN review collector writes per add-on holds, beside the .xpi and the source
-// archive, an `info.json` (formatVersion 1) with what the review page and the developer edit
-// page say, the English listing pages, the listing's icon and the privacy policy. The
-// listing checks read the facts here (ctx.listing): a fact that alone decides a case settles
-// it there. The saved pages, icon and policy are what the agent judges the rest from, read
-// in the folder the agent's prompts name (LISTING_ROOT, src/report/format.js schemaLines),
-// so no case names them: nothing the collector saved may reach the developer.
+// archive, a `listing/` folder: an `info.json` (formatVersion 1) with what the review page and
+// the developer edit page say, the listing's icon (`icon.<ext>`), the privacy policy
+// (`privacy-policy.html`) and the listing pages of every language it has texts in, en-us
+// always among them (`locales/<lang>.html`). The listing checks read the facts here
+// (ctx.listing): a fact that alone decides a case settles it there. The saved pages, icon and
+// policy are what the agent judges the rest from, read in the `listing/` folder the agent's
+// prompts name (LISTING_ROOT, src/report/format.js schemaLines), so no case names them:
+// nothing the collector saved may reach the developer.
 //
 // A fact the folder does not tell is null (noIcon false): the collector marks a field it
 // could not read null. A missing file is never read as "the listing has none": only
@@ -26,7 +28,7 @@ const FORMAT_VERSION = 1;
 
 /**
  * @typedef {object} Listing
- * @property {string} folder  The submission folder, absolute.
+ * @property {string} folder  The submission folder's `listing/` folder, absolute.
  * @property {?boolean} theme  Whether the submission is a theme, by the type the review
  *   queue lists it with (`Theme` or `Extension`).
  * @property {?boolean} englishListing  Whether the listing has texts in a language starting
@@ -39,8 +41,8 @@ const FORMAT_VERSION = 1;
  */
 
 /**
- * The listing as the submission folder records it, or null where the folder holds no
- * `info.json` of the format this reads, or one about another version than the add-on's.
+ * The listing as the submission folder records it, or null where its `listing/` folder holds
+ * no `info.json` of the format this reads, or one about another version than the add-on's.
  * @param {?string} folder  The submission folder, absolute, or null for a review that was
  *   given none.
  * @param {?string} version  The version the add-on's manifest.json declares.
@@ -50,9 +52,10 @@ export function readListing(folder, version) {
   if (!folder) {
     return null;
   }
+  const listingFolder = path.join(folder, "listing");
   let text;
   try {
-    text = fs.readFileSync(path.join(folder, "info.json"));
+    text = fs.readFileSync(path.join(listingFolder, "info.json"));
   } catch {
     return null;
   }
@@ -78,7 +81,7 @@ export function readListing(folder, version) {
       ? info.listingLanguages.map((l) => l.toLowerCase())
       : null;
   return {
-    folder,
+    folder: listingFolder,
     theme:
       info.type === "Theme" ? true : info.type === "Extension" ? false : null,
     englishListing: languages ? languages.some(english) : null,

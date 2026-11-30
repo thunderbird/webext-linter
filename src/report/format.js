@@ -79,8 +79,9 @@ const SEV_COLOR = {
  *   package file and the lock are read, and the Experiment implementation folder where the
  *   add-on declares Experiments. Its files are privileged code and are excluded from the
  *   WebExtension checks, so naming it is how a reader sees that anything was.
- * @property {string} [listingRoot]  The submission folder the ATN listing was read from
- *   (src/addon/listing.js), where --llm-auto-review was given one that records it.
+ * @property {string} [listingRoot]  The `listing/` folder of the submission folder the ATN
+ *   listing was read from (src/addon/listing.js), where --llm-auto-review was given one that
+ *   records it.
  * @property {string} [reviewUrl]  The add-on's review page on ATN, from the same folder.
  * @property {boolean} reviewed
  * @property {string} [schemaBranch]

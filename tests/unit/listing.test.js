@@ -1,5 +1,5 @@
 // What a submission folder says about the add-on's ATN listing (src/addon/listing.js): the
-// `info.json` the ATN review collector writes, and the files it saves beside it.
+// `listing/info.json` the ATN review collector writes, and the files it saves beside it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -30,15 +30,19 @@ const INFO = {
 };
 
 /**
- * A submission folder with `info.json` and the files named.
- * @param {object} info  Written as `info.json`, or not at all where null.
+ * A submission folder with `listing/info.json` and the files named.
+ * @param {object} info  Written as `listing/info.json`, or not at all where null.
  * @param {string[]} files  Paths below the folder.
  * @returns {string}
  */
 function folder(info, files = []) {
   const dir = tmp();
   if (info !== null) {
-    fs.writeFileSync(path.join(dir, "info.json"), JSON.stringify(info));
+    fs.mkdirSync(path.join(dir, "listing"));
+    fs.writeFileSync(
+      path.join(dir, "listing", "info.json"),
+      JSON.stringify(info)
+    );
   }
   for (const f of files) {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
@@ -50,9 +54,13 @@ function folder(info, files = []) {
 // Only the facts are read: the files are the agent's to read, in the folder the Review Details
 // name, so nothing here names them.
 test("every fact of a complete folder is read", () => {
-  const dir = folder(INFO, ["listings/en-us.html", "listings/icon.png"]);
+  const dir = folder(INFO, [
+    "listing/locales/en-us.html",
+    "listing/locales/de.html",
+    "listing/icon.png",
+  ]);
   assert.deepEqual(readListing(dir, "1.2.0"), {
-    folder: dir,
+    folder: path.join(dir, "listing"),
     theme: false,
     englishListing: true,
     screenshotCount: 3,
@@ -142,7 +150,8 @@ test("no listing is read from a folder that does not record one for this version
   assert.equal(readListing(null, "1.2.0"), null);
   assert.equal(readListing(folder(null), "1.2.0"), null);
   const broken = tmp();
-  fs.writeFileSync(path.join(broken, "info.json"), "{");
+  fs.mkdirSync(path.join(broken, "listing"));
+  fs.writeFileSync(path.join(broken, "listing", "info.json"), "{");
   assert.equal(readListing(broken, "1.2.0"), null);
   assert.equal(
     readListing(folder({ ...INFO, formatVersion: 2 }), "1.2.0"),
@@ -151,4 +160,12 @@ test("no listing is read from a folder that does not record one for this version
   // About another version of the add-on.
   assert.equal(readListing(folder(INFO), "1.2.1"), null);
   assert.equal(readListing(folder(INFO), null), null);
+});
+
+// The collector writes the listing into the submission folder's `listing/` folder. An
+// `info.json` beside the .xpi is the old layout, which is not read.
+test("an info.json at the submission folder's root is not read", () => {
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, "info.json"), JSON.stringify(INFO));
+  assert.equal(readListing(dir, "1.2.0"), null);
 });

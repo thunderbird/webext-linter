@@ -23,7 +23,7 @@ import {
 
 /**
  * A submission folder: the clean fixture packed as its .xpi, with the collector's files.
- * @param {object} info  Merged into a complete `info.json` about version 1.0.
+ * @param {object} info  Merged into a complete `listing/info.json` about version 1.0.
  * @returns {string}
  */
 function submission(info) {
@@ -31,8 +31,10 @@ function submission(info) {
   const zip = new AdmZip();
   zip.addLocalFolder(path.join(ROOT, "tests", "addons", "clean"));
   zip.writeZip(path.join(dir, "clean-1.0-tb.xpi"));
+  const listing = path.join(dir, "listing");
+  fs.mkdirSync(path.join(listing, "locales"), { recursive: true });
   fs.writeFileSync(
-    path.join(dir, "info.json"),
+    path.join(listing, "info.json"),
     JSON.stringify({
       formatVersion: 1,
       complete: true,
@@ -51,11 +53,10 @@ function submission(info) {
       ...info,
     })
   );
-  fs.mkdirSync(path.join(dir, "listings"));
-  fs.writeFileSync(path.join(dir, "listings", "en-us.html"), "<p>Clean</p>");
+  fs.writeFileSync(path.join(listing, "locales", "en-us.html"), "<p>Clean</p>");
   fs.copyFileSync(
     path.join(ROOT, "tests", "addons", "clean", "icon.png"),
-    path.join(dir, "listings", "icon.png")
+    path.join(listing, "icon.png")
   );
   return dir;
 }
@@ -140,13 +141,16 @@ test("the collector's listing settles a fact and leaves the rest to the agent, n
   for (const entry of entries) {
     assert.equal(JSON.stringify(entry).includes(dir), false, entry.ruleId);
   }
-  // The prompt that settles them names the folder, beside SCHEMA.
+  // The prompt that settles them names the listing folder, beside SCHEMA.
   const settle = prompts.find((p) => /Settle each entry yourself/.test(p));
   assert.ok(settle, "a settle prompt went out");
   assert.ok(
     settle
       .split("\n")
-      .some((l) => l.trim() === `LISTING_ROOT ${dir}${path.sep}`),
+      .some(
+        (l) =>
+          l.trim() === `LISTING_ROOT ${path.join(dir, "listing")}${path.sep}`
+      ),
     settle
   );
   // A listing was read, so no twin puts a listing question to the reviewer.

@@ -1966,7 +1966,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the add-on's listing on addons.thunderbird.net. Read the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether the listing's own texts - its name, summary and description - are written in English. Answer "cleared" only if they are, all of them. Answer "reported" if any of them is in another language. Answer "ask" where no English listing page is saved there.
+    This case is about the add-on's listing on addons.thunderbird.net. Read the saved English listing pages, LISTING_ROOT/locales/en-*.html, and judge whether the listing's own texts - its name, summary and description - are written in English. Answer "cleared" only if they are, all of them. Answer "reported" if any of them is in another language. Answer "ask" where no English listing page is saved there.
   instructions-for-human: |-
     Verify that the ATN listing page also has an English version.
   response: |-
@@ -1984,7 +1984,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough, whatever the screenshot count. Also answer "cleared" if "screenshotCount" in LISTING_ROOT/info.json is above 0, because the listing then has screenshots to show how the add-on works. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does, and "screenshotCount" is 0. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved there, or where the description has no substance and "screenshotCount" is not a number.
+    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/locales/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough, whatever the screenshot count. Also answer "cleared" if "screenshotCount" in LISTING_ROOT/info.json is above 0, because the listing then has screenshots to show how the add-on works. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does, and "screenshotCount" is 0. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved there, or where the description has no substance and "screenshotCount" is not a number.
   instructions-for-human: |-
     Verify that the add-on listing page on ATN includes detailed instructions on
     how to use the add-on and where to find its entry points. It should also
@@ -2003,7 +2003,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the listing of a theme on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/listings/en-*.html, and judge whether they describe the theme: what it changes and how it looks. Answer "cleared" only if they do. Answer "reported" if they are missing, empty, or say nothing about the theme. Do not report it for having no screenshots, because a theme's listing cannot have any. Answer "ask" where no English listing page is saved there.
+    This case is about the listing of a theme on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/locales/en-*.html, and judge whether they describe the theme: what it changes and how it looks. Answer "cleared" only if they do. Answer "reported" if they are missing, empty, or say nothing about the theme. Do not report it for having no screenshots, because a theme's listing cannot have any. Answer "ask" where no English listing page is saved there.
   instructions-for-human: |-
     Verify that the theme's listing page on ATN includes a description of the theme.
   response: |-
@@ -2043,7 +2043,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the icon on the add-on's listing on addons.thunderbird.net, saved as LISTING_ROOT/listings/icon.* (LISTING_ROOT is named in this prompt). Open it with the tool you read files with, which shows it as a picture, and judge it as it is shown, at the size it was saved. Answer "reported" only if you are confident that the icon, or a part of it, is the Thunderbird, Firefox or Mozilla logo or a copy of it, recognisable as that logo at the icon's own size, because a report tells the developer they broke Mozilla's Trademark Policy. Answer "cleared" if it plainly is not: a swirl, a bird, a fox, a globe, or a colour or shape that only reminds you of one of the logos is no imitation. Answer "ask" where you are not sure either way, and where no icon is saved there: the reviewer then looks at the icon. Do not enlarge, sharpen or otherwise process the image: judge what it shows at its own size.
+    This case is about the icon on the add-on's listing on addons.thunderbird.net, saved as LISTING_ROOT/icon.* (LISTING_ROOT is named in this prompt). Open it with the tool you read files with, which shows it as a picture, and judge it as it is shown, at the size it was saved. Answer "reported" only if you are confident that the icon, or a part of it, is the Thunderbird, Firefox or Mozilla logo or a copy of it, recognisable as that logo at the icon's own size, because a report tells the developer they broke Mozilla's Trademark Policy. Answer "cleared" if it plainly is not: a swirl, a bird, a fox, a globe, or a colour or shape that only reminds you of one of the logos is no imitation. Answer "ask" where you are not sure either way, and where no icon is saved there: the reviewer then looks at the icon. Do not enlarge, sharpen or otherwise process the image: judge what it shows at its own size.
   instructions-for-human: |-
     Inspect the add-on’s icon as it is shown on the add-on listing page on ATN. Decide whether it imitates or incorporates the Thunderbird, Firefox or Mozilla logo.
   response: |-
@@ -2063,7 +2063,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [cleared, ask]
   instructions-for-llm: |-
-    This case is about the add-on's listing on addons.thunderbird.net. Read the saved English listing pages, LISTING_ROOT/listings/en-*.html: its name, summary and description. Clear it where they are ordinary descriptions of the add-on. Answer "ask" where any of them may be spam, inappropriate or misleading, or breach Mozilla's Acceptable Use Policy (https://www.mozilla.org/about/legal/acceptable-use/), and where no English listing page is saved there. Whether it breaches the policy is the reviewer's to decide, not yours. Only the listing belongs here: what the package ships is a separate check.
+    This case is about the add-on's listing on addons.thunderbird.net. Read the saved English listing pages, LISTING_ROOT/locales/en-*.html: its name, summary and description. Clear it where they are ordinary descriptions of the add-on. Answer "ask" where any of them may be spam, inappropriate or misleading, or breach Mozilla's Acceptable Use Policy (https://www.mozilla.org/about/legal/acceptable-use/), and where no English listing page is saved there. Whether it breaches the policy is the reviewer's to decide, not yours. Only the listing belongs here: what the package ships is a separate check.
   instructions-for-human: |-
     Inspect the add-on listing page on ATN: its summary and description.
     Determine whether any of it is spam, inappropriate, or misleading, or
