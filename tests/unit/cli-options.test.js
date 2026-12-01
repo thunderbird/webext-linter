@@ -81,6 +81,8 @@ test("cache/cdn flags map to the pipeline opts", () => {
     "/e",
     "--cache-sources-dir",
     "/f",
+    "--cache-ext-catalog-dir",
+    "/g",
   ]);
   assert.equal(o.schemaCache, "/a");
   assert.equal(o.libraryHashesCache, "/b");
@@ -88,6 +90,7 @@ test("cache/cdn flags map to the pipeline opts", () => {
   assert.equal(o.experimentsCache, "/d");
   assert.equal(o.npmRegistryCache, "/e");
   assert.equal(o.sourcesCache, "/f");
+  assert.equal(o.extCatalogCache, "/g");
 });
 
 // --cache-work-dir names the folder the run's cache is read from, so a review is answered

@@ -128,6 +128,7 @@ test("a rescued review names both roots and the build root", async () => {
     flags: {
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
       "cache-npm-registry-dir": CACHE,

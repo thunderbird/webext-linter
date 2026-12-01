@@ -63,6 +63,7 @@
     "obfuscation-detector": "^3.1.1",
     "parse5": "^8.0.1",
     "semver": "^7.8.5",
+    "stopword": "^3.1.5",
     "yaml": "^2.5.0"
   },
   "devDependencies": {

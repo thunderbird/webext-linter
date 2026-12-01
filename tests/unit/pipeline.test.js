@@ -13,6 +13,7 @@ import {
   resolveReviewSchema,
 } from "../../src/pipeline.js";
 import { loadTheXpi } from "../../src/review/start.js";
+import { readRecord } from "../../src/review/record.js";
 import { workPaths } from "../../src/util/dest.js";
 import {
   fixtureCacheOpts,
@@ -386,6 +387,7 @@ test("populating the context writes nothing into the work folder", async () => {
   );
   assert.deepEqual(listing(), before);
   assert.deepEqual(Object.keys(ctx).sort(), [
+    "forkCandidates",
     "listing",
     "manifest",
     "meta",
@@ -401,4 +403,63 @@ test("populating the context writes nothing into the work folder", async () => {
   ]);
   assert.equal(ctx.manifest.json.name, "Ctx");
   fs.rmSync(src, { recursive: true, force: true });
+});
+
+// The fork question: where a name the add-on states matches an add-on in the ATN catalog, a
+// case names the candidate, and the plain question is asked as in every review. The catalog
+// is matched once, and what it found is kept in the record for every later run of the review.
+test("a name matching an add-on on ATN asks about the candidate and the plain question", async () => {
+  const src = tmpAddon({
+    "manifest.json":
+      '{"manifest_version":3,"name":"Ferngully Mailer Lite","version":"1.0",' +
+      '"browser_specific_settings":{"gecko":{"id":"lite@example.invalid"}}}',
+  });
+  const workFolder = freshWorkFolder();
+  const result = await runReview({ addonPath: src, workFolder, ...OFFLINE });
+  const ids = result.meta.manualReview.map((m) => m.ruleId);
+  assert.ok(ids.includes("forked-add-on-candidates"), ids.join(", "));
+  assert.ok(ids.includes("forked-add-on"), ids.join(", "));
+  const cases = result.meta.manualReview.filter(
+    (m) => m.ruleId === "forked-add-on-candidates"
+  );
+  assert.deepEqual(
+    cases.map((m) => m.item),
+    ["Ferngully Mailer (slug: ferngully-mailer)"]
+  );
+  assert.deepEqual(readRecord(workFolder).forkCandidates, [
+    { name: "Ferngully Mailer", slug: "ferngully-mailer" },
+  ]);
+});
+
+test("a name matching nothing on ATN asks the fork question plain", async () => {
+  const src = tmpAddon({
+    "manifest.json": '{"manifest_version":3,"name":"Lantern","version":"1.0"}',
+  });
+  const workFolder = freshWorkFolder();
+  const result = await runReview({ addonPath: src, workFolder, ...OFFLINE });
+  const ids = result.meta.manualReview.map((m) => m.ruleId);
+  assert.ok(ids.includes("forked-add-on"), ids.join(", "));
+  assert.ok(!ids.includes("forked-add-on-candidates"), ids.join(", "));
+  assert.deepEqual(readRecord(workFolder).forkCandidates, []);
+});
+
+// No catalog to match against is no exit: the review goes on, and asks the plain question.
+test("a review with no ATN catalog asks the fork question plain", async () => {
+  const src = tmpAddon({
+    "manifest.json":
+      '{"manifest_version":3,"name":"Ferngully Mailer Lite","version":"1.0"}',
+  });
+  const extCatalogCache = fs.mkdtempSync(path.join(os.tmpdir(), "no-catalog-"));
+  seedDownload(path.join(extCatalogCache, "all.json"), { status: 503 });
+  const workFolder = freshWorkFolder();
+  const result = await runReview({
+    addonPath: src,
+    workFolder,
+    ...OFFLINE,
+    extCatalogCache,
+  });
+  const ids = result.meta.manualReview.map((m) => m.ruleId);
+  assert.ok(ids.includes("forked-add-on"), ids.join(", "));
+  assert.ok(!ids.includes("forked-add-on-candidates"), ids.join(", "));
+  assert.equal(readRecord(workFolder).forkCandidates, null);
 });

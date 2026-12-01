@@ -45,6 +45,8 @@ export const cacheFlags = (cache, cdnCache = CDN_CACHE) => [
   cache,
   "--cache-sources-dir",
   cache,
+  "--cache-ext-catalog-dir",
+  cache,
 ];
 export const OFFLINE_FLAGS = cacheFlags(CACHE);
 

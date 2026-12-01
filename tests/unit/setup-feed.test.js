@@ -42,6 +42,8 @@ const OFFLINE = [
   CACHE,
   "--cache-sources-dir",
   CACHE,
+  "--cache-ext-catalog-dir",
+  CACHE,
 ];
 
 /**

@@ -87,6 +87,10 @@ function projectCtx(env, { artifact, data }) {
     // the submission folder of --llm-auto-review (src/addon/listing.js), null in every other
     // review. The listing checks read it.
     listing: env.listing ?? null,
+    // The add-ons on ATN whose name the submission uses, handed over when the normal checks
+    // start (src/pipeline.js withForkCandidates): null until then, and where the catalog could
+    // not be had. The fork question reads it.
+    forkCandidates: null,
   };
   if (artifact !== undefined) {
     // The loaded artifact ITSELF, by reference - not a copy of some of its fields. A reader

@@ -90,6 +90,7 @@ silence as a result - so an offline machine needs the network once a day.
 | `--cache-hash-db-dir <dir>` | Where the fetched library-hash database (the addons-linter "dispensary" `hashes.txt`, used by `missing-library` to identify a bundled library by its exact content hash) is cached (default `WEBEXT-LINTER-CACHE/mozilla-hash-db`). |
 | `--cache-cdn-lookup-dir <dir>` | Where the jsDelivr CDN hash-lookup results are cached, backing `--cdn-lib-lookup` (default `WEBEXT-LINTER-CACHE/cdn-lookup`). |
 | `--cache-npm-registry-dir <dir>` | Where the npm registry's answers about a lock file's tarball URLs are cached, backing `lockfile-injection` for a registry URL off the tarball path (default `WEBEXT-LINTER-CACHE/npm-registry`). |
+| `--cache-ext-catalog-dir <dir>` | Where the catalog of add-ons on ATN (webext-reports' `all.json`, which `forked-add-on-candidates` matches the submission's names against) is cached (default `WEBEXT-LINTER-CACHE/ext-catalog`). Refreshed daily like the others, but the one download a review can do without: where it cannot be had, the fork question is asked plain. |
 | `--cache-sources-dir <dir>` | Where the pinned library sources a review downloads are kept: VENDOR sources, package tarballs and unpkg's file listings (default `WEBEXT-LINTER-CACHE/sources`). |
 | `--cache-experiments-dir <dir>` | Where the fetched allowed-experiments zip (the Thunderbird Draft-API list feeding the Experiment checks, e.g. `experiment-modified`) is cached (default `WEBEXT-LINTER-CACHE/experiments`). |
 
@@ -331,8 +332,8 @@ A section it never asks for is inert.
   check may carry a `when:` condition for what a route cannot say, over the facts known
   before any check runs (`sca`, `eslint`, `build-judged`, `build-safe`,
   `build-attempted`, `build-reproduced`, `vulnerable-build-skipped`, `listing`,
-  `listing-theme`, `listing-payment-known`, `listing-no-icon`, `native-messaging-declared`), in the syntax the loop's
-  steps use:
+  `listing-theme`, `listing-payment-known`, `listing-no-icon`, `native-messaging-declared`),
+  in the syntax the loop's steps use:
   `when: NOT sca` keeps the two that judge the shipped XPI's own lock out of a source review,
   `when: eslint` runs `code-sanity` only under `--eslint`, the reviewer's build decision
   and what came of the agent's build pick which of `build-review`, `build-reproduces-xpi`,
@@ -510,6 +511,7 @@ machine.
 | `sync-xhr` | Synchronous `XMLHttpRequest` (`open(..., false)`). |
 | `trademark-violation` | Add-on name (resolved from `_locales` for a `__MSG__` name) using a Mozilla brand term - `Firefox`/`Mozilla`/`MZLA` anywhere, in any locale (error, case-insensitive). Needs no knowledge of the language, so it is always a finding, and each offending name is reported once naming every locale that states it. `Thunderbird` is the two checks below, and a name carrying a brand term is left to this one alone, since it is refused either way. The icon is checked separately, on the listing and in the package. |
 | `trademark-thunderbird-locale` | `Thunderbird` in a name resolved from `_locales`, other than as a trailing "for Thunderbird". A name from an `en*` locale is a finding - the policy is written in English - and a name decided that way is not also escalated because another locale states it. A name from any other locale escalates to code review, because the allowed and forbidden readings share one shape ("X para Thunderbird" is allowed, "X de Thunderbird" is not), word order and word boundaries both vary, and telling them apart needs the meaning of a word. Answerable from the package, since every locale file ships in it and its directory names the language. |
+| `forked-add-on-candidates` | Only where a name the submission states (the manifest.json name in each locale, and the listing's names where a listing was read) is the same as an add-on's name in the ATN catalog, apart from case and spacing, or contains every word of it, one of them rare, and that add-on is not the submission itself. One case per catalog add-on, named `<name> (slug: <slug>)`, since two add-ons can share a name. The agent always asks the reviewer about the same name, clears a candidate whose shared words are a technical term or a product both add-ons work with, and asks about the rest. A name match is never a verdict. |
 | `trademark-thunderbird-name` | The same question for a name the manifest.json states literally. It carries no locale tag, so nothing in the package says what language it is in and the language must be settled first - not answerable from the submission, so it escalates to manual review and never rejects on its own. |
 | `unknown-api` | Unknown namespaces, unknown members (incl. methods on property types like `storage.local.x`), and APIs marked `unsupported`. |
 | `unparsable-file` | A JavaScript, TypeScript, or Vue `<script>` source that failed to parse, so its API checks were skipped (info). |
@@ -637,7 +639,7 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 | `add-on-functionality` | The add-on running in a test profile: whether it acts as its ATN listing describes, generally works, reaches the described functionality with the developer's credentials, and makes clear what it sends to any remote server. |
 | `testing-information` | Whether the review needs anything the submission does not carry - credentials for a service the add-on signs in to, a test account, or instructions for reaching a feature. Asked after the test above, because that is where the need shows itself. |
 | `no-surprises-policy` | The code diff for behavior not documented on the ATN listing that could surprise the user. |
-| `forked-add-on` | A forked add-on is clearly distinguished from the original and offers a significant difference in functionality and/or code. |
+| `forked-add-on` | Asked in every review, since a renamed fork matches no name. Where a name does match an add-on on ATN, `forked-add-on-candidates` asks about that add-on too. A forked add-on is clearly distinguished from the original and offers a significant difference in functionality and/or code. |
 
 
 ## Examples

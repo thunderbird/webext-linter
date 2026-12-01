@@ -14,7 +14,12 @@
 // `info.json` says that, in `files`, where "none" is written only for what the site showed it
 // has not.
 //
-// Belongs here: reading `info.json`. Does NOT belong here: which
+// The listing's NAMES are read from the saved pages too: the name `info.json` gives, and the
+// one each locale page shows in its heading (`<h1 class="addon"><span itemprop="name">`).
+// Only the fork candidates read them (src/lib/fork-candidates.js), and only by the linter: a
+// name is matched, never shown.
+//
+// Belongs here: reading `info.json` and the listing pages' names. Does NOT belong here: which
 // files of the folder are the submission (-> ./submission.js), what a check makes of the
 // listing (-> src/checks/rules/*), or the wording (-> assets/registry.yaml).
 
@@ -38,7 +43,67 @@ const FORMAT_VERSION = 1;
  * @property {boolean} noIcon  The site showed the listing has no icon of its own
  *   (`files.icon` "none"), false where it has one or that is not known.
  * @property {?string} reviewUrl  The add-on's review page on ATN, where the review goes on.
+ * @property {string[]} names  The add-on's names on the listing: the one `info.json` gives
+ *   and the one each saved locale page shows, each once.
  */
+
+/** A locale page's name: the heading's `itemprop="name"` span, which holds it alone. */
+const PAGE_NAME = /<h1 class="addon">\s*<span itemprop="name">([^<]*)<\/span>/;
+
+/** The character references a name on a listing page is written with. */
+const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/**
+ * The text a listing page writes with character references.
+ * @param {string} html
+ * @returns {string}
+ */
+function decodeEntities(html) {
+  return html.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (ref, body) => {
+    if (body[0] !== "#") {
+      return NAMED_ENTITIES[body.toLowerCase()] ?? ref;
+    }
+    const code =
+      body[1] === "x" || body[1] === "X"
+        ? parseInt(body.slice(2), 16)
+        : parseInt(body.slice(1), 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : ref;
+  });
+}
+
+/**
+ * The names the listing states: `info.json`'s and each saved locale page's, each once. A page
+ * that cannot be read, or shows no name, adds none.
+ * @param {string} listingFolder
+ * @param {object} info  The parsed `info.json`.
+ * @returns {string[]}
+ */
+function listingNames(listingFolder, info) {
+  const names = new Set();
+  if (typeof info.name === "string" && info.name.trim() !== "") {
+    names.add(info.name.trim());
+  }
+  const pages = path.join(listingFolder, "locales");
+  let files = [];
+  try {
+    files = fs.readdirSync(pages).filter((f) => f.endsWith(".html"));
+  } catch {
+    // No saved pages: the name info.json gives is all there is.
+  }
+  for (const file of files.sort()) {
+    let html;
+    try {
+      html = fs.readFileSync(path.join(pages, file), "utf8");
+    } catch {
+      continue;
+    }
+    const name = PAGE_NAME.exec(html)?.[1];
+    if (name !== undefined && decodeEntities(name).trim() !== "") {
+      names.add(decodeEntities(name).trim());
+    }
+  }
+  return [...names];
+}
 
 /**
  * The listing as the submission folder records it, or null where its `listing/` folder holds
@@ -98,5 +163,6 @@ export function readListing(folder, version) {
       /^https:\/\/[^\s()<>[\]]+$/.test(info.reviewUrl)
         ? info.reviewUrl
         : null,
+    names: listingNames(listingFolder, info),
   };
 }

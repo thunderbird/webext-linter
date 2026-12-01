@@ -79,6 +79,7 @@ import {
 import {
   DEFAULT_CACHE,
   EXPERIMENTS_CACHE,
+  EXT_CATALOG_CACHE,
   LIBRARY_HASHES_CACHE,
   CDN_LOOKUP_CACHE,
   NPM_REGISTRY_CACHE,
@@ -361,6 +362,13 @@ const CACHES = Object.freeze([
     holds: "library sources",
     help: "Where the pinned library sources a review downloads are kept",
     folder: SOURCES_CACHE,
+  },
+  {
+    flag: "cache-ext-catalog-dir",
+    opt: "extCatalogCache",
+    holds: "ATN add-on catalog",
+    help: "Where the fetched catalog of add-ons on ATN is cached, which the fork question reads",
+    folder: EXT_CATALOG_CACHE,
   },
   {
     flag: "cache-experiments-dir",

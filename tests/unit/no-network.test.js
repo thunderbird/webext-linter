@@ -61,6 +61,8 @@ test("a request a spawned review makes is refused, and ends the run", () => {
       cache,
       "--cache-sources-dir",
       cache,
+      "--cache-ext-catalog-dir",
+      cache,
       "--cache-cdn-lookup-dir",
       emptyCdn,
       "--cdn-lib-lookup",

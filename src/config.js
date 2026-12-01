@@ -55,6 +55,26 @@ export const LIBRARY_HASHES_URL =
 export const LIBRARY_HASHES_CACHE = path.join(CACHE_ROOT, "mozilla-hash-db");
 
 /**
+ * The catalog of add-ons on ATN with a version for the current Thunderbird release or ESR:
+ * each one's id and listing name, among other things. The fork candidates are the add-ons
+ * in it whose name the submission uses. See src/lib/ext-catalog.js.
+ */
+export const EXT_CATALOG_URL =
+  "https://thunderbird.github.io/webext-reports/all.json";
+
+/** Directory where the fetched ATN add-on catalog is cached (--cache-ext-catalog-dir). */
+export const EXT_CATALOG_CACHE = path.join(CACHE_ROOT, "ext-catalog");
+
+/**
+ * How many catalog names a word may appear in and still point at one add-on. A word in more
+ * is a filler word: "mail", "email", "filelink" or "search" each appear in a dozen names or
+ * more, and a catalog name made only of filler words would make every add-on using them a
+ * candidate. Such a name is found only by an identical name. The catalog itself decides
+ * which words are filler, so no list is kept. See src/lib/fork-candidates.js.
+ */
+export const FORK_NAME_RARE_MAX = 5;
+
+/**
  * Timeout for the MANDATORY setup downloads that back the caches above - the schema
  * zip, the allowed-experiments zip, the library-hash DB (src/util/net.js
  * fetchWithTimeout). The artifacts are small (~80-220 KB), so 60s never fails a

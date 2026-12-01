@@ -7,7 +7,8 @@
 //   build check's rescue the folder rescued/. The review of the loaded submission adds what
 //   its early-exit run worked out (the Experiment verdict, which early-exit checks ran and
 //   whether they passed, and in a source review an agent runs, whether its XPI could be
-//   reviewed on its own). The build check, once done, adds its results (`build`). Whatever
+//   reviewed on its own). The normal checks, where they start, add the fork candidates they
+//   found (`forkCandidates`). The build check, once done, adds its results (`build`). Whatever
 //   ends a review adds the review (`review`): after a rejected early-exit run in LLM mode the
 //   review as those checks produced it, at the loop's end the review and the verdicts so far.
 //   "close the review" reads only this part.
@@ -244,6 +245,26 @@ function checkShape(record) {
     throw recordError("the review's record names no submission");
   }
   recordBoolean(record.submission.experiments, "submission.experiments");
+  // The fork candidates the normal checks found, read by every later run of the review: a
+  // list of the candidates, each its name and slug, or null where there was no catalog.
+  if (
+    Object.hasOwn(record, "forkCandidates") &&
+    record.forkCandidates !== null &&
+    !(
+      Array.isArray(record.forkCandidates) &&
+      record.forkCandidates.every(
+        (c) =>
+          c !== null &&
+          typeof c === "object" &&
+          typeof c.name === "string" &&
+          typeof c.slug === "string"
+      )
+    )
+  ) {
+    throw recordError(
+      "the review's record holds fork candidates of a shape the linter does not write"
+    );
+  }
   if (mode === MODE.buildCheck) {
     checkBuildCheck(record);
     return;

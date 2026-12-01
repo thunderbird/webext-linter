@@ -512,6 +512,36 @@ deterministic-phase:
   response: |-
     The add-on name uses the registered trademark “Thunderbird” in a way that is unallowable under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). “Thunderbird” is generally not allowed in the add-on name, except in the format “ADD-ON NAME for Thunderbird”.
 
+# The fork question for each add-on already on ATN whose name is the same as, or contained in,
+# a name the submission states: the shipped manifest.json name in each of its locales, and
+# the listing's names where a listing was read (src/lib/fork-candidates.js, against the
+# catalog src/lib/ext-catalog.js fetches). One case per catalog add-on, naming it as the case's
+# item by its listing name and its ATN slug, "<name> (slug: <slug>)", since two add-ons can
+# share a name. A candidate with the same name carries the hint "same name", and
+# the agent always asks about it: two add-ons must not share a name. The containment match is
+# loose, so the agent clears a candidate whose shared words are a technical term or a product
+# both add-ons work with, and asks the reviewer about the rest: a name match is never a
+# verdict. It runs in every review, and raises nothing without candidates or a catalog. The
+# manual-checks entry forked-add-on asks the plain question in every review.
+- title: Possible fork of an existing add-on
+  severity: error
+  check: forked-add-on-candidates
+  # Raises cases only, never a finding, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: xpi
+  settle-verbs: [cleared, ask]
+  instructions-for-llm: |-
+    This add-on's name contains every word of the name of an add-on already on addons.thunderbird.net, given as the case's item: that add-on's name, followed by its ATN slug in parentheses. The words after "for" and joining words do not count. Read this add-on's names in manifest.json and its _locales folder under the root, and, where the prompt names LISTING_ROOT, in LISTING_ROOT/info.json and in the heading of each LISTING_ROOT/locales/*.html page. Only the two names are known, not the other add-on's code. Answer "ask" where the case's hint says "same name": two add-ons must not share a name, whatever the name says. Otherwise clear it where the words the names share are not the other add-on's own name: a technical term or a product or service both add-ons work with (Sieve, Emoji, Nextcloud, WhatsApp). Answer "ask" where they are its own name (Owl). Whether it is a fork is the reviewer's to decide, not yours.
+  instructions-for-human: |-
+    The name of this add-on uses the words of the name of an add-on already on
+    ATN: {{item}}. Check whether it is a fork of that add-on.
+  response: |-
+    The submission appears to be a fork of an existing add-on that is still being actively maintained. According to our review policies (https://thunderbird.github.io/atn-review-policy/):
+
+    "If the add-on is a fork of another add-on, the name must clearly distinguish it from the original and provide a significant difference in functionality and/or code. Exceptions may be made in instances where the add-on is no longer maintained by the original author."
+
+    Because the original project is still active, your submission does not meet these requirements. Small-change forks can sometimes cause confusion for users and unnecessary overlap for developers. We encourage you to consider contributing your improvements directly to the original project so that all existing users can benefit from your ideas.
+
 # Flags API namespaces or members absent from the schema, or marked unsupported.
 - title: Unknown or unsupported WebExtension API
   severity: error
@@ -3145,6 +3175,8 @@ manual-checks:
 # original?
 - title: Forked add-on
   check: forked-add-on
+  # Asked in every review: a renamed fork matches no name. Where a name does match an add-on
+  # on ATN, forked-add-on-candidates asks about that add-on too, unless its agent clears it.
   input: none
   severity: error
   instructions: |-

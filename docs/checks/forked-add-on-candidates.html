@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Possible fork of an existing add-on</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          Possible fork of an existing add-on
+          <span class="badge error">error</span>
+        </h1>
+        <div class="check-id">forked-add-on-candidates</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        A fork often keeps the name of the add-on it was forked from, in full or
+        in part. This check finds the add-ons already on ATN whose name the
+        submission uses, as the candidates it could be a fork of, and raises
+        one case per candidate, named by its listing name and its ATN slug
+        ("Emoji (slug: emojiaddin)"), since two add-ons on ATN can share a
+        name. It compares names only, never code. The match
+        is loose on purpose, so the agent judges each candidate: it clears one
+        whose shared words are a technical term or a product both add-ons work
+        with, and asks the reviewer about the rest. A candidate with the same
+        name as the submission is always asked about, since two add-ons must
+        not share a name. A name match is a question, not a
+        verdict.
+      </p>
+      <p>
+        The names it reads are the add-on name the shipped manifest.json states,
+        in each locale that defines it, and where a listing was read, the name
+        the listing's <code>info.json</code> gives and the name each saved
+        locale page shows. They are matched against the catalog of add-ons on
+        ATN with a version for the current Thunderbird release or ESR
+        (<code>all.json</code> of webext-reports), which the linter downloads
+        and caches for a day like its other downloads.
+      </p>
+      <p>
+        An add-on in the catalog is a candidate in two ways, and never where it
+        is the submission's own entry (by its id). Its name is the same as one
+        of the submission's names, apart from case and spacing, so "Emoji" and
+        "EMOJI" are the same name, while "Emoji for Thunderbird" is not. Or one
+        of the submission's names extends it: every word of the catalog name
+        appears in it, and at least one of those words is in at most five
+        catalog names. A word in more is a filler word ("mail", "filelink",
+        "search"), so the catalog itself decides which words are filler, and a
+        catalog name made only of filler words is found only by the same name.
+        For this comparison, what an add-on is for, the words after "for"
+        ("Nextcloud" in "Cloud Attachment for Nextcloud", and "for
+        Thunderbird"), and the joining words of English (the list of the
+        <code>stopword</code> module) do not count. A hyphen keeps a word whole
+        ("DS-BCC"). The comparison runs one way only: "Quicktext Lite" has the
+        candidate "Quicktext", while "Quicktext" has none, and "My Owl" has the
+        candidate "Owl for Exchange".
+      </p>
+      <p>
+        The check runs in every review. Where no name matches, or the catalog
+        cannot be had, it raises nothing. The plain question,
+        <code>forked-add-on</code>, is asked in every review beside it, since a
+        renamed fork matches no name. A missing catalog never ends the review.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["The normal checks start"] --> B{"Is the ATN catalog<br/>at most a day old, or<br/>can it be downloaded?"}
+  B -- no --> P([no case])
+  B -- yes --> C{"Is a catalog name, not its own entry,<br/>the same as a name of the submission,<br/>or are all its words in one,<br/>one of them rare?"}
+  C -- no --> P
+  C -- yes --> K["one case per candidate,<br/>naming it"]
+  K --> S{"The same name as<br/>one of the submission's?<br/>(hint: same name)"}
+  S -- yes --> M
+  S -- no --> J{"The agent judges: are the<br/>shared words a technical term<br/>or a product both work with?"}
+  J -- yes --> OK([cleared])
+  J -- "no, or not sure" --> M([ask: the reviewer is asked<br/>whether it is a fork<br/>of the candidate named])
+
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class P skip;
+  class OK ok;
+  class M manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is told the submission appears to be a fork of an actively
+        maintained add-on that is not clearly distinguished with significant
+        differences, and is encouraged to contribute improvements to the
+        original project instead. Neither the check nor the agent reports it,
+        so nothing reaches the developer until a reviewer confirms it.
+      </div>
+
+      <p class="source-note">
+        Source of truth:
+        <code>src/checks/rules/forked-add-on-candidates.js</code>,
+        <code>src/lib/fork-candidates.js</code>,
+        <code>src/lib/ext-catalog.js</code> and the entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

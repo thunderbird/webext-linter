@@ -14,6 +14,7 @@ import AdmZip from "adm-zip";
 import { allSchemaBranches, cachedZipPath } from "../src/schema/fetch.js";
 import { cachedExperimentsPath } from "../src/experiments/fetch.js";
 import { cachedHashesPath } from "../src/lib/library-hashes.js";
+import { cachedCatalogPath } from "../src/lib/ext-catalog.js";
 import { runCache, workPaths } from "../src/util/dest.js";
 import { copySource, loadTheXpi } from "../src/review/start.js";
 import { addToRecord, readRecord } from "../src/review/record.js";
@@ -44,6 +45,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA_FIXTURE = path.join(here, "schema-fixture");
 const EXPERIMENTS_FIXTURE = path.join(here, "experiments-fixture");
 const LIBRARY_HASHES_FIXTURE = path.join(here, "library-hashes-fixture.txt");
+// A small ATN add-on catalog whose names no fixture add-on uses, so every review the suite runs
+// asks the fork question plain, as a review whose name matches nothing on ATN does.
+export const EXT_CATALOG_FIXTURE = path.join(here, "ext-catalog-fixture.json");
 
 /** The marker `seeded` puts on a response, so the entry helpers write it as one. */
 const SEEDED = Symbol("seeded response");
@@ -158,6 +162,7 @@ export function freshFixtureCache() {
     experimentsZipBuffer()
   );
   fs.copyFileSync(LIBRARY_HASHES_FIXTURE, cachedHashesPath(dir));
+  fs.copyFileSync(EXT_CATALOG_FIXTURE, cachedCatalogPath(dir));
   process.on("exit", () => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -166,7 +171,8 @@ export function freshFixtureCache() {
  * The seeded cache as runPipeline opts - the same dir pointed at every fetchable
  * source, so a review runs offline. Spread into a runPipeline() call.
  * @returns {{schemaCache: string, experimentsCache: string, libraryHashesCache: string,
- *   cdnLookupCache: string, npmRegistryCache: string, sourcesCache: string}}
+ *   cdnLookupCache: string, npmRegistryCache: string, sourcesCache: string,
+ *   extCatalogCache: string}}
  */
 export function fixtureCacheOpts() {
   const dir = seedFixtureCache();
@@ -186,6 +192,7 @@ export function fixtureCacheOpts() {
     // Empty: a review that is given no sources asks for one, and the network switch names
     // it, rather than the user's own kept sources answering it.
     sourcesCache: dir,
+    extCatalogCache: dir,
   };
 }
 

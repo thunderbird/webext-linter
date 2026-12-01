@@ -469,6 +469,7 @@ async function preparedFolder(edit = () => {}, name = "sca-unrescued") {
     flags: {
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
     },
@@ -575,6 +576,7 @@ test("a review whose build check is done drops what a record must not say", asyn
       "cache-clear": true,
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
       eslint: false,
@@ -619,6 +621,7 @@ test("the hand-back starts the review of an unrescued source, which is aborted l
     flags: {
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
       "cache-npm-registry-dir": CACHE,
@@ -702,6 +705,7 @@ test("a review of a source the agent built opens on its Build Review Details", a
     flags: {
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
       "cache-npm-registry-dir": CACHE,
@@ -797,6 +801,7 @@ test("a review of a source the agent built and the linter matched asks no build 
     flags: {
       "cache-schema-dir": CACHE,
       "cache-hash-db-dir": CACHE,
+      "cache-ext-catalog-dir": CACHE,
       "cache-experiments-dir": CACHE,
       "cache-cdn-lookup-dir": CDN_CACHE,
       "cache-npm-registry-dir": CACHE,

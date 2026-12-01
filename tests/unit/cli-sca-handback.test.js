@@ -275,6 +275,11 @@ test("the build check records every cache as an absolute path", () => {
         "npm-registry"
       ),
       "cache-sources-dir": path.join(cwd, "WEBEXT-LINTER-CACHE", "sources"),
+      "cache-ext-catalog-dir": path.join(
+        cwd,
+        "WEBEXT-LINTER-CACHE",
+        "ext-catalog"
+      ),
       "cache-experiments-dir": path.join(
         cwd,
         "WEBEXT-LINTER-CACHE",

@@ -1,0 +1,21 @@
+{
+  "generated": 1796073940863,
+  "supported_versions": [153, 160],
+  "addons": [
+    {
+      "id": "ferngully@fixture.invalid",
+      "slug": "ferngully-mailer",
+      "name": "Ferngully Mailer"
+    },
+    {
+      "id": "quill-sorter@fixture.invalid",
+      "slug": "quill-sorter",
+      "name": "Quill Sorter for Thunderbird"
+    },
+    {
+      "id": "mail-tools@fixture.invalid",
+      "slug": "mail-tools",
+      "name": "Mail Tools"
+    }
+  ]
+}

@@ -88,6 +88,7 @@ import missingEnglishAtn from "../../src/checks/rules/missing-english-atn-locali
 import missingAtnDescription from "../../src/checks/rules/missing-atn-description.js";
 import missingAtnThemeDescription from "../../src/checks/rules/missing-atn-theme-description.js";
 import missingPayment from "../../src/checks/rules/missing-payment-disclosure.js";
+import forkedCandidates from "../../src/checks/rules/forked-add-on-candidates.js";
 import iconTrademark from "../../src/checks/rules/icon-trademark-imitation.js";
 import nativeMessaging from "../../src/checks/rules/native-messaging.js";
 import defaultLocaleMissing from "../../src/checks/rules/default-locale-missing.js";
@@ -1024,6 +1025,19 @@ test("where a check runs: the route says it, or the condition says what a route 
           !listing && nativeMessagingDeclared
         );
       }
+      // The fork question is asked plain in every review, and the check that asks about each
+      // name match runs in every review too, listing or not.
+      const forkFacts = checkFacts({ sca, listing });
+      assert.equal(
+        conditionEligible(by("forked-add-on-candidates"), forkFacts),
+        true
+      );
+      assert.equal(
+        registry
+          .manualChecks({ sca }, forkFacts)
+          .some((m) => m.ruleId === "forked-add-on"),
+        true
+      );
       // A listing the site showed to have no icon of its own has nothing to imitate: neither
       // the agent nor the reviewer is asked about the icon.
       if (listing) {
@@ -1215,6 +1229,7 @@ test("every escalating check lands in the section its reader implies", async () 
       "data-exfiltration",
       "debugger-statement",
       "experiment-unknown-api",
+      "forked-add-on-candidates",
       "icon-trademark-imitation",
       "minimize-web-accessible-resources",
       "missing-atn-description",
@@ -1305,6 +1320,7 @@ test("every check's severity is pinned to its band", async () => {
       "experiment-overrides-api",
       "experiment-schema-invalid",
       "experiment-unknown-api",
+      "forked-add-on-candidates",
       "function-constructor",
       "icon-trademark-imitation",
       "locale-messages-invalid",
@@ -2190,6 +2206,7 @@ test("every check declares a valid input, and the input:xpi set is exactly the p
     "experiment-not-allowed",
     "experiment-overrides-api",
     "experiment-schema-invalid",
+    "forked-add-on-candidates",
     "icon-trademark-imitation",
     "locale-messages-invalid",
     "manifest-invalid-json",
@@ -7012,6 +7029,7 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "experiment-schema-invalid",
       "experiment-unknown-api",
       "find-lib-on-cdn",
+      "forked-add-on-candidates",
       "icon-trademark-imitation",
       "locale-messages-invalid",
       "lock-foreign-source",
@@ -7777,4 +7795,52 @@ test("build-guard marks exactly the checks a build relies on", () => {
     "vendor-vulnerable-indirect",
     "vendor-vulnerable-indirect-dev",
   ]);
+});
+
+// Each add-on on ATN whose name the submission's contains is a case of its own, named as its
+// item with its slug, so the agent clears or asks about each one alone. The case names the reviewed
+// artifact, so its entry carries that root. A candidate whose name is one the submission
+// states, in its manifest.json or its listing, carries the hint "same name", which the agent
+// always asks about. No candidate, or no catalog, is no case.
+test("forked-add-on-candidates raises one case per candidate, naming it", () => {
+  const runFork = (forkCandidates, listing = null) => {
+    const out = forkedCandidates.run(
+      withManifest({
+        artifact: {
+          manifest: manifestOf({ name: "Emoji" }),
+          files: new Map(),
+        },
+        forkCandidates,
+        listing,
+      })
+    );
+    return {
+      findings: out.findings,
+      cases: out.escalations.map((e) => [e.file, e.artifact, e.item, e.hint]),
+    };
+  };
+  // Two add-ons on ATN sharing the submission's name are two cases, told apart by the slug.
+  assert.deepEqual(
+    runFork([
+      { name: "EMOJI", slug: "emoji-sav" },
+      { name: "Emoji", slug: "emojiaddin" },
+      { name: "Owl for Exchange", slug: "owl" },
+    ]),
+    {
+      findings: [],
+      cases: [
+        [null, ARTIFACT_XPI, "EMOJI (slug: emoji-sav)", "same name"],
+        [null, ARTIFACT_XPI, "Emoji (slug: emojiaddin)", "same name"],
+        [null, ARTIFACT_XPI, "Owl for Exchange (slug: owl)", undefined],
+      ],
+    }
+  );
+  assert.deepEqual(
+    runFork([{ name: "Owl for Exchange", slug: "owl" }], {
+      names: ["Owl for Exchange"],
+    }).cases,
+    [[null, ARTIFACT_XPI, "Owl for Exchange (slug: owl)", "same name"]]
+  );
+  assert.deepEqual(runFork([]), { findings: [], cases: [] });
+  assert.deepEqual(runFork(null), { findings: [], cases: [] });
 });

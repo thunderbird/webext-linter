@@ -198,6 +198,10 @@ const DEFAULT_REGISTRY = path.resolve(here, "../../assets/registry.yaml");
  * @property {?import("../addon/listing.js").Listing} listing  What the add-on's ATN listing
  *   says, from the submission folder of --llm-auto-review (src/addon/listing.js). Null in
  *   every other review. Review-level, the same on every route.
+ * @property {?import("../lib/fork-candidates.js").ForkCandidate[]} forkCandidates  The
+ *   add-ons on ATN whose name the submission uses, each by its name and slug
+ *   (src/lib/fork-candidates.js), handed over when the normal checks start, null where the
+ *   catalog could not be had. Review-level, the same on every route.
  * @property {() => Promise<object>} vendor  The artifact's vendor reading and every audit of
  *   it, computed on first ask (src/review/products.js) - the review target only.
  * @property {() => Promise<object>} bundled  The artifact's bundled classification, after

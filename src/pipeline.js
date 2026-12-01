@@ -99,6 +99,12 @@ import { fileKind, FILE_KIND } from "./util/files.js";
 import { rethrowIfFatal, wiringError } from "./lib/errors.js";
 import { reviewData } from "./review/products.js";
 import { readListing } from "./addon/listing.js";
+import { resolveExtCatalog } from "./lib/ext-catalog.js";
+import {
+  declaredId,
+  forkCandidates,
+  submittedNames,
+} from "./lib/fork-candidates.js";
 import { LOCK_AUDIT_LISTS, vulnerabilityCounts } from "./build-check/audit.js";
 
 /** @typedef {import("./report/finding.js").Finding} Finding */
@@ -204,6 +210,7 @@ export const SETUP_STEPS = Object.freeze([
  *   was settled to below it, both relative to the work folder's `sca/`, there only when it
  *   moved, so the run can say so.
  * @property {string} [libraryHashesCache]  Where to cache the fetched hashes.
+ * @property {string} [extCatalogCache]  Where to cache the ATN add-on catalog.
  * @property {boolean} [cdnLookup]  Identify an unrecognized bundled library (minified,
  *   or a large readable file) by a jsDelivr content-hash lookup (on by default,
  *   --cdn-lib-lookup false disables). Set false to skip the per-file CDN request
@@ -242,6 +249,9 @@ export const SETUP_STEPS = Object.freeze([
  * @property {import("./checks/registry.js").Registry} registry
  * @property {?import("./addon/listing.js").Listing} listing  What the add-on's ATN listing
  *   says, where the run was given a submission folder that records it.
+ * @property {?import("./lib/fork-candidates.js").ForkCandidate[]} forkCandidates  The add-ons
+ *   on ATN whose name the submission uses, each by its name and slug
+ *   (src/lib/fork-candidates.js), or null where the catalog could not be had.
  * @property {import("./addon/load.js").WebExtManifestRecord} manifest
  * @property {?import("./experiments/verify.js").ExperimentVerification} verification
  * @property {?import("./addon/load.js").Addon} scaArchive
@@ -458,9 +468,18 @@ export async function reviewLoadedSubmission({
  */
 export async function runTheNormalChecks(
   ctx,
-  { opts, llm, format, record, earlyIds, activity }
+  { opts, llm, format, record: given, earlyIds, activity }
 ) {
   const { registry } = ctx;
+  // The add-ons on ATN this one could be a fork of, by name. Found once, here, where the
+  // normal checks start, and kept in the record: a later run of this review reads what this
+  // one found rather than asking a catalog that may have moved, or gone, in between.
+  const forkCandidates =
+    given.forkCandidates !== undefined
+      ? given.forkCandidates
+      : await forkCandidatesOf(opts, ctx.siblings.xpi);
+  withForkCandidates(ctx, forkCandidates);
+  const record = addToRecord(opts.workFolder, given, { forkCandidates });
   const normal = await runChecks(
     registry,
     {
@@ -1096,6 +1115,9 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
   return {
     registry,
     listing,
+    // Found when the normal checks start (withForkCandidates): the early-exit checks ask
+    // nothing of it, and a review they abort never looks the catalog up.
+    forkCandidates: null,
     manifest: webExtManifestRecord,
     verification: experimentVerification,
     scaArchive,
@@ -1107,6 +1129,40 @@ export async function populateCtx(opts, work, build, listingFolder = null) {
     mode,
     siblings,
   };
+}
+
+/**
+ * Hand the fork candidates to the review and every context its checks are routed to, which
+ * were built before the candidates were looked up.
+ * @param {ReviewContext} ctx
+ * @param {?import("./lib/fork-candidates.js").ForkCandidate[]} forkCandidates
+ */
+function withForkCandidates(ctx, forkCandidates) {
+  ctx.forkCandidates = forkCandidates;
+  for (const sibling of Object.values(ctx.siblings)) {
+    if (sibling) {
+      sibling.forkCandidates = forkCandidates;
+    }
+  }
+}
+
+/**
+ * The add-ons on ATN whose name the submission states (src/lib/fork-candidates.js), or null
+ * where the catalog could not be had (src/lib/ext-catalog.js).
+ * @param {PipelineOpts} opts
+ * @param {import("./checks/registry.js").RunContext} xpiCtx  The shipped XPI's context.
+ * @returns {Promise<?import("./lib/fork-candidates.js").ForkCandidate[]>}
+ */
+async function forkCandidatesOf(opts, xpiCtx) {
+  const catalog = await resolveExtCatalog({ cacheDir: opts.extCatalogCache });
+  if (!catalog) {
+    return null;
+  }
+  return forkCandidates({
+    names: submittedNames(xpiCtx),
+    catalog,
+    ownId: declaredId(xpiCtx.manifest?.json),
+  });
 }
 
 /** The check an XPI review restarted from a source review reports (opts.downgradedFrom). */
