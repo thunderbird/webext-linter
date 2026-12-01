@@ -70,6 +70,22 @@ function parserText(text) {
   return clean.slice(start);
 }
 
+/**
+ * A whole URL as the URL parser reads it: as parserText, and trailing C0 controls and
+ * spaces trimmed too. Only for a complete URL: in a prefix of a concatenation, what
+ * follows the trailing space belongs to it.
+ * @param {string} text
+ * @returns {string}
+ */
+export function urlText(text) {
+  const clean = parserText(text);
+  let end = clean.length;
+  while (end > 0 && clean.charCodeAt(end - 1) <= 0x20) {
+    end--;
+  }
+  return clean.slice(0, end);
+}
+
 /** The schemes the URL parser treats as special: their authority ends at a backslash too. */
 const SPECIAL_PROTOCOLS = new Set([
   "http:",

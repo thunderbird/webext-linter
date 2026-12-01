@@ -201,8 +201,9 @@ test("a literal names a module file by its file name", () => {
   );
 });
 
-// A literal remote URL is kept whole, in both forms the resolver follows: remote-resources
-// reports it. A URL built at run time is unplaced.
+// A literal remote URL is kept whole, in every form the scan follows - getURL() and
+// new URL(…, import.meta.url) keep a full URL's host - and remote-resources reports it. A
+// URL built at run time is unplaced, and so is one with any other scheme.
 test("bytes in the code, a compiled module, remote bytes, or bytes the scan cannot place", () => {
   assert.deepEqual(
     bytesOf(
@@ -218,6 +219,13 @@ test("bytes in the code, a compiled module, remote bytes, or bytes the scan cann
         'const URL_ = "https://cdn.example.com/y.wasm";',
         "WebAssembly.instantiate(await (await fetch(URL_)).arrayBuffer(), {});",
         "WebAssembly.instantiateStreaming(fetch(base + name));",
+        'WebAssembly.instantiateStreaming(fetch(browser.runtime.getURL("https://cdn.example.com/g.wasm")));',
+        'WebAssembly.instantiateStreaming(fetch(new URL("https://cdn.example.com/u.wasm", import.meta.url)));',
+        'WebAssembly.instantiateStreaming(fetch(new URL("data:application/wasm;base64,AA", import.meta.url)));',
+        // The URL parser drops leading spaces and tabs, so they hide no scheme.
+        'WebAssembly.instantiateStreaming(fetch(" data:application/wasm;base64,AA"));',
+        'WebAssembly.instantiateStreaming(fetch(browser.runtime.getURL("\\tblob:moz-extension://ext/1234")));',
+        'WebAssembly.instantiateStreaming(fetch(" x.wasm\\t"));',
       ].join("\n")
     ),
     [
@@ -230,6 +238,12 @@ test("bytes in the code, a compiled module, remote bytes, or bytes the scan cann
       { kind: "remote", url: "https://cdn.example.com/x.wasm" },
       { kind: "remote", url: "https://cdn.example.com/y.wasm" },
       null,
+      { kind: "remote", url: "https://cdn.example.com/g.wasm" },
+      { kind: "remote", url: "https://cdn.example.com/u.wasm" },
+      null,
+      null,
+      null,
+      { kind: "name", name: "x.wasm" },
     ]
   );
 });
@@ -348,6 +362,7 @@ test("each place that runs no module file is one wasm-runtime-code case", async 
         'WebAssembly.instantiateStreaming(fetch("missing.wasm"), {});',
         // Remote code, which remote-resources reports: no case here.
         'WebAssembly.instantiateStreaming(fetch("https://cdn.example.com/x.wasm"), {});',
+        'WebAssembly.instantiateStreaming(fetch(new URL("https://cdn.example.com/x.wasm", import.meta.url)), {});',
       ].join("\n"),
     },
   });

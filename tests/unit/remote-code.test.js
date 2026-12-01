@@ -620,6 +620,9 @@ test("remote-resources reports remote WebAssembly bytes and escalates unplaced o
         "WebAssembly.instantiate(await r.arrayBuffer(), {});",
         'WebAssembly.instantiate(await (await fetch(["https://cdn", "example", "com"].join(".") + "/o.wasm")).arrayBuffer(), {});',
         "WebAssembly.instantiate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]), {});",
+        // A full URL keeps its host inside getURL() and new URL(…, import.meta.url).
+        'WebAssembly.instantiateStreaming(fetch(browser.runtime.getURL("https://cdn.example.com/g.wasm")));',
+        'WebAssembly.instantiateStreaming(fetch(new URL("https://cdn.example.com/u.wasm", import.meta.url)));',
       ].join("\n"),
     },
     { manifest_version: 3, name: "x", version: "1" }
@@ -630,6 +633,8 @@ test("remote-resources reports remote WebAssembly bytes and escalates unplaced o
     [
       [1, "https://cdn.example.com/m.wasm"],
       [3, "https://cdn.example.com/n.wasm"],
+      [6, "https://cdn.example.com/g.wasm"],
+      [7, "https://cdn.example.com/u.wasm"],
     ]
   );
   assert.deepEqual(

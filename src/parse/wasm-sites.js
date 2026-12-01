@@ -14,8 +14,10 @@
 //     module in base64 (it starts "AGFzbQ", the module's magic bytes).
 //   - `module`: a module compiled elsewhere (`new WebAssembly.Instance` always is one), whose
 //     bytes are judged where they were compiled.
-//   - `remote`: the fetch of a literal remote URL, or the `arrayBuffer()` of one, kept whole:
-//     remote code, which remote-resources reports (src/lib/remote-refs.js).
+//   - `remote`: the fetch of a literal remote URL, in any of the forms above, or the
+//     `arrayBuffer()` of one, kept whole: remote code, which remote-resources reports
+//     (src/lib/remote-refs.js). A full URL keeps its host inside `getURL()` and
+//     `new URL(…, import.meta.url)` too, so it is never a file of the add-on.
 //   - null: anything else, bytes the scan cannot place.
 // A one-step `const` binding is followed for each.
 //
@@ -34,7 +36,7 @@ import {
   srcText,
   staticPathOf,
 } from "./ast.js";
-import { classifyUrl } from "../scan/url.js";
+import { classifyUrl, urlText, writtenScheme } from "../scan/url.js";
 
 /** The `WebAssembly` functions that compile or instantiate a module, by the position of
  *  their import object (null where they take none). Each takes its bytes first. */
@@ -160,21 +162,22 @@ function fileNameOf(p) {
 }
 
 /**
- * The file name of the module file a URL expression names by a literal, or null. A URL with
- * a scheme names no file of the add-on.
+ * The URL a URL expression names by a literal, in each form the scan follows: the literal
+ * itself, `runtime.getURL("…")`, or `new URL("…", import.meta.url)`. Null for anything
+ * else. The text is returned as written, so the caller judges a remote URL the same way in
+ * all three.
  * @param {import("./ast.js").AstNode} node
  * @param {object} scope
  * @returns {?string}
  */
-function urlName(node, scope) {
+function urlOf(node, scope) {
   const url = unwrap(node, scope);
   const literal = staticPathOf(url);
   if (literal !== null) {
-    return /^[a-z][a-z0-9+.-]*:/i.test(literal) ? null : fileNameOf(literal);
+    return literal;
   }
   if (url?.type === "CallExpression" && isGetUrl(url.callee)) {
-    const p = staticPathOf(url.arguments[0]);
-    return p === null ? null : fileNameOf(p);
+    return staticPathOf(url.arguments[0]);
   }
   if (
     url?.type === "NewExpression" &&
@@ -183,8 +186,7 @@ function urlName(node, scope) {
     url.arguments[1]?.type === "MemberExpression" &&
     url.arguments[1].object?.type === "MetaProperty"
   ) {
-    const p = staticPathOf(url.arguments[0]);
-    return p === null ? null : fileNameOf(p);
+    return staticPathOf(url.arguments[0]);
   }
   return null;
 }
@@ -275,11 +277,20 @@ function bytesOf(arg, scope) {
     node.callee.type === "Identifier" &&
     node.callee.name === "fetch"
   ) {
-    const url = staticPathOf(unwrap(node.arguments[0], scope));
-    if (url !== null && classifyUrl(url).remote) {
+    const url = urlOf(node.arguments[0], scope);
+    if (url === null) {
+      return null;
+    }
+    if (classifyUrl(url).remote) {
       return { kind: "remote", url };
     }
-    const name = urlName(node.arguments[0], scope);
+    // A URL with any other scheme (data:, blob:, moz-extension:) names no file of the add-on.
+    // The scheme is read as the URL parser reads it, so a leading space or tab hides none.
+    if (writtenScheme(url) !== null) {
+      return null;
+    }
+    // The file name too, as the parser reads it: " x.wasm" loads x.wasm.
+    const name = fileNameOf(urlText(url));
     return name ? { kind: "name", name } : null;
   }
   return null;
