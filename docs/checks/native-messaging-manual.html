@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Native messaging needs disclosure</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          Native messaging needs disclosure
+          <span class="badge manual">manual</span>
+        </h1>
+        <div class="check-id">native-messaging-manual</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        This is a human-review item with no automated logic behind it. It is the
+        by-hand stand-in for
+        <a href="native-messaging.html">native-messaging</a>, listed only where
+        no listing was read and the shipped manifest.json declares the
+        <code>nativeMessaging</code> permission, in <code>permissions</code> or
+        <code>optional_permissions</code>. A reviewer confirms that the add-on
+        listing page on ATN discloses what information is exchanged with the
+        local application, and that it complies with the No Surprises policy.
+      </p>
+      <p>
+        Nothing judged here is in the package, so every fix is an edit on
+        addons.thunderbird.net and no new version is needed. A listing is read
+        only where <code>--llm-auto-review</code> is given a submission folder
+        whose <code>listing/info.json</code> the ATN review collector wrote for
+        this add-on. Then the agent check runs instead, and this item is not
+        listed.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["Every review"] --> P{"nativeMessaging declared?"}
+  P -- no --> N([skip - nothing to disclose])
+  P -- yes --> L{"A listing read?"}
+  L -- yes --> T([skip - the agent check<br/>native-messaging<br/>runs instead])
+  L -- no --> X{"An aborted review?<br/>(an early or late exit,<br/>e.g. a rejected Experiment)"}
+  X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
+  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class N skip;
+  class T skip;
+  class S skip;
+  class M manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is asked to disclose on the ATN listing page that the
+        add-on exchanges messages with a native application, and what
+        information is exchanged.
+      </div>
+
+      <p class="source-note">
+        Source of truth: the manual-checks entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

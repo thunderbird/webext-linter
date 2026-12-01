@@ -1924,22 +1924,77 @@ deterministic-phase:
     policy must be pasted into the ATN field directly (links to remotely hosted
     policies are not allowed).
 
-# Preflight -> manual review: the nativeMessaging permission lets the add-on talk
-# to a native application. What the listing discloses about that exchange is not in
-# the package, so a person settles it.
+# Preflight -> case: the nativeMessaging permission lets the add-on talk to a native
+# application. What the listing discloses about that exchange is not in the package, so the
+# agent judges it against the listing in the folder its prompt names (LISTING_ROOT,
+# src/addon/listing.js), and puts it to the reviewer where it cannot. It runs only where a
+# listing was read (`when: listing`). Where none was, its manual-checks twin
+# (native-messaging-manual) asks the reviewer.
 - title: Native messaging needs disclosure
   severity: hold-or-error
   check: native-messaging
+  when: listing
   # Raises cases only, never a finding. A case reported in settle or ask keeps its
   # answered ref, so verify has nothing of this check to audit.
   llm-verification: false
   input: xpi
   response: |-
     This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    This add-on declares the "nativeMessaging" permission, so it can exchange messages
+    with a native application outside Thunderbird. Judge whether its listing on
+    addons.thunderbird.net discloses this, against the listing saved in the folder this
+    prompt names as LISTING_ROOT: the English listing pages, LISTING_ROOT/locales/en-*.html,
+    and the privacy policy, LISTING_ROOT/privacy-policy.html, where it is saved. Answer
+    "cleared" only if the listing says the add-on works with a native application and what
+    information is exchanged with it. Answer "reported" if it says nothing of a native
+    application, or nothing of what is exchanged. Answer "ask" if it speaks of it in terms
+    you cannot judge with confidence, or where no English listing page is saved there,
+    because only the reviewer can then read the listing. Do not clear it because the listing promises in general terms to protect the
+    user's data, because that discloses nothing about the exchange.
   instructions-for-human: |-
     This add-on requests the "nativeMessaging" permission. Confirm the add-on
     listing page on ATN discloses what information is exchanged with the local
     app and that it complies with the No Surprises policy.
+
+# Preflight -> case: whether the add-on is meant for a limited or non-public audience, and
+# would be better self-hosted than publicly listed. Nothing in the package decides it, so
+# every review with a listing raises one case: the agent judges it from the code it read and
+# from the listing in the folder its prompt names (LISTING_ROOT, src/addon/listing.js), and
+# puts it to the reviewer where it cannot. It runs only where a listing was read (`when:
+# listing`). Where none was, its manual-checks twin (suitability-for-listing-manual) asks the
+# reviewer.
+- title: Check suitability for listing
+  severity: error
+  check: suitability-for-listing
+  when: listing
+  # Raises cases only, never a finding. A case reported in settle or ask keeps its
+  # answered ref, so verify has nothing of this check to audit.
+  llm-verification: false
+  input: source
+  response: |-
+    Due to its limited or non-public audience, this add-on is not suitable for listing on ATN (addons.thunderbird.net). Please consider self-hosting and distributing it yourself.
+  settle-verbs: [reported, cleared, ask]
+  instructions-for-llm: |-
+    Judge whether this add-on is meant for a limited or non-public audience, so it would
+    be better self-hosted than publicly listed on addons.thunderbird.net: a tool that works
+    only inside one company or organization, so it does not work for the broader public, or
+    an add-on built for testing or as a demo. Judge it from the add-on's code and
+    manifest.json, and from its listing saved in the folder this prompt names as
+    LISTING_ROOT: the English listing pages, LISTING_ROOT/locales/en-*.html. Signs are a host or service reachable only inside one
+    organization (an intranet address, an internal domain) that the add-on cannot work
+    without, and a name, description or listing that says it is internal, for one
+    organization's staff, a test or a demo. Answer "cleared" if the broader public can use
+    it. An add-on that needs an account, a subscription or a sign-up with some service is
+    cleared all the same, because needing an account does not limit who can use it. Answer
+    "reported" only if the add-on plainly works only inside one organization or is a test
+    or demo. Answer "ask" if some sign points to a limited audience but you cannot judge it
+    with confidence.
+  instructions-for-human: |-
+    Judge whether the add-on targets a limited or non-public audience (for
+    example an internal, single-organization, or test-only add-on) and would
+    be better self-hosted than publicly listed on ATN.
 
 # The ATN LISTING. Nothing here is in the package, so every fix is an edit on
 # addons.thunderbird.net and no new version is needed. What the listing says comes from the
@@ -2929,9 +2984,12 @@ permission-prompts:
 
 
 manual-checks:
-# Manual: limited/non-public audience (better self-hosted than publicly listed).
+# Manual: limited/non-public audience (better self-hosted than publicly listed), where no
+# listing was read (`NOT listing`), so suitability-for-listing, which the agent settles, does
+# not run and the reviewer judges it.
 - title: Check suitability for listing
-  check: suitability-for-listing
+  check: suitability-for-listing-manual
+  when: NOT listing
   input: none
   severity: error
   instructions: |-
@@ -2940,6 +2998,21 @@ manual-checks:
     be better self-hosted than publicly listed on ATN.
   response: |-
     Due to its limited or non-public audience, this add-on is not suitable for listing on ATN (addons.thunderbird.net). Please consider self-hosting and distributing it yourself.
+
+# Manual: the nativeMessaging permission, where no listing was read (`NOT listing`) and the
+# shipped manifest.json declares it (`native-messaging-declared`), so native-messaging, which
+# the agent settles, does not run and the reviewer looks at the live listing page.
+- title: Native messaging needs disclosure
+  check: native-messaging-manual
+  when: NOT listing AND native-messaging-declared
+  input: none
+  severity: hold-or-error
+  instructions: |-
+    This add-on requests the "nativeMessaging" permission. Confirm the add-on
+    listing page on ATN discloses what information is exchanged with the local
+    app and that it complies with the No Surprises policy.
+  response: |-
+    This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
 
 # Manual: the ATN LISTING, where no listing was read (`NOT listing`), so the listing checks
 # the agent settles do not run and the reviewer looks at the live listing page. Each entry

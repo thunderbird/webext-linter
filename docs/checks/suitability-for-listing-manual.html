@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Check suitability for listing</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="check-header">
+        <h1>
+          Check suitability for listing
+          <span class="badge manual">manual</span>
+        </h1>
+        <div class="check-id">suitability-for-listing-manual</div>
+      </header>
+
+      <h2>What it detects</h2>
+      <p class="lead">
+        This is a human-review item with no automated logic behind it. It is the
+        by-hand stand-in for
+        <a href="suitability-for-listing.html">suitability-for-listing</a>,
+        listed only where no listing was read. A reviewer judges whether the
+        add-on targets a limited or non-public audience, for example an
+        internal, single-organization or test-only add-on, and would be better
+        self-hosted than publicly listed on ATN.
+      </p>
+      <p>
+        A listing is read only where <code>--llm-auto-review</code> is given a
+        submission folder whose <code>listing/info.json</code> the ATN review
+        collector wrote for this add-on. Then the agent check runs instead,
+        judging the add-on's code and its listing, and this item is not listed.
+      </p>
+
+      <h2>Decision flow</h2>
+      <div class="flow">
+        <pre class="mermaid">
+flowchart TD
+  A["Every review"] --> L{"A listing read?"}
+  L -- yes --> T([skip - the agent check<br/>suitability-for-listing<br/>runs instead])
+  L -- no --> X{"An aborted review?<br/>(an early or late exit,<br/>e.g. a rejected Experiment)"}
+  X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
+  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+
+  classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
+  class T skip;
+  class S skip;
+  class M manual;
+        </pre>
+      </div>
+
+      <div class="outcome">
+        <strong>When it fires</strong>
+        The developer is told that, due to its limited or non-public audience,
+        the add-on is not suitable for listing on ATN, and is asked to consider
+        self-hosting it.
+      </div>
+
+      <p class="source-note">
+        Source of truth: the manual-checks entry in
+        <code>assets/registry.yaml</code>.
+      </p>
+    </main>
+
+    <script src="../assets/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+    </script>
+  </body>
+</html>

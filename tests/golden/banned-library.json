@@ -69,7 +69,6 @@
       "vendor-ambiguous-source",
       "cleartext-transmission",
       "privacy-policy",
-      "native-messaging",
       "locale-messages-invalid",
       "default-locale-missing",
       "default-locale-unused",

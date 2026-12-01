@@ -2765,7 +2765,8 @@ export function conditionEligible(entry, facts) {
  * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
  *   buildAttempted?: boolean, buildReproduced?: boolean,
  *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean,
- *   listingPaymentKnown?: boolean, listingNoIcon?: boolean}} run
+ *   listingPaymentKnown?: boolean, listingNoIcon?: boolean,
+ *   nativeMessagingDeclared?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2780,6 +2781,7 @@ export function checkFacts({
   listingTheme,
   listingPaymentKnown,
   listingNoIcon,
+  nativeMessagingDeclared,
 } = {}) {
   return new Set(
     [
@@ -2794,6 +2796,7 @@ export function checkFacts({
       listingTheme ? "listing-theme" : null,
       listingPaymentKnown ? "listing-payment-known" : null,
       listingNoIcon ? "listing-no-icon" : null,
+      nativeMessagingDeclared ? "native-messaging-declared" : null,
     ].filter(Boolean)
   );
 }

@@ -40,6 +40,7 @@ import missingPermission from "../../src/checks/rules/missing-permission.js";
 import experimentMissingMax from "../../src/checks/rules/experiment-missing-strict-max-version.js";
 import experimentManualReview from "../../src/checks/rules/experiment-manual-review.js";
 import experimentUnknownApi from "../../src/checks/rules/experiment-unknown-api.js";
+import suitabilityForListing from "../../src/checks/rules/suitability-for-listing.js";
 import nonExperimentMax from "../../src/checks/rules/non-experiment-strict-max-version.js";
 import themeExperimentMissingMax from "../../src/checks/rules/theme-experiment-missing-strict-max-version.js";
 import experimentNotAllowed from "../../src/checks/rules/experiment-not-allowed.js";
@@ -940,6 +941,8 @@ test("where a check runs: the route says it, or the condition says what a route 
       "build-reproduces-xpi",
       "build-not-reproduced-confirm",
       "build-unsafe",
+      "native-messaging",
+      "suitability-for-listing",
       "missing-english-atn-localization",
       "missing-atn-description",
       "missing-atn-theme-description",
@@ -978,6 +981,7 @@ test("where a check runs: the route says it, or the condition says what a route 
     "missing-atn-description": "missing-atn-description-manual",
     "icon-trademark-imitation": "icon-trademark-imitation-manual",
     "unacceptable-listing-content": "unacceptable-listing-content-manual",
+    "suitability-for-listing": "suitability-for-listing-manual",
   };
   const registry = loadRegistry();
   for (const listing of [false, true]) {
@@ -1003,6 +1007,21 @@ test("where a check runs: the route says it, or the condition says what a route 
             .manualChecks({ sca }, paymentFacts)
             .some((m) => m.ruleId === "missing-payment-disclosure-manual"),
           !listingPaymentKnown
+        );
+      }
+      // The native messaging question is raised only where the permission is declared: by
+      // the agent where a listing was read, and by the twin otherwise, exactly then.
+      for (const nativeMessagingDeclared of [false, true]) {
+        const nmFacts = checkFacts({ sca, listing, nativeMessagingDeclared });
+        assert.equal(
+          conditionEligible(by("native-messaging"), nmFacts),
+          listing
+        );
+        assert.equal(
+          registry
+            .manualChecks({ sca }, nmFacts)
+            .some((m) => m.ruleId === "native-messaging-manual"),
+          !listing && nativeMessagingDeclared
         );
       }
       // A listing the site showed to have no icon of its own has nothing to imitate: neither
@@ -1203,11 +1222,13 @@ test("every escalating check lands in the section its reader implies", async () 
       "missing-english-atn-localization",
       "missing-english-localization",
       "missing-payment-disclosure",
+      "native-messaging",
       "privacy-policy",
       "remote-eval",
       "remote-resources",
       "shipped-icon-trademark-imitation",
       "strict-min-version-api",
+      "suitability-for-listing",
       "trademark-thunderbird-locale",
       "unacceptable-listing-content",
       "unacceptable-package-content",
@@ -1224,7 +1245,6 @@ test("every escalating check lands in the section its reader implies", async () 
       "build-reproduces-xpi",
       "build-review",
       "experiment-manual-review",
-      "native-messaging",
       "trademark-thunderbird-name",
       "vendored-remote-resources",
     ],
@@ -1313,6 +1333,7 @@ test("every check's severity is pinned to its band", async () => {
       "strict-max-version-api",
       "strict-min-version-api",
       "string-timer",
+      "suitability-for-listing",
       "sync-xhr",
       "theme-experiment-missing-strict-max-version",
       "trademark-thunderbird-locale",
@@ -2955,9 +2976,27 @@ test("sca-lock-file-invalid reports an unreadable lock at the lock, and nothing 
 // ---- manual-checks ----
 // Every entry is emitted for every review: the list is the always-by-hand work, with
 // no gate of its own. What a CHECK escalates is surfaced by the orchestrator instead.
+// The native messaging fact is read off the shipped manifest.json, as the check reads the
+// permission: in permissions or optional_permissions, and false where there is none.
+test("selectionOf says whether the shipped manifest declares nativeMessaging", () => {
+  const declared = (json) =>
+    selectionOf(
+      {},
+      { mode: { sca: false }, manifest: json ? { json } : null },
+      null
+    ).nativeMessagingDeclared;
+  assert.equal(declared({ permissions: ["nativeMessaging"] }), true);
+  assert.equal(declared({ optional_permissions: ["nativeMessaging"] }), true);
+  assert.equal(declared({ permissions: ["storage"] }), false);
+  assert.equal(declared(null), false);
+});
+
 test("manualChecks emits every entry, ungated", async () => {
   const reg = loadRegistry();
-  const titles = reg.manualChecks().map((m) => m.title);
+  // The native messaging twin also needs the permission declared, which no default fact says.
+  const titles = reg
+    .manualChecks(undefined, checkFacts({ nativeMessagingDeclared: true }))
+    .map((m) => m.title);
   assert.ok(titles.includes("Forked add-on"));
   assert.ok(titles.includes("Check the listing for unacceptable content"));
   assert.equal(titles.length, reg.manualCheckIds().length);
@@ -2971,9 +3010,11 @@ test("manual checks have unique, doc-backed check ids distinct from rule ids", a
   const reg = loadRegistry();
   const manualIds = reg.manualCheckIds();
   const manualTitles = reg.manualChecks();
-  // One id per manual-checks entry: the five by-hand reminders every review carries, and the
-  // five listing twins (`NOT listing`, and `NOT listing-payment-known` for the payment one).
-  assert.equal(manualIds.length, 10);
+  // One id per manual-checks entry: the four by-hand reminders every review carries, and the
+  // seven twins of the checks the agent settles from a listing (`NOT listing`, `NOT
+  // listing-payment-known` for the payment one, and `NOT listing AND native-messaging-declared`
+  // for the native messaging one).
+  assert.equal(manualIds.length, 11);
   assert.equal(new Set(manualIds).size, manualIds.length, "ids are unique");
   // Manual ids are NOT in the runnable check namespace (no rule module).
   const runnable = new Set(reg.checkIds());
@@ -4901,6 +4942,28 @@ test("experiment-manual-review escalates one reminder for an Experiment only", a
 // experiment-unknown-api escalates a single reminder ONLY when the add-on is an
 // Experiment AND calls an API the schema does not recognize (a likely schema-namespace
 // typo). A non-Experiment or a clean Experiment escalates nothing.
+// suitability-for-listing has nothing in the package to decide it: every add-on raises one
+// whole-add-on case, which the agent judges from the code and the listing.
+test("suitability-for-listing raises one case with no location, for any add-on", () => {
+  for (const manifest of [{}, { experiment_apis: { a: {} } }]) {
+    const out = suitabilityForListing.run(
+      withManifest({
+        artifact: {
+          manifest: manifestOf({
+            ...manifest,
+            background: { scripts: ["bg.js"] },
+          }),
+          files: new Map([["bg.js", Buffer.from("")]]),
+        },
+      })
+    );
+    assert.deepEqual(out, {
+      findings: [],
+      escalations: [{ file: null, loc: null, artifact: ARTIFACT_XPI }],
+    });
+  }
+});
+
 test("experiment-unknown-api escalates only for an Experiment with unrecognized API usage", async () => {
   const local = buildSchemaIndex({
     files: {
@@ -6982,6 +7045,7 @@ test("llm-verification is false only where verify has nothing to judge", () => {
       "sca-xpi-declares-vendoring",
       "sca-xpi-fully-included-in-archive",
       "strict-min-version-api",
+      "suitability-for-listing",
       "theme-experiment-missing-strict-max-version",
       "trademark-thunderbird-name",
       "trademark-violation",

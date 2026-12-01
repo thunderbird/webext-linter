@@ -331,7 +331,7 @@ A section it never asks for is inert.
   check may carry a `when:` condition for what a route cannot say, over the facts known
   before any check runs (`sca`, `eslint`, `build-judged`, `build-safe`,
   `build-attempted`, `build-reproduced`, `vulnerable-build-skipped`, `listing`,
-  `listing-theme`, `listing-payment-known`, `listing-no-icon`), in the syntax the loop's
+  `listing-theme`, `listing-payment-known`, `listing-no-icon`, `native-messaging-declared`), in the syntax the loop's
   steps use:
   `when: NOT sca` keeps the two that judge the shipped XPI's own lock out of a source review,
   `when: eslint` runs `code-sanity` only under `--eslint`, the reviewer's build decision
@@ -339,7 +339,8 @@ A section it never asks for is inert.
   `build-not-reproduced-confirm` and `build-unsafe` asks about the build, or that none does,
   `when: listing` runs the listing checks only where a listing was read, and
   `when: listing-payment-known` hands the payment question to the agent only where the
-  listing records its "requires payment" flag.
+  listing records its "requires payment" flag, and `native-messaging-declared` lists the
+  native messaging twin only where the shipped manifest.json declares the permission.
 - **`manual-checks`** - checks the tool can't make itself, surfaced as a todo list. Not
   a phase: the orchestrator never asks for this section. An entry may carry a `when:` over
   the same facts, and is listed only where it holds.
@@ -365,8 +366,7 @@ asked), an `instructions-for-llm` beside an `instructions-for-human` (a differen
 question for each), or an `instructions-for-human` alone. A check with wording an
 agent can be handed is screened, and its cases land under **Extended Code Review**.
 A check whose cases the code cannot answer authors only the human half, and its cases
-land under **Extended Manual Review**: `native-messaging` (what the listing discloses
-about the native app), `build-review` (reproducing the build is
+land under **Extended Manual Review**: `build-review` (reproducing the build is
 the reviewer's own attestation that the source produces the shipped XPI),
 `trademark-thunderbird-name` (an
 add-on name written directly in the manifest.json carries no locale tag, so the language has
@@ -489,7 +489,8 @@ machine.
 | `missing-permission` | A permission required but not declared (error) - required by a called API, or implied by a declared script-injection manifest.json key (`compose_scripts` → `compose`, `message_display_scripts` → `messagesModify`). An API needing a manifest.json key is `missing-manifest-key`. |
 | `missing-vendor-file` | A VENDOR entry (file + source URL) naming a file not present in the submission (warning). |
 | `mistyped-manifest-value` | A known manifest.json key whose value has the wrong type, validated with ajv against a JSON Schema derived from the annotated schema (warning). Thunderbird misreads such values. |
-| `native-messaging` | The `nativeMessaging` permission (in `permissions` or `optional_permissions`), which lets the add-on exchange messages with a native application outside Thunderbird - routed to manual review to confirm disclosure (No Surprises). |
+| `native-messaging` | The `nativeMessaging` permission (in `permissions` or `optional_permissions`), which lets the add-on exchange messages with a native application outside Thunderbird. Only where a listing was read: the agent judges whether the ATN listing discloses what is exchanged (No Surprises), and puts it to the reviewer where it cannot. Where none was, `native-messaging-manual` asks the reviewer. |
+| `suitability-for-listing` | Only where a listing was read: the agent judges from the code and the listing whether the add-on is meant for a limited or non-public audience (it works only inside one organization, or is a test or demo), and puts it to the reviewer where it cannot. Needing an account does not count. Where none was, `suitability-for-listing-manual` asks the reviewer. |
 | `non-experiment-strict-max-version` | A non-Experiment that pins `strict_max_version` (warning - it only blocks installs on newer Thunderbird). |
 | `minified-code` | A script or stylesheet (not a recognized library, not obfuscated) shipped minified - by minified line geometry (a very long, dense line) (error, aborts the review late). A script that will not parse or walk counts as minified, since nothing there can be reviewed either. |
 | `unreviewed-source` | Source review only: a file of the source archive the review does not read - neither code its checks parse (JS/TS, CSS, HTML, Vue) or the agent reads (WebAssembly text, C, C++), nor known to hold no code (text data, a licence or readme, the VENDOR file, the common tool dotfiles, or an image, video, sound or font told by its magic bytes). The agent sends it on in `settle`, to the reviewer in `read-source`, where the add-on is built from it (compiled, copied, or a file of the XPI generated from it), and clears it where it is no code, unused, or only tells a build tool what to do (the build check judges a build that runs any tool besides Node.js, its package manager and the locked dependencies): "Safe" clears it, "Not reviewable" reports it (error, aborts the review late). The agent's `ask` carries a hint on how the release build uses the file, shown to the reviewer. |
@@ -603,7 +604,9 @@ under [Manual checks](#manual-checks)) puts its question to the reviewer, who lo
 live listing page. `missing-atn-theme-description` has no twin: only a listing read can say
 the submission is a theme. `missing-payment-disclosure` splits on its own fact: it runs only
 where the listing records its "requires payment" flag (`when: listing-payment-known`), and its
-twin asks the reviewer everywhere else. The privacy-policy cases are not among these checks: they run in
+twin asks the reviewer everywhere else. `native-messaging` and `suitability-for-listing` (see
+the check table) follow the same pattern: the agent judges them only where a listing was read,
+and their twins ask the reviewer otherwise. The privacy-policy cases are not among these checks: they run in
 every review and go to the reviewer where no listing was read.
 
 | Check id (`check:`) | Settled by the listing | Judged by the agent |
@@ -624,7 +627,8 @@ report's **Standard Manual Review** to-do list, unless the review was aborted. T
 
 | Check id (`check:`) | What the reviewer verifies |
 | --- | --- |
-| `suitability-for-listing` | Whether the add-on targets a limited or non-public audience (better self-hosted than listed). |
+| `suitability-for-listing-manual` | Only where no listing was read. Whether the add-on targets a limited or non-public audience (better self-hosted than listed). |
+| `native-messaging-manual` | Only where no listing was read and the shipped manifest.json declares `nativeMessaging`. Whether the ATN listing page discloses what is exchanged with the native application (No Surprises). |
 | `unacceptable-listing-content-manual` | Only where no listing was read. The ATN listing page - its summary, description and screenshots - for spam, inappropriate or misleading content, and against Mozilla's Acceptable Use Policy. Every fix here is a listing edit, so no new version is needed. |
 | `missing-english-atn-localization-manual` | Only where no listing was read. Whether the ATN listing page also has an English version. |
 | `missing-atn-description-manual` | Only where no listing was read. Whether the ATN listing page explains how to use the add-on and where to find its entry points, with screenshots. |

@@ -11,34 +11,56 @@
       <header class="check-header">
         <h1>
           Check suitability for listing
-          <span class="badge manual">manual</span>
+          <span class="badge error">error</span>
         </h1>
         <div class="check-id">suitability-for-listing</div>
       </header>
 
       <h2>What it detects</h2>
       <p class="lead">
-        This is a human-review item with no automated logic behind it. A
-        reviewer judges who the add-on is actually meant for.
+        Whether the add-on is meant for a limited or non-public audience, so it
+        would be better self-hosted than published in the public ATN catalogue:
+        a tool that works only inside one company or organization, so it does
+        not work for the broader public, or an add-on built for testing or as a
+        demo. Nothing in the package decides that, so every review with a
+        listing raises one case with no location, and never a finding.
       </p>
       <p>
-        Some submissions target a limited or non-public audience - for example
-        an internal tool, a single-organization add-on, or something built only
-        for testing. Such add-ons are usually better self-hosted than published
-        in the public ATN catalogue.
+        The agent judges the case first, from the add-on's code and
+        manifest.json and from the English listing pages saved in the folder its
+        prompt names as <code>LISTING_ROOT</code>. Signs are a host or service
+        reachable only inside one organization that the add-on cannot work
+        without, and a name, description or listing that says it is internal,
+        for one organization's staff, a test or a demo. An add-on that needs an
+        account, a subscription or a sign-up with some service is cleared all
+        the same, because needing an account does not limit who can use it. It
+        puts the case to the reviewer where it cannot judge it with confidence.
+        It runs only where a listing was read. Where none was, its by-hand twin
+        <a href="suitability-for-listing-manual.html"
+          >suitability-for-listing-manual</a
+        >
+        asks the reviewer instead.
       </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["Every review"] --> X{"An aborted review?<br/>(an early or late exit,<br/>e.g. a rejected Experiment)"}
-  X -- yes --> S([skip - an aborted review<br/>asks the reviewer nothing])
-  X -- no --> M(["listed as a to-do for the reviewer<br/>to settle by hand"])
+  A["Every review"] --> W{"A listing read?"}
+  W -- no --> TW([skip - the by-hand twin<br/>suitability-for-listing-manual<br/>asks the reviewer])
+  W -- yes --> C["one case, no location"]
+  C --> L{"The agent judges the code and the listing:<br/>a limited or non-public audience?"}
+  L -- "no, the broader public can use it" --> CL([cleared])
+  L -- "plainly one organization,<br/>a test or a demo" --> R([reported])
+  L -- "a sign, but not sure" --> M([ask: the reviewer<br/>judges the audience])
 
+  classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
+  classDef bad fill:#fbe9e9,stroke:#c53030,color:#742a2a;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
-  class S skip;
+  class CL ok;
+  class TW skip;
+  class R bad;
   class M manual;
         </pre>
       </div>
@@ -51,8 +73,9 @@ flowchart TD
       </div>
 
       <p class="source-note">
-        Source of truth: the manual-checks entry in
-        <code>assets/registry.yaml</code>.
+        Source of truth:
+        <code>src/checks/rules/suitability-for-listing.js</code> and its entry
+        in <code>assets/registry.yaml</code>.
       </p>
     </main>
 

@@ -91,6 +91,7 @@ import {
 import { issueHandbackPrompt } from "./review/issue.js";
 import { isExperiment, parseVersion, strictMaxVersion } from "./lib/util.js";
 import { experimentApiMembers } from "./lib/experiments.js";
+import { declaredPermissions } from "./lib/permissions.js";
 import { experimentVerdict } from "./experiments/verify.js";
 import { debug, progress, report, writeToStdout, FEED } from "./util/log.js";
 import { DEFAULT_CACHE, SOURCES_CACHE } from "./config.js";
@@ -326,6 +327,11 @@ export function selectionOf(opts, ctx, build) {
     listingPaymentKnown: typeof ctx.listing?.requiresPayment === "boolean",
     // The listing says the site showed no icon of its own: there is nothing to imitate.
     listingNoIcon: ctx.listing?.noIcon === true,
+    // The shipped manifest.json declares nativeMessaging: the native messaging question is
+    // raised, by the agent check where a listing was read and by its twin otherwise.
+    nativeMessagingDeclared: ctx.manifest?.json
+      ? declaredPermissions(ctx.manifest.json).named.has("nativeMessaging")
+      : false,
   };
 }
 

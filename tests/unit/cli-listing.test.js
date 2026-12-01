@@ -24,12 +24,23 @@ import {
 /**
  * A submission folder: the clean fixture packed as its .xpi, with the collector's files.
  * @param {object} info  Merged into a complete `listing/info.json` about version 1.0.
+ * @param {object} [manifest]  Merged into the fixture's manifest.json.
  * @returns {string}
  */
-function submission(info) {
+function submission(info, manifest = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wxl-listing-cli-"));
   const zip = new AdmZip();
   zip.addLocalFolder(path.join(ROOT, "tests", "addons", "clean"));
+  const json = JSON.parse(
+    fs.readFileSync(
+      path.join(ROOT, "tests", "addons", "clean", "manifest.json"),
+      "utf8"
+    )
+  );
+  zip.updateFile(
+    "manifest.json",
+    Buffer.from(JSON.stringify({ ...json, ...manifest }, null, 2))
+  );
   zip.writeZip(path.join(dir, "clean-1.0-tb.xpi"));
   const listing = path.join(dir, "listing");
   fs.mkdirSync(path.join(listing, "locales"), { recursive: true });
@@ -114,6 +125,7 @@ const LISTING_TWINS = [
   "missing-payment-disclosure-manual",
   "icon-trademark-imitation-manual",
   "unacceptable-listing-content-manual",
+  "suitability-for-listing-manual",
 ];
 
 /** Whether the review put the manual-checks entry `id` to the reviewer. */
@@ -138,8 +150,24 @@ test("the collector's listing settles a fact and leaves the rest to the agent, n
   ]) {
     assert.ok(cases(id).length > 0, id);
   }
+  // The audience is the agent's to judge too, from the code and the listing, with all three
+  // answers.
+  const suitability = cases("suitability-for-listing");
+  assert.equal(suitability.length, 1);
+  assert.deepEqual(suitability[0].answers.map((a) => a.label).sort(), [
+    "ask",
+    "cleared",
+    "reported",
+  ]);
+  // No case names the listing folder or its files. A case with no location still names the
+  // review's own work folder, as its root, which is no file of the collector's.
+  const listingFolder = path.join(dir, "listing");
   for (const entry of entries) {
-    assert.equal(JSON.stringify(entry).includes(dir), false, entry.ruleId);
+    assert.equal(
+      JSON.stringify(entry).includes(listingFolder),
+      false,
+      entry.ruleId
+    );
   }
   // The prompt that settles them names the listing folder, beside SCHEMA.
   const settle = prompts.find((p) => /Settle each entry yourself/.test(p));
@@ -272,4 +300,36 @@ test("a theme's description is judged by its own check, never for screenshots", 
   const report = fs.readFileSync(path.join(work, "review.md"), "utf8");
   assert.doesNotMatch(report, /should also include screenshots/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// The nativeMessaging question goes to the agent where a listing was read: it judges the
+// listing in the folder its prompt names. Where none was, its manual-checks twin asks the
+// reviewer instead.
+test("the native messaging question goes to the agent with a listing, to the reviewer without", () => {
+  const permissions = [
+    "messagesRead",
+    "accountsRead",
+    "messagesMove",
+    "nativeMessaging",
+  ];
+  for (const [info, listing] of [
+    [{}, true],
+    [{ version: "2.0" }, false],
+  ]) {
+    const dir = submission(info, { permissions });
+    const { entries } = drive(dir);
+    const cases = entries.filter((e) => e.ruleId === "native-messaging");
+    if (listing) {
+      assert.equal(cases.length, 1);
+      assert.deepEqual(cases[0].answers.map((a) => a.label).sort(), [
+        "ask",
+        "cleared",
+        "reported",
+      ]);
+    } else {
+      assert.deepEqual(cases, []);
+    }
+    assert.equal(asked(entries, "native-messaging-manual"), !listing);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

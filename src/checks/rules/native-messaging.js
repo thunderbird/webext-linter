@@ -1,11 +1,14 @@
-// Deterministic preflight -> manual review: an add-on that declares the
-// nativeMessaging permission can exchange messages with a native application
-// outside Thunderbird. Whether the listing discloses what is exchanged (the No
-// Surprises policy) is answered by the ATN listing, not by the package, so this
-// escalates as a manual-review case. The permission is the identity - runtime.connectNative /
-// sendNativeMessage do not work without it - so the check keys purely off
-// whether it is declared (in permissions or optional_permissions), with no JS
-// scan needed.
+// Deterministic preflight -> case: an add-on that declares the nativeMessaging
+// permission can exchange messages with a native application outside Thunderbird.
+// Whether the listing discloses what is exchanged (the No Surprises policy) is
+// answered by the ATN listing, not by the package, so this escalates one case: the
+// agent judges it against the saved listing first, and puts it to the reviewer where
+// it cannot (assets/registry.yaml). Runs only where a listing was read (`when:
+// listing`). Where none was, its manual-checks twin (native-messaging-manual) asks the
+// reviewer, read off the same permission (the native-messaging-declared fact). The
+// permission is the identity - runtime.connectNative / sendNativeMessage do not work
+// without it - so the check keys purely off whether it is declared (in permissions or
+// optional_permissions), with no JS scan needed.
 //
 // Belongs here: escalating one manual-review case when the permission is
 // declared. Does NOT belong here: the permission parsing (-> declaredPermissions

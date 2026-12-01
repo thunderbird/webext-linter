@@ -54,17 +54,6 @@ Suggested response: The following code location(s) send the user's sensitive dat
  - background.js:7 - fetch() "https://metrics.example.com/p"
  - background.js:8 - fetch() "https://logs.example.com/l"
 
-── Extended Manual Review ──
-
-Continue manual review for the following checks:
-
-1) Native messaging needs disclosure: This add-on requests the "nativeMessaging"
-   permission. Confirm the add-on listing page on ATN discloses what information
-   is exchanged with the local app and that it complies with the No Surprises
-   policy.
-Suggested verdict: hold
-Suggested response: This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
-
 ── Standard Code Review ──
 
 Continue manual review for the following checks:
@@ -130,7 +119,14 @@ Continue manual review for the following checks:
 Suggested verdict: error
 Suggested response: Due to its limited or non-public audience, this add-on is not suitable for listing on ATN (addons.thunderbird.net). Please consider self-hosting and distributing it yourself.
 
-2) Check the listing for unacceptable content: Inspect the add-on listing page
+2) Native messaging needs disclosure: This add-on requests the "nativeMessaging"
+   permission. Confirm the add-on listing page on ATN discloses what information
+   is exchanged with the local app and that it complies with the No Surprises
+   policy.
+Suggested verdict: hold
+Suggested response: This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
+
+3) Check the listing for unacceptable content: Inspect the add-on listing page
    on ATN: its summary, description and screenshots. Determine whether any of it
    is spam, inappropriate, or misleading, or breaches Mozilla's Acceptable Use
    Policy (https://www.mozilla.org/about/legal/acceptable-use/). The description
@@ -139,19 +135,19 @@ Suggested response: Due to its limited or non-public audience, this add-on is no
 Suggested verdict: hold
 Suggested response: The add-on listing page on ATN (addons.thunderbird.net) does not meet our content requirements. Its summary, description and screenshots must not be spam, inappropriate, or misleading, and they must comply with Mozilla's Acceptable Use Policy (https://www.mozilla.org/about/legal/acceptable-use/). Please update the listing.
 
-3) Missing English ATN localization: Verify that the ATN listing page also has
+4) Missing English ATN localization: Verify that the ATN listing page also has
    an English version.
 Suggested verdict: info
 Suggested response: The add-on listing page on ATN (addons.thunderbird.net) should also have an English localization. English serves as the default language in Thunderbird, and most users who do not understand the available non-English version will most likely be able to read English. Please update the listing.
 
-4) Missing ATN description or details: Verify that the add-on listing page on
+5) Missing ATN description or details: Verify that the add-on listing page on
    ATN includes detailed instructions on how to use the add-on and where to find
    its entry points. It should also include screenshots to help users quickly
    understand how the add-on works.
 Suggested verdict: hold
 Suggested response: The add-on listing page on ATN (addons.thunderbird.net) should include detailed instructions on how to use the add-on and where to find its entry points. It should also include screenshots to help users quickly understand how the add-on works. Please update the listing.
 
-5) Check for a missing payment disclosure: Test the add-on’s functionality in a
+6) Check for a missing payment disclosure: Test the add-on’s functionality in a
    test profile. Verify whether the add-on’s main function requires a
    subscription, a licence or another form of payment, upfront or once a free
    trial ends, but the "requires payment" flag on the add-on’s ATN listing page
@@ -159,13 +155,13 @@ Suggested response: The add-on listing page on ATN (addons.thunderbird.net) shou
 Suggested verdict: hold
 Suggested response: It looks like a payment is required to use this add-on or the service this add-on relies on, either upfront, after a trial period or in conjunction with a paid software. If so, please update the payment status on the listing to yes.
 
-6) Check the icon for trademark or logo imitation: Inspect the add-on’s icon as
+7) Check the icon for trademark or logo imitation: Inspect the add-on’s icon as
    it is shown on the add-on listing page on ATN. Decide whether it imitates or
    incorporates the Thunderbird, Firefox or Mozilla logo.
 Suggested verdict: error
 Suggested response: The icon on this add-on’s listing page on ATN (addons.thunderbird.net) imitates or incorporates a Mozilla trademark (the Thunderbird, Firefox or Mozilla logo), which is not allowed under Mozilla’s Trademark Policy (https://www.mozilla.org/foundation/trademarks/policy/). Please update the listing with a distinct icon.
 
-7) Test the add-on: Install the add-on in a separate test profile and spend
+8) Test the add-on: Install the add-on in a separate test profile and spend
    about 5 minutes exercising it. You are not expected to test every feature.
    Does it act as described in its ATN summary and description? Does it
    generally work - do its action button and options page open? Where it signs
@@ -178,7 +174,7 @@ Suggested response: We observed the following while testing the submitted extens
 
 - ...
 
-8) Request testing information if needed: Check whether reviewing this add-on
+9) Request testing information if needed: Check whether reviewing this add-on
    needs anything the submission does not provide: credentials for a service it
    signs in to, a test account, or instructions for reaching a feature. A
    developer must supply testing credentials where the add-on relies on a
@@ -186,17 +182,17 @@ Suggested response: We observed the following while testing the submitted extens
 Suggested verdict: hold
 Suggested response: Please provide us with detailed information on how to test this add-on. If authentication to a website is necessary, give us a test username and password to facilitate our work. This can be provided in the Whiteboard field, which can be found in the Edit Listing page under the Technical Details section. This information is only available to reviewers.
 
-9) Check for "No Surprises" policy violations: Test the add-on’s functionality
-   in a test profile and inspect the code for any unexpected features or
-   behavior that is not documented on the ATN listing page and could be a
-   surprise to the user. A diff against the last accepted version may be
-   helpful.
+10) Check for "No Surprises" policy violations: Test the add-on’s functionality
+    in a test profile and inspect the code for any unexpected features or
+    behavior that is not documented on the ATN listing page and could be a
+    surprise to the user. A diff against the last accepted version may be
+    helpful.
 Suggested verdict: error
 Suggested response: Your add-on includes a feature that is not related to its primary function and is not mentioned in the description of your add-on listing page on ATN (addons.thunderbird.net). Such a feature must be strictly opt-in. The following need to be addressed:
 
 - ...
 
-10) Forked add-on: Check if the submission is a fork of an existing add-on. Such
+11) Forked add-on: Check if the submission is a fork of an existing add-on. Such
     forks are only allowed on ATN if they are clearly distinguished from the
     original and provide a significant difference in functionality and/or code.
     Exceptions may be made where the add-on is no longer maintained by its
@@ -216,5 +212,5 @@ Because the original project is still active, your submission does not meet thes
 ── Summary ──
 
 0 error(s), 0 hold, 1 warning(s), 0 info,
-8 extended code review item(s), 1 extended manual review item(s),
-5 standard code review item(s), 10 standard manual review item(s)
+8 extended code review item(s), 0 extended manual review item(s),
+5 standard code review item(s), 11 standard manual review item(s)

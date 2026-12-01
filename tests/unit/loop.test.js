@@ -580,9 +580,9 @@ test("assignRefs numbers each check's items under its registry position", () => 
   const base = REGISTRY.refBase("unknown-api");
   assert.ok(base > 0);
   assert.equal(
-    REGISTRY.refBase("suitability-for-listing"),
+    REGISTRY.refBase("unacceptable-listing-content-manual"),
     REGISTRY.allEntries().findIndex(
-      (e) => e.check === "suitability-for-listing"
+      (e) => e.check === "unacceptable-listing-content-manual"
     ) + 1,
     "manual checks count in the same file order"
   );

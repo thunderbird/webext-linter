@@ -217,6 +217,10 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *  - `listing-no-icon`: the submission folder's listing says the site showed no icon of its
  *    own (`files.icon` "none"), so there is no icon to judge. Only a listing read and saying
  *    so sets it: one not given, or one with an icon or not telling, leaves it false.
+ *  - `native-messaging-declared`: the shipped manifest.json declares the nativeMessaging
+ *    permission, in `permissions` or `optional_permissions`, so the native messaging question
+ *    is raised: to the agent where a listing was read, and by its manual-checks twin
+ *    otherwise.
  *
  *  Never a loop fact or a --llm-skip-* flag: those shape what the loop hands out, and a
  *  check's findings do not depend on them. */
@@ -232,6 +236,7 @@ export const CHECK_FACTS = [
   "listing-theme",
   "listing-payment-known",
   "listing-no-icon",
+  "native-messaging-declared",
 ];
 
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and
