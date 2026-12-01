@@ -6430,16 +6430,28 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
     judged
   );
 
-  // The flag stored as set discloses the payment, and stored as off is the agent's to judge.
-  assert.deepEqual(
-    run(missingPayment, listing({ requiresPayment: true })),
-    none
-  );
-  assert.deepEqual(run(missingPayment, listing()), judged);
-  assert.deepEqual(
-    run(missingPayment, listing({ requiresPayment: null })),
-    judged
-  );
+  // The flag stored as set discloses the payment, and stored as off is the agent's to judge
+  // from the code: the case names the reviewed artifact, so its entry carries that root.
+  const runPayment = (l) => {
+    const out = missingPayment.run(
+      withManifest({
+        artifact: { manifest: manifestOf({}), files: new Map() },
+        listing: l,
+      })
+    );
+    return {
+      findings: out.findings,
+      cases: out.escalations.map((e) => [e.file, e.artifact, e.hint]),
+    };
+  };
+  assert.deepEqual(runPayment(listing({ requiresPayment: true })), none);
+  const judgedCode = {
+    findings: [],
+    cases: [[null, ARTIFACT_XPI, undefined]],
+  };
+  assert.deepEqual(runPayment(listing()), judgedCode);
+  assert.deepEqual(runPayment(listing({ requiresPayment: null })), judgedCode);
+  assert.deepEqual(runPayment(null), judgedCode);
 
   // A listing the site showed to have no icon of its own keeps the check from running
   // (`NOT listing-no-icon`), so the rule raises its one case wherever it runs.
@@ -6450,7 +6462,6 @@ test("the listing checks settle a fact and leave the rest to the agent", () => {
     missingEnglishAtn,
     missingAtnDescription,
     missingAtnThemeDescription,
-    missingPayment,
     iconTrademark,
   ]) {
     assert.deepEqual(run(rule, null), judged);

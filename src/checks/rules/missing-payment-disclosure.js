@@ -3,13 +3,12 @@
 // listing-payment-known`, src/addon/listing.js). Where it does not, its manual-checks twin
 // (missing-payment-disclosure-manual) asks the reviewer, who looks at the live listing. The
 // flag stored as set discloses the payment, so there is no case. Stored as off, the rule
-// raises one case, and the agent judges it from the add-on's code alone. The case carries
-// no hint.
+// raises one case, and the agent judges it from the add-on's code alone. The case names the
+// reviewed artifact, not the listing, so its prompt entry carries that artifact's root: the
+// folder of the code the agent judges. It carries no hint.
 //
 // Belongs here: whether the flag decides it. Does NOT belong here: reading the listing (->
 // src/addon/listing.js), the wording (-> assets/registry.yaml).
-
-import { listingLocus } from "../../lib/listing-cases.js";
 
 /** @typedef {import("../registry.js").RunContext} RunContext */
 
@@ -22,6 +21,6 @@ export default {
     if (ctx.listing?.requiresPayment === true) {
       return { findings: [], escalations: [] };
     }
-    return { findings: [], escalations: [listingLocus()] };
+    return { findings: [], escalations: [ctx.artifact.at()] };
   },
 };

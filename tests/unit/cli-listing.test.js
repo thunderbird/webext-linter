@@ -256,9 +256,14 @@ test("an info.json about another version is not read", () => {
 test("the payment question goes to the agent only where the listing records its flag", () => {
   const off = submission({ requiresPayment: false });
   const offRun = drive(off);
-  assert.ok(
-    offRun.entries.some((e) => e.ruleId === "missing-payment-disclosure")
+  // The agent judges the code, so the case names the reviewed artifact and its entry carries
+  // the root of that code.
+  const payment = offRun.entries.find(
+    (e) => e.ruleId === "missing-payment-disclosure"
   );
+  assert.ok(payment);
+  assert.equal(typeof payment.root, "string");
+  assert.ok(fs.existsSync(payment.root), payment.root);
   assert.equal(
     asked(offRun.entries, "missing-payment-disclosure-manual"),
     false
