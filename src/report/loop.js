@@ -682,7 +682,7 @@ export function loopSlots(review, record, issued, work, registry) {
     // aborted it where something did.
     details:
       (issued.blocks?.details ??
-        reviewDetails(review, record, work, registry)) + waiting,
+        reviewDetails(review, record, work, registry, true)) + waiting,
     tally: issued.blocks?.tally ?? "",
     // The line linking the add-on's review page on ATN, which the close ends on where it is
     // known.
@@ -979,14 +979,22 @@ function renderedOpen(state, registry, phaseName, settled) {
  * @param {object} record
  * @param {string} work
  * @param {import("../checks/registry.js").Registry} registry
+ * @param {boolean} [reviewPage]  Add the row naming the add-on's review page on ATN: only
+ *   the block before the ask section does.
  * @returns {string}
  */
-export function reviewDetails(review, record, work, registry) {
+export function reviewDetails(
+  review,
+  record,
+  work,
+  registry,
+  reviewPage = false
+) {
   // The chat renderer, not the report's: what a phase hands over is read in a client, not
   // in a terminal, so its paths are links rather than an aligned block.
-  return detailLinkLines(detailsMeta(review, record, work, registry)).join(
-    "\n"
-  );
+  return detailLinkLines(detailsMeta(review, record, work, registry), {
+    reviewPage,
+  }).join("\n");
 }
 
 /**

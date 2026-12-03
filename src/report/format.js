@@ -737,10 +737,11 @@ function schemaLine(meta) {
  *
  * XPI_FILE links the submitted .xpi under the name it was submitted by.
  * @param {ReviewMeta} meta
+ * @param {{reviewPage?: boolean}} [options]  `reviewPage` adds the ATN_URL row (detailRows).
  * @returns {string[]}
  */
-export function detailLinkLines(meta) {
-  return [...detailRows(meta), "", schemaLine(meta)];
+export function detailLinkLines(meta, options) {
+  return [...detailRows(meta, options), "", schemaLine(meta)];
 }
 
 /**
@@ -788,9 +789,11 @@ function sourceRows(folders) {
  *   packages by severity and the rescued copy's, the wording of what came of the build, the
  *   copy the agent built in, and the agent's comparison of its output with the submitted
  *   XPI, shown only beside that output.
+ * @param {{reviewPage?: boolean}} [options]  `reviewPage` adds ATN_URL, the add-on's review
+ *   page on ATN, as the last row: only the block before the ask section asks for it.
  * @returns {string[]}
  */
-export function detailRows(meta) {
+export function detailRows(meta, { reviewPage = false } = {}) {
   const counted = ({ moderate, high, critical }) =>
     `${moderate} moderate, ${high} high, ${critical} critical`;
   const rows = [];
@@ -858,6 +861,11 @@ export function detailRows(meta) {
   }
   if (meta.reportFile) {
     rows.push(["REVIEW_REPORT", "review.md", meta.reportFile]);
+  }
+  // Only for the block handed over before the ask section, where the reviewer needs the
+  // add-on's review page on ATN: where a listing was read, last, labelled by its address.
+  if (reviewPage && meta.reviewUrl) {
+    rows.push(["ATN_URL", displayLine(meta.reviewUrl), meta.reviewUrl]);
   }
   return rows.map(([name, text, target]) =>
     text === null

@@ -1983,6 +1983,34 @@ test("detailRows lists every row in its order", () => {
   ]);
 });
 
+// The add-on's review page on ATN is a row of the block before the ask section only: last,
+// labelled by its own address, and only where a listing named one. The other blocks never ask.
+test("ATN_URL is the last row of a block that asks for the review page", () => {
+  const url = "https://addons.thunderbird.net/en-US/reviewers/review/a";
+  const base = {
+    xpiFile: "a.xpi",
+    xpi: "/in/a.xpi",
+    reportFile: "/w/review.md",
+    schemaBranch: "release-mv3",
+    applicationVersion: "155.0",
+    manifestVersion: 3,
+  };
+  assert.equal(
+    detailRows({ ...base, reviewUrl: url }, { reviewPage: true }).at(-1),
+    `* ATN_URL: [${url}](${url})`
+  );
+  const row = (rows) => rows.some((r) => r.includes("ATN_URL"));
+  assert.equal(row(detailRows({ ...base, reviewUrl: url })), false);
+  assert.equal(row(detailRows(base, { reviewPage: true })), false);
+  // The link lines put it before the blank line and the schema line.
+  const lines = detailLinkLines(
+    { ...base, reviewUrl: url },
+    { reviewPage: true }
+  );
+  assert.equal(lines.at(-3), `* ATN_URL: [${url}](${url})`);
+  assert.equal(row(detailLinkLines({ ...base, reviewUrl: url })), false);
+});
+
 // A reviewer's own words are never folded away. The display cap does lose a note past 25
 // locations and that is settled - a submission with 26 cases of one check is not a review
 // anybody finishes - but two places for one host is ordinary, so the same loss here would

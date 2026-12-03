@@ -194,10 +194,19 @@ test("the collector's listing settles a fact and leaves the rest to the agent, n
 
   // The report says where the listing was read from, and reports the fact.
   assert.match(closing, /LISTING_ROOT/);
+  // The block before the ask section names the add-on's review page as its last row, and
+  // the Final Review Details of the close does not.
+  const atnRow =
+    "* ATN_URL: [https://addons.thunderbird.net/en-US/reviewers/review/clean](https://addons.thunderbird.net/en-US/reviewers/review/clean)";
+  assert.ok(
+    prompts.some((p) => p.includes(atnRow)),
+    "a block before the close names the page"
+  );
+  assert.equal(closing.includes(atnRow), false, closing);
   // The close ends on the add-on's review page, where the reviewer goes on.
   assert.match(
     closing,
-    /Continue the review on addons\.thunderbird\.net:\n\s*\[https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\]\(https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\)\n/
+    /Finalize the review on addons\.thunderbird\.net:\n\s*\[https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\]\(https:\/\/addons\.thunderbird\.net\/en-US\/reviewers\/review\/clean\)\n/
   );
   // review.md is the text the developer is sent: the finding, and nothing of what the
   // collector saved.
@@ -247,7 +256,7 @@ test("an info.json about another version is not read", () => {
     assert.doesNotMatch(prompt, /LISTING_ROOT/);
   }
   assert.doesNotMatch(closing, /LISTING_ROOT/);
-  assert.doesNotMatch(closing, /Continue the review on/);
+  assert.doesNotMatch(closing, /Finalize the review on/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

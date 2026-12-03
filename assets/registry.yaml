@@ -3683,7 +3683,7 @@ llm-phases:
   # {{url}} is that page. Laid out as it stands, never wrapped, so the link reaches the
   # reviewer whole.
   review-link: |-
-    Continue the review on addons.thunderbird.net:
+    Finalize the review on addons.thunderbird.net:
     [{{url}}]({{url}})
   # Refused: the agent handed back a file that is not what the pass asked for. The prompt is
   # NOT re-printed - the agent still has it, and re-issuing the same text against the same
