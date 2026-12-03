@@ -76,7 +76,7 @@ Read more: https://webextension-api.thunderbird.net/en/mv3/guides/sourceCodeSubm
    transport.
 Sweep: <work>/sca
 Suggested verdict: warning
-Suggested response: Data is sent over an unencrypted connection. All data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
+Suggested response: Data is sent over an unencrypted connection. All non-local data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
 
 3) Remote data transmission needs a privacy policy: The add-on reaching a
    service the DEVELOPER chose - fixed in the add-on, not entered by the user -

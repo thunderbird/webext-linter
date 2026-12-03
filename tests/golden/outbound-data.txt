@@ -2,7 +2,7 @@
 
 Thank you for your contribution, it will be approved shortly. We kindly ask you to resolve the following issues with your next release:
 
-1) Data is sent over an unencrypted connection. All data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
+1) Data is sent over an unencrypted connection. All non-local data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
  - background.js:4 - cleartext send "http://api.example.com/collect"
 
 You can run an automated review yourself before submitting:
@@ -65,7 +65,7 @@ Continue manual review for the following checks:
    transport.
 Sweep: <work>/xpi/
 Suggested verdict: warning
-Suggested response: Data is sent over an unencrypted connection. All data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
+Suggested response: Data is sent over an unencrypted connection. All non-local data must travel over an encrypted channel - use https:// (or wss:// for sockets), never http://, ws:// or ftp://, and refuse or upgrade such a URL where the user enters one.
 
 2) Remote data transmission needs a privacy policy: The add-on reaching a
    service the DEVELOPER chose - fixed in the add-on, not entered by the user -
