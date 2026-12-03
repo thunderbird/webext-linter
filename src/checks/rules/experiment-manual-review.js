@@ -3,9 +3,9 @@
 // so they need a careful human code review beyond the automated checks. Emits one
 // locus-less manual-review reminder. It raises no finding, and a reported case
 // carries its registry entry's error severity. Its registry `when: custom-experiment`
-// loads it only where an Experiment is not a published draft, which without
-// --allow-experiments never happens (experiment-not-allowed, the first check, aborts the
-// review), so an add-on shipping only drafts gets no ask.
+// loads it only where an Experiment is not a published draft, so an add-on shipping only
+// drafts gets no ask. Without --allow-experiments such an add-on never reaches it, since
+// experiment-not-allowed, the first check, aborts the review.
 //
 // Belongs here: the isExperiment gate and the single escalation. Does NOT belong
 // here: the deterministic->manual routing (registry.js + escalation.js) or the

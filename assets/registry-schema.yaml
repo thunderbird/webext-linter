@@ -125,9 +125,9 @@ shapes:
     needs-other-file-finding:
       kind: gate
       why: >-
-        it keeps this check's finding only where another finding or an open case of the
-        review sits in the same file, since the finding only explains what is found there,
-        and a typo would print it alone
+        it keeps this check's finding only where a finding of a check without this key, or
+        an open case, sits in the same file, since the finding only explains what is found
+        there, and a typo would print it alone
     settle-verbs:
       kind: list
       why: >-

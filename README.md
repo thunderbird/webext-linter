@@ -448,10 +448,10 @@ Most bands are fixed - `error`, `warning`, `info`. Two are decided at run time.
 `hold-or-error` marks a fault the developer cannot fix in code, because the fix is on
 the ATN listing: an undisclosed native app. On its own such a finding puts the review
 **on hold** - its own section, first, under its own preamble - and the run still exits
-`0`, because nothing is wrong with the add-on and a person continues the review. Alongside a real error the submission is rejected anyway, so the
-hold is not the verdict: it becomes one more item on the rejection list. That is settled
-once, before anything reads a severity, so the report, the tally and the JSON always
-agree.
+`0`, because nothing is wrong with the add-on and a person continues the review.
+Alongside a real error the submission is rejected anyway, so the hold is not the verdict:
+it becomes one more item on the rejection list. That is settled once, before anything
+reads a severity, so the report, the tally and the JSON always agree.
 
 Escalations deliberately reach the human report only - the JSON report omits
 `meta.manualReview` and carries just what the tool is certain of, so escalating
@@ -474,7 +474,7 @@ machine.
 | `default-locale-unused` | A `default_locale` manifest.json key that names no packaged `_locales/<lang>/` folder (or no `_locales/` at all) - Thunderbird refuses to load the add-on (error). |
 | `deprecated-api` | Deprecated APIs (member or namespace level). An API newer than the declared range is the `strict-*-version-api` checks. |
 | `eval-call` | An `eval()` call in authored JS outside the WebExtension tree (Experiment/privileged code) - dynamic code execution (error). WebExtension code is exempt: it cannot run eval without a permissive CSP, which `csp-unsafe-eval` flags. |
-| `experiment-manual-review` | An Experiment that is not a published API draft (`when: custom-experiment`) - routed to manual review with a reminder that Experiments have full access to Thunderbird's internals and need a careful human code review. Only reached under `--allow-experiments`. Silent for non-Experiments, for add-ons that ship only published drafts (pristine or modified, which `experiment-modified` reports), and for outright-rejected ones. |
+| `experiment-manual-review` | An Experiment that is not a published API draft (`when: custom-experiment`) - routed to manual review with a reminder that Experiments have full access to Thunderbird's internals and need a careful human code review. Only reached under `--allow-experiments`. Silent for non-Experiments, for add-ons that ship only published drafts (a modified one is reported by `experiment-modified`), and for outright-rejected ones. |
 | `experiment-missing-strict-max-version` | A reviewed Experiment (allowed by `--allow-experiments`, or a recognised upstream draft) that sets no `strict_max_version` (error). Never reached for one `experiment-not-allowed` rejects, which aborts the review. |
 | `experiment-schema-invalid` | A packaged Experiment schema file Thunderbird cannot read (not UTF-8 or UTF-16 text, or not JSON with only `//` comments) - Thunderbird refuses to install the add-on (error). A declared schema that is not packaged is `bundled-files`'. |
 | `experiment-modified` | A bundled Experiment that is a recognised published Thunderbird API draft but a modified or outdated copy (error) - the submission stays on the normal review path but is rejected until the unmodified latest upstream copy is bundled. |

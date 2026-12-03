@@ -67,8 +67,9 @@ export function askedByPerson(registry) {
  * Settle the review: on a copy, apply the verdicts (applyVerdicts), word each finding from the
  * registry (renderFindings), drop a notice alone in its file (dropUnpairedNotices), decide
  * every provisional hold (resolveHolds), and work out the abort reasons, after the holds,
- * which they read. Each finding is worded before the verdicts too, so the audit line of a verdict names its finding as the report shows it. Decides
- * nothing about what is settled: each caller does that on the value returned.
+ * which they read. Each finding is worded before the verdicts too, so the audit line of a
+ * verdict names its finding as the report shows it. Decides nothing about what is settled:
+ * each caller does that on the value returned.
  * @param {StoredReview} review  As the checks produced it, never changed here.
  * @param {Record<string, string>} verdicts  An item's reference to its answer, none in a
  *   plain review or a first run.

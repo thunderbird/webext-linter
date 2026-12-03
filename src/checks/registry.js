@@ -543,9 +543,9 @@ export class Registry {
   }
 
   /**
-   * Whether this check's finding is kept only beside another item of the review in the
-   * same file (`needs-other-file-finding`), read when the review is settled
-   * (src/report/finding.js dropUnpairedNotices).
+   * Whether this check's finding is kept only where a finding of a check without this key,
+   * or an open case, sits in the same file (`needs-other-file-finding`), read when the
+   * review is settled (src/report/finding.js dropUnpairedNotices).
    * @param {string} ruleId
    * @returns {boolean}
    */
@@ -2202,8 +2202,9 @@ function assertRegistry(registry, at, { partial = false } = {}) {
 
 /**
  * Assert every `needs-other-file-finding`: the check reports at a fixed band (error,
- * warning or info). A band decided at run time (`auto`, `hold-or-error`) or none at all
- * would make what the settled review drops depend on more than the file.
+ * warning or info). A band decided at run time (`auto`, `hold-or-error`), or none, could
+ * make the dropped finding one that decides the verdict, and it would disappear without a
+ * trace.
  * @param {Registry} registry @param {string} at
  * @returns {void}
  */
