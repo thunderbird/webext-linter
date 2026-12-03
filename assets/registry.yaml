@@ -1715,7 +1715,8 @@ deterministic-phase:
 # filled in, but code the build adds or changes otherwise, or a code file the build writes
 # itself, is reported. manifest.json counts as code here, since what it declares is what the
 # add-on may do. A bundler choosing which file to include, compiling, transpiling, bundling,
-# minifying and writing a file that is not code are no change.
+# minifying and writing a file that is not code are no change. The agent clears only what is
+# no change and puts every other case to the reviewer.
 - title: Build modifies code
   severity: error
   check: build-modifies-code
@@ -1731,16 +1732,16 @@ deterministic-phase:
     what the change does or why it was made, because no such change is allowed
     whatever its purpose.
   input: sca
-  settle-verbs: [reported, cleared]
+  settle-verbs: [cleared, ask]
   instructions-for-llm: |-
     The location below was returned as a build step that changes a file on its
-    way into the add-on. Report it if it changes a third-party file in any way,
-    comments included, if it adds or changes code in one of the add-on's own
-    files other than filling in a placeholder, or if it writes a code file
-    itself. manifest.json counts as code here. Clear it if it only removes the
-    add-on's own code, fills in a placeholder in it, adds a comment to it,
-    chooses which file to include, writes a file that is not code, or compiles,
-    transpiles, bundles or minifies.
+    way into the add-on. Answer "cleared" if it only removes the add-on's own
+    code, fills in a placeholder in it, adds a comment to it, chooses which file
+    to include, writes a file that is not code, or compiles, transpiles, bundles
+    or minifies. Answer "ask" if it changes a third-party file in any way,
+    comments included, adds or changes code in one of the add-on's own files
+    other than filling in a placeholder, or writes a code file itself, because
+    only the reviewer reports a build change. manifest.json counts as code here.
   instructions-for-human: |-
     The location below was returned as a build step that changes a file on its
     way into the add-on. Report it if it changes a third-party file in any way,
