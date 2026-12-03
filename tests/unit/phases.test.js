@@ -18,6 +18,7 @@ import {
   assertAskedIn,
   assertSentOnTo,
   assertAskHint,
+  assertNeedsOtherFileFinding,
   assertPhases,
   assertEntries,
   assertRequiredSections,
@@ -989,6 +990,31 @@ test("ask-hint needs an ask in settle and instructions that say what the hint ho
     const wrong = fresh();
     mutate(wrong);
     assert.throws(() => assertAskHint(wrong, "t.yaml"), refusal);
+  }
+});
+
+// `needs-other-file-finding` drops a finding that stands alone in its file, so it is allowed
+// only on a fixed band: a band decided at run time, or none, would make the drop depend on
+// more than the file. The schema holds it to a gate: true, or left out.
+test("needs-other-file-finding is a gate on a fixed band", () => {
+  const notice = (r) =>
+    r.doc["deterministic-phase"].find((e) => e.check === "untrusted-library");
+  assertNeedsOtherFileFinding(fresh(), "t.yaml");
+  for (const band of ["auto", "hold-or-error", "none"]) {
+    const wrong = fresh();
+    notice(wrong).severity = band;
+    assert.throws(
+      () => assertNeedsOtherFileFinding(wrong, "t.yaml"),
+      /sets `needs-other-file-finding` on severity .* which is not a fixed band/
+    );
+  }
+  for (const value of [false, "yes"]) {
+    const wrong = fresh();
+    notice(wrong)["needs-other-file-finding"] = value;
+    assert.throws(
+      () => assertEntries(wrong, "t.yaml"),
+      /needs-other-file-finding/
+    );
   }
 });
 

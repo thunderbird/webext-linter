@@ -200,6 +200,35 @@ export function resolveHolds(findings) {
   }
 }
 
+/**
+ * Drop each finding of a `needs-other-file-finding` check that stands alone in its file:
+ * kept only where a finding of a check without the key, or a case still open, sits in the
+ * same file of the same artifact. Such a finding only explains what is found there (the
+ * untrusted-library notice), so on its own it tells the developer nothing. Run when the
+ * review is settled, after the verdicts, so a withdrawn finding no longer counts and a
+ * reported case does. Mutates in place, like resolveHolds.
+ * @param {Finding[]} findings
+ * @param {{file?: ?string, artifact?: ?string}[]} manual  The to-dos still open.
+ * @param {{needsOtherFileFinding: (ruleId: string) => boolean}} registry
+ * @returns {void}
+ */
+export function dropUnpairedNotices(findings, manual, registry) {
+  const where = (x) => JSON.stringify([x.artifact ?? null, x.file]);
+  // Only a finding of a check WITHOUT the key pairs a notice, so two notices in one file
+  // never keep each other: each waits for something actually found there.
+  const paired = (f) =>
+    findings.some(
+      (o) =>
+        !registry.needsOtherFileFinding(o.ruleId) &&
+        o.file &&
+        where(o) === where(f)
+    ) || manual.some((m) => m.file && where(m) === where(f));
+  const kept = findings.filter(
+    (f) => !registry.needsOtherFileFinding(f.ruleId) || paired(f)
+  );
+  findings.splice(0, findings.length, ...kept);
+}
+
 /** The keys verdictKey can return - the vocabulary `verdict-intros` must author one
  *  preamble for. Named so the registry can assert that map against it rather than against
  *  a second list of the same four words. */

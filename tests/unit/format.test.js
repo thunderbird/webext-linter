@@ -31,6 +31,7 @@ import {
 } from "../../src/checks/registry.js";
 import { MAX_HINT, PROMPT_SKIPS, resultShape } from "../../src/config.js";
 import {
+  dropUnpairedNotices,
   resolveHolds,
   hasErrors,
   SEVERITY,
@@ -1366,6 +1367,73 @@ test("a hold beside an error becomes an error, everywhere at once", () => {
   assert.ok(!out.includes("To continue the review")); // no hold heading
   assert.match(out, /2 error\(s\), 0 hold/); // counted where they are printed
   assert.equal(JSON.parse(formatJson(review)).summary.hold, 0);
+});
+
+// ---- a notice kept only beside a finding in its file ----
+// The untrusted-library notice explains why a finding is reported against library code, so
+// it is kept only where another check's finding, or a case still open, sits in its file of
+// the same artifact. Alone it would be the developer's only item, saying nothing.
+test("an untrusted-library notice is kept only beside an item in its file", () => {
+  const registry = loadRegistry();
+  const notice = (artifact = "XPI") => ({
+    ruleId: "untrusted-library",
+    severity: "info",
+    file: "lib/x.js",
+    artifact,
+  });
+  const at = (ruleId, file, artifact = "XPI") => ({ ruleId, file, artifact });
+  const kept = (findings, manual = []) => {
+    dropUnpairedNotices(findings, manual, registry);
+    return findings.map((f) => `${f.ruleId}@${f.artifact}:${f.file}`);
+  };
+  // Alone: dropped.
+  assert.deepEqual(kept([notice()]), []);
+  // Another check's finding in its file: kept.
+  assert.deepEqual(kept([notice(), at("unsafe-html", "lib/x.js")]), [
+    "untrusted-library@XPI:lib/x.js",
+    "unsafe-html@XPI:lib/x.js",
+  ]);
+  // A finding only in another file: dropped, the other finding stays.
+  assert.deepEqual(kept([notice(), at("unsafe-html", "main.js")]), [
+    "unsafe-html@XPI:main.js",
+  ]);
+  // The same path in the other artifact: dropped.
+  assert.deepEqual(kept([notice(), at("unsafe-html", "lib/x.js", "SCA")]), [
+    "unsafe-html@SCA:lib/x.js",
+  ]);
+  // A case still open in its file: kept.
+  assert.deepEqual(kept([notice()], [at("remote-eval", "lib/x.js")]), [
+    "untrusted-library@XPI:lib/x.js",
+  ]);
+  // Another notice of the same check in the same file does not pair it.
+  assert.deepEqual(kept([notice(), notice()]), []);
+});
+
+// Two checks that both need another finding in their file never keep each other: each waits
+// for a finding of a check without the key, or an open case.
+test("two notice checks in one file wait for a third finding", () => {
+  const registry = loadRegistry();
+  // A second check carrying the key, for the length of the test.
+  registry.doc["deterministic-phase"].find((e) => e.check === "code-sanity")[
+    "needs-other-file-finding"
+  ] = true;
+  const at = (ruleId) => ({ ruleId, file: "lib/x.js", artifact: "XPI" });
+  const kept = (findings, manual = []) => {
+    dropUnpairedNotices(findings, manual, registry);
+    return findings.map((f) => f.ruleId);
+  };
+  // The two notices alone: both dropped.
+  assert.deepEqual(kept([at("untrusted-library"), at("code-sanity")]), []);
+  // With a finding of a check without the key: both kept.
+  assert.deepEqual(
+    kept([at("untrusted-library"), at("code-sanity"), at("unsafe-html")]),
+    ["untrusted-library", "code-sanity", "unsafe-html"]
+  );
+  // With an open case instead: both kept.
+  assert.deepEqual(
+    kept([at("untrusted-library"), at("code-sanity")], [at("remote-eval")]),
+    ["untrusted-library", "code-sanity"]
+  );
 });
 
 // The answers a question offers are authored once and asked of every reviewer, so a run

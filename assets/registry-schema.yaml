@@ -122,6 +122,12 @@ shapes:
       why: >-
         it asks for one line per subject instead of one per finding, and a typo would
         otherwise read as the default
+    needs-other-file-finding:
+      kind: gate
+      why: >-
+        it keeps this check's finding only where another finding or an open case of the
+        review sits in the same file, since the finding only explains what is found there,
+        and a typo would print it alone
     settle-verbs:
       kind: list
       why: >-

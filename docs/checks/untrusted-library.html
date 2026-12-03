@@ -30,7 +30,9 @@
         because it is readable, it is put back into the ordinary review: the
         standard source-level checks scan it exactly like the developer's own
         code, so a finding may be raised against library code. This notice
-        explains why a file that looks like a library is being reviewed.
+        explains why a file that looks like a library is being reviewed, so it
+        is kept only where another check's finding, or a case still open, sits
+        in that file. A library file with nothing found in it gets no notice.
       </p>
 
       <h2>Decision flow</h2>
@@ -43,7 +45,9 @@ flowchart TD
   P -- yes --> S([skip - trusted library,<br/>exempt from review])
   P -- no --> R{"Is the file readable<br/>(not minified or obfuscated)?"}
   R -- no --> OK([no finding here -<br/>handled by untrusted-minified-library])
-  R -- yes --> INFO([INFO: reviewed as authored code,<br/>standard checks apply])
+  R -- yes --> F{"Does another check's finding,<br/>or an open case, sit in this file?"}
+  F -- no --> N([no notice - nothing to explain])
+  F -- yes --> INFO([INFO: reviewed as authored code,<br/>standard checks apply])
 
   classDef info fill:#e6f1f1,stroke:#2c7a7b,color:#1d4d4d;
   classDef ok fill:#e9f5ee,stroke:#2c7a7b,color:#1d4d4d;
@@ -51,6 +55,7 @@ flowchart TD
   class INFO info;
   class OK ok;
   class S skip;
+  class N skip;
         </pre>
       </div>
 
@@ -67,7 +72,8 @@ flowchart TD
 
       <p class="source-note">
         Source of truth: <code>src/checks/rules/untrusted-library.js</code>,
-        <code>src/lib/bundled.js</code>, and its entry in
+        <code>src/lib/bundled.js</code>, <code>dropUnpairedNotices</code> in
+        <code>src/report/finding.js</code>, and its entry in
         <code>assets/registry.yaml</code>.
       </p>
     </main>

@@ -3439,6 +3439,8 @@ test("settle words a per-mode response from the review's mode", () => {
     (e) => e.check === "untrusted-library"
   );
   delete entry.response;
+  // The finding stands alone in its file here, which is not what this test is about.
+  delete entry["needs-other-file-finding"];
   entry["response-for-xpi"] = "worded for an XPI review";
   entry["response-for-sca"] = "worded for a source code review";
   const worded = (sca) => {

@@ -1059,10 +1059,12 @@ deterministic-phase:
 
 # Notes a bundled file the tool could not confirm as a known dependency (the same
 # four routes as above) and which IS readable - so it is reviewed as the developer's
-# own code rather than trusted as a known dependency.
+# own code rather than trusted as a known dependency. The notice only explains what is found
+# in that file, so it is kept only where another finding or an open case sits there.
 - title: Library reviewed as authored code
   severity: info
   check: untrusted-library
+  needs-other-file-finding: true
   # The library's popularity and its host's trust are facts from outside the package the
   # agent cannot repeat, so the finding stands as reported.
   llm-verification: false
