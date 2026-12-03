@@ -70,7 +70,7 @@
     "prettier": "^3.9.4"
   },
   "engines": {
-    "node": ">=24.11.0"
+    "node": ">=24.15.0"
   },
   "publishConfig": {
     "access": "public"

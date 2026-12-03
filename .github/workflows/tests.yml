@@ -1,7 +1,7 @@
 name: Tests
 
 # Runs the checks and the test suite on every push to main and every pull request, on
-# the lowest Node the package promises (engines: >=24.11.0) and on the one it is
+# the lowest Node the package promises (engines: >=24.15.0) and on the one it is
 # developed on. The tests run offline (tests/offline.js), so npm ci is all they need.
 # A release is created only on a commit this workflow passed.
 
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["24.11.0", "26"]
+        node-version: ["24.15.0", "26"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

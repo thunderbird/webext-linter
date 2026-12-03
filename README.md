@@ -662,7 +662,7 @@ webext-linter ./built.xpi --sca-extracted ./source
 
 ## Contributing
 
-Requires Node `>=24.11.0` and `npm install` once. Before sending a change, run:
+Requires Node `>=24.15.0` and `npm install` once. Before sending a change, run:
 
 ```sh
 npm run lint          # ESLint over src/ and the root entry files
