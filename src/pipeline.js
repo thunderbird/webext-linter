@@ -304,46 +304,61 @@ export async function runPipeline(opts) {
  * reviewer's build decision in the build check, and what came of the agent's build there,
  * which together decide which of the build checks asks about the build (build-review,
  * build-reproduces-xpi, build-not-reproduced-confirm, build-unsafe), or that none asks: an
- * agent's build the linter compared as `match` answers the question itself.
+ * agent's build the linter compared as `match` answers the question itself. `facts` holds
+ * the value of every check fact (CHECK_FACTS, src/checks/registry-vocabulary.js), keyed by
+ * the fact's own name, which checkFacts turns into the set a `when:` reads.
  * @param {PipelineOpts} opts
  * @param {ReviewContext} ctx
  * @param {?object} build  The build results of a build check done in the folder, or null.
- * @returns {object}
+ * @returns {{only?: string[], skip?: string[], facts: Record<string, boolean>}}
  */
 export function selectionOf(opts, ctx, build) {
   return {
     only: opts.checksOnly,
     skip: opts.checksSkip,
-    eslint: opts.eslint,
-    sca: ctx.mode.sca,
-    buildJudged: typeof build?.safe === "boolean",
-    buildSafe: build?.safe === true,
+    facts: factValues(opts, ctx, build),
+  };
+}
+
+/**
+ * The value of every check fact in this run, keyed by its name.
+ * @param {PipelineOpts} opts
+ * @param {ReviewContext} ctx
+ * @param {?object} build
+ * @returns {Record<string, boolean>}
+ */
+function factValues(opts, ctx, build) {
+  return {
+    eslint: opts.eslint === true,
+    sca: ctx.mode.sca === true,
+    "build-judged": typeof build?.safe === "boolean",
+    "build-safe": build?.safe === true,
     // Any result the build check recorded of the agent's build, a failed rescue's included:
     // exactly where the review loop's build result is not `self-build` (src/report/loop.js
     // buildResultFact), so the build question and its answers name the same build.
-    buildAttempted: Object.values(BUILD_RESULT).includes(build?.result),
-    buildReproduced:
+    "build-attempted": Object.values(BUILD_RESULT).includes(build?.result),
+    "build-reproduced":
       build?.result === BUILD_RESULT.built && build?.match === "match",
     // The reviewer skipped the build of a vulnerable lock: nobody built it, so no build
     // question is raised, and the vulnerabilities end the review.
-    vulnerableBuildSkipped: build?.vulnerableBuildSkipped === true,
+    "vulnerable-build-skipped": build?.vulnerableBuildSkipped === true,
     // A listing was read: the listing checks the agent settles run, and their by-hand
     // manual-checks twins do not.
     listing: Boolean(ctx.listing),
     // The listing says the submission is a theme: only a listing read and saying so.
-    listingTheme: ctx.listing?.theme === true,
+    "listing-theme": ctx.listing?.theme === true,
     // The listing stores its "requires payment" flag, true or false: only then can the agent
     // act on the payment question, and otherwise its manual-checks twin asks the reviewer.
-    listingPaymentKnown: typeof ctx.listing?.requiresPayment === "boolean",
+    "listing-payment-known": typeof ctx.listing?.requiresPayment === "boolean",
     // The listing says the site showed no icon of its own: there is nothing to imitate.
-    listingNoIcon: ctx.listing?.noIcon === true,
+    "listing-no-icon": ctx.listing?.noIcon === true,
     // The shipped manifest.json declares nativeMessaging: the native messaging question is
     // raised, by the agent check where a listing was read and by its twin otherwise.
-    nativeMessagingDeclared: ctx.manifest?.json
+    "native-messaging-declared": ctx.manifest?.json
       ? declaredPermissions(ctx.manifest.json).named.has("nativeMessaging")
       : false,
     // An Experiment that is not a published API draft: only then does a person read its code.
-    customExperiment: (ctx.verification?.groups ?? []).some(
+    "custom-experiment": (ctx.verification?.groups ?? []).some(
       (g) => g.status === "unsupported"
     ),
   };
@@ -389,9 +404,12 @@ export async function reviewLoadedSubmission({
     given.submission?.listing ?? null
   );
   const { registry } = ctx;
+  // The run's check facts, built once: the checks and the manual-checks entries read the same.
+  const { only, skip, facts: values } = selectionOf(opts, ctx, build);
+  const facts = checkFacts(values);
   const early = await runChecks(
     registry,
-    { ...selectionOf(opts, ctx, build), earlyExit: true },
+    { only, skip, facts, earlyExit: true },
     ctx.siblings
   );
   const earlyIds = early.checksRun.map((c) => c.id);
@@ -408,13 +426,7 @@ export async function reviewLoadedSubmission({
       : {}),
   });
   if (!passed) {
-    const review = reviewOf(
-      ctx,
-      early,
-      earlyIds,
-      opts,
-      checkFacts(selectionOf(opts, ctx, build))
-    );
+    const review = reviewOf(ctx, early, earlyIds, opts, facts);
     if (!llm) {
       return reportReview(
         settleReview(review, {}, registry),
@@ -484,23 +496,20 @@ export async function runTheNormalChecks(
       : await forkCandidatesOf(opts, ctx.siblings.xpi);
   withForkCandidates(ctx, forkCandidates);
   const record = addToRecord(opts.workFolder, given, { forkCandidates });
+  // The run's check facts, built once: the checks and the manual-checks entries read the same.
+  const {
+    only,
+    skip,
+    facts: values,
+  } = selectionOf(opts, ctx, record.build ?? null);
+  const facts = checkFacts(values);
   const normal = await runChecks(
     registry,
-    {
-      ...selectionOf(opts, ctx, record.build ?? null),
-      earlyExit: false,
-      activity,
-    },
+    { only, skip, facts, earlyExit: false, activity },
     ctx.siblings
   );
   const ranIds = [...earlyIds, ...normal.checksRun.map((c) => c.id)];
-  const review = reviewOf(
-    ctx,
-    normal,
-    ranIds,
-    opts,
-    checkFacts(selectionOf(opts, ctx, record.build ?? null))
-  );
+  const review = reviewOf(ctx, normal, ranIds, opts, facts);
   if (!llm) {
     return reportReview(
       settleReview(review, {}, registry),

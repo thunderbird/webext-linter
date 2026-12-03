@@ -2609,62 +2609,14 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  * @param {object} [opts]
  * @param {string[]} [opts.only]  If set, only these ids load.
  * @param {string[]} [opts.skip]  These ids are excluded.
- * @param {boolean} [opts.eslint]  The `--eslint` flag, the `eslint` fact of a check's `when:`.
- * @param {boolean} [opts.sca]  A source code review, the `sca` fact of a check's `when:`.
- * @param {boolean} [opts.buildJudged]  The reviewer decided about the build in the
- *   build check, the `build-judged` fact.
- * @param {boolean} [opts.buildSafe]  That decision held it safe, the `build-safe` fact.
- * @param {boolean} [opts.buildAttempted]  The build check recorded a result of the agent's
- *   build, the `build-attempted` fact.
- * @param {boolean} [opts.buildReproduced]  The agent built it and the linter's comparison
- *   with the submitted XPI matched, the `build-reproduced` fact.
- * @param {boolean} [opts.vulnerableBuildSkipped]  The reviewer skipped the build of a vulnerable
- *   lock, the `vulnerable-build-skipped` fact.
- * @param {boolean} [opts.listing]  The submission folder's listing was read, the `listing`
- *   fact.
- * @param {boolean} [opts.listingTheme]  The listing says the submission is a theme, the
- *   `listing-theme` fact.
- * @param {boolean} [opts.listingPaymentKnown]  The listing stores its "requires payment" flag,
- *   true or false, the `listing-payment-known` fact.
- * @param {boolean} [opts.listingNoIcon]  The listing says the site showed no icon of its own,
- *   the `listing-no-icon` fact.
- * @param {boolean} [opts.customExperiment]  The add-on ships an Experiment that is not a
- *   published API draft, the `custom-experiment` fact.
+ * @param {Set<string>} [opts.facts]  The run's check facts (checkFacts), which a check's
+ *   `when:` reads. Left out, none holds.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
  */
 export async function loadChecks(
   registry,
-  {
-    only,
-    skip,
-    eslint,
-    sca,
-    buildJudged,
-    buildSafe,
-    buildAttempted,
-    buildReproduced,
-    vulnerableBuildSkipped,
-    listing,
-    listingTheme,
-    listingPaymentKnown,
-    listingNoIcon,
-    customExperiment,
-  } = {}
+  { only, skip, facts = checkFacts() } = {}
 ) {
-  const facts = checkFacts({
-    sca,
-    eslint,
-    buildJudged,
-    buildSafe,
-    buildAttempted,
-    buildReproduced,
-    vulnerableBuildSkipped,
-    listing,
-    listingTheme,
-    listingPaymentKnown,
-    listingNoIcon,
-    customExperiment,
-  });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
   for (const entry of registry.checkEntries()) {
     const id = stem(entry.check);
@@ -2803,46 +2755,23 @@ export function conditionEligible(entry, facts) {
 }
 
 /**
- * The facts a check's condition reads in a run: each of CHECK_FACTS that holds.
- * @param {{sca?: boolean, eslint?: boolean, buildJudged?: boolean, buildSafe?: boolean,
- *   buildAttempted?: boolean, buildReproduced?: boolean,
- *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean,
- *   listingPaymentKnown?: boolean, listingNoIcon?: boolean,
- *   nativeMessagingDeclared?: boolean, customExperiment?: boolean}} run
+ * The facts a check's condition reads in a run: each of CHECK_FACTS whose value is true.
+ * The values are keyed by the fact's own name, as selectionOf (src/pipeline.js) gives them,
+ * so CHECK_FACTS is the one list of names. A name it does not hold throws, so a misspelt
+ * fact fails loudly rather than reading false.
+ * @param {Record<string, boolean>} [values]
  * @returns {Set<string>}
  */
-export function checkFacts({
-  sca,
-  eslint,
-  buildJudged,
-  buildSafe,
-  buildAttempted,
-  buildReproduced,
-  vulnerableBuildSkipped,
-  listing,
-  listingTheme,
-  listingPaymentKnown,
-  listingNoIcon,
-  nativeMessagingDeclared,
-  customExperiment,
-} = {}) {
-  return new Set(
-    [
-      sca ? "sca" : null,
-      eslint ? "eslint" : null,
-      buildJudged ? "build-judged" : null,
-      buildSafe ? "build-safe" : null,
-      buildAttempted ? "build-attempted" : null,
-      buildReproduced ? "build-reproduced" : null,
-      vulnerableBuildSkipped ? "vulnerable-build-skipped" : null,
-      listing ? "listing" : null,
-      listingTheme ? "listing-theme" : null,
-      listingPaymentKnown ? "listing-payment-known" : null,
-      listingNoIcon ? "listing-no-icon" : null,
-      nativeMessagingDeclared ? "native-messaging-declared" : null,
-      customExperiment ? "custom-experiment" : null,
-    ].filter(Boolean)
+export function checkFacts(values = {}) {
+  const unknown = Object.keys(values).filter(
+    (name) => !CHECK_FACTS.includes(name)
   );
+  if (unknown.length > 0) {
+    throw new Error(
+      `checkFacts: ${unknown.join(", ")} is not a check fact (CHECK_FACTS)`
+    );
+  }
+  return new Set(CHECK_FACTS.filter((name) => values[name] === true));
 }
 
 /**
@@ -2953,9 +2882,9 @@ export function ctxForRule(registry, ruleId, siblings) {
  * early-exit run counts every check of both, and hands back the count (`activity`) for the
  * run after it to go on with. A run handed no count counts its own checks alone.
  * @param {Registry} registry
- * @param {{only?: string[], skip?: string[], eslint?: boolean, earlyExit: boolean,
+ * @param {{only?: string[], skip?: string[], facts?: Set<string>, earlyExit: boolean,
  *   activity?: {done: number, total: number}}} opts
- *   `only`/`skip`/`eslint` thread to loadChecks (the `--eslint` opt-in gates code-sanity).
+ *   `only`/`skip`/`facts` thread to loadChecks (the `eslint` fact gates code-sanity).
  * @param {Record<string, RunContext>} siblings  The artifact contexts, keyed by the `input`
  *   that routes to each: `source` = the review target (readable source in SCA, the XPI in an
  *   XPI review), `xpi` = the shipped XPI, `sca` = the source archive. Consumed via routeCtx

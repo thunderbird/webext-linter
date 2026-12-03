@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 
 import { SECTIONS } from "../../src/checks/registry-schema.js";
 import { selectionOf } from "../../src/pipeline.js";
+import { CHECK_FACTS } from "../../src/checks/registry-vocabulary.js";
 import { buildResultFact } from "../../src/report/loop.js";
 import { valuesOf } from "../../src/report/phases.js";
 import { ERROR_CLASS } from "../../src/lib/enum.js";
@@ -141,18 +142,20 @@ async function everyCheck(registry, opts = {}) {
   const loaded = new Map();
   for (const decision of [
     {},
-    { buildJudged: true, buildSafe: true },
-    { buildJudged: true, buildSafe: true, buildAttempted: true },
-    { buildJudged: true, buildSafe: false },
+    { "build-judged": true, "build-safe": true },
+    { "build-judged": true, "build-safe": true, "build-attempted": true },
+    { "build-judged": true, "build-safe": false },
     // A listing read, which the listing checks need, and one that says the submission is a
     // theme, which its own description check reads.
-    { listing: true, listingPaymentKnown: true },
-    { listing: true, listingTheme: true },
+    { listing: true, "listing-payment-known": true },
+    { listing: true, "listing-theme": true },
     // An Experiment that is not a published draft, the only one a person reads by hand.
-    { customExperiment: true },
+    { "custom-experiment": true },
   ]) {
     for (const c of allChecks(
-      await loadChecks(registry, { ...opts, ...decision })
+      await loadChecks(registry, {
+        facts: checkFacts({ ...opts, ...decision }),
+      })
     )) {
       loaded.set(c.id, c);
     }
@@ -871,7 +874,9 @@ test("code-sanity is gated by the --eslint flag", async () => {
     off.some((c) => c.id === "code-sanity"),
     false
   );
-  const on = allChecks(await loadChecks(loadRegistry(), { eslint: true }));
+  const on = allChecks(
+    await loadChecks(loadRegistry(), { facts: checkFacts({ eslint: true }) })
+  );
   assert.equal(
     on.some((c) => c.id === "code-sanity"),
     true
@@ -965,7 +970,7 @@ test("where a check runs: the route says it, or the condition says what a route 
           (id) =>
             conditionEligible(
               by(id),
-              checkFacts({ sca, listing: true, listingTheme })
+              checkFacts({ sca, listing: true, "listing-theme": listingTheme })
             )
         ),
         [
@@ -984,7 +989,7 @@ test("where a check runs: the route says it, or the condition says what a route 
       assert.equal(
         conditionEligible(
           by("experiment-manual-review"),
-          checkFacts({ sca, customExperiment })
+          checkFacts({ sca, "custom-experiment": customExperiment })
         ),
         customExperiment,
         `custom ${customExperiment}, sca ${sca}`
@@ -1015,7 +1020,11 @@ test("where a check runs: the route says it, or the condition says what a route 
       // The payment question splits on whether the listing records its flag: the agent acts
       // on a recorded one, and the twin asks the reviewer about any other, exactly then.
       for (const listingPaymentKnown of listing ? [false, true] : [false]) {
-        const paymentFacts = checkFacts({ sca, listing, listingPaymentKnown });
+        const paymentFacts = checkFacts({
+          sca,
+          listing,
+          "listing-payment-known": listingPaymentKnown,
+        });
         assert.equal(
           conditionEligible(by("missing-payment-disclosure"), paymentFacts),
           listingPaymentKnown
@@ -1030,7 +1039,11 @@ test("where a check runs: the route says it, or the condition says what a route 
       // The native messaging question is raised only where the permission is declared: by
       // the agent where a listing was read, and by the twin otherwise, exactly then.
       for (const nativeMessagingDeclared of [false, true]) {
-        const nmFacts = checkFacts({ sca, listing, nativeMessagingDeclared });
+        const nmFacts = checkFacts({
+          sca,
+          listing,
+          "native-messaging-declared": nativeMessagingDeclared,
+        });
         assert.equal(
           conditionEligible(by("native-messaging"), nmFacts),
           listing
@@ -1058,7 +1071,7 @@ test("where a check runs: the route says it, or the condition says what a route 
       // A listing the site showed to have no icon of its own has nothing to imitate: neither
       // the agent nor the reviewer is asked about the icon.
       if (listing) {
-        const noIcon = checkFacts({ sca, listing, listingNoIcon: true });
+        const noIcon = checkFacts({ sca, listing, "listing-no-icon": true });
         assert.equal(
           conditionEligible(by("icon-trademark-imitation"), noIcon),
           false
@@ -1088,25 +1101,29 @@ test("where a check runs: the route says it, or the condition says what a route 
     "build-not-reproduced-confirm",
     "build-unsafe",
   ];
-  const safe = { buildJudged: true, buildSafe: true };
+  const safe = { "build-judged": true, "build-safe": true };
   for (const [name, decision, asked] of [
     ["nobody decided", {}, "build-review"],
     ["self-build", safe, "build-reproduces-xpi"],
     [
       "agent built, no match",
-      { ...safe, buildAttempted: true },
+      { ...safe, "build-attempted": true },
       "build-not-reproduced-confirm",
     ],
     [
       "agent built, match",
-      { ...safe, buildAttempted: true, buildReproduced: true },
+      { ...safe, "build-attempted": true, "build-reproduced": true },
       null,
     ],
-    ["held unsafe", { buildJudged: true, buildSafe: false }, "build-unsafe"],
+    [
+      "held unsafe",
+      { "build-judged": true, "build-safe": false },
+      "build-unsafe",
+    ],
     // Nobody builds a vulnerable lock the reviewer skipped, so no build question is raised.
     [
       "skipped for vulnerabilities",
-      { ...safe, vulnerableBuildSkipped: true },
+      { ...safe, "vulnerable-build-skipped": true },
       null,
     ],
   ]) {
@@ -1190,7 +1207,9 @@ test("the build question and its answers name the same build", () => {
       null,
     ],
   ]) {
-    const facts = checkFacts(selectionOf({}, { mode: { sca: true } }, build));
+    const facts = checkFacts(
+      selectionOf({}, { mode: { sca: true } }, build).facts
+    );
     assert.deepEqual(
       questions.filter((id) =>
         conditionEligible(registry.checkEntry(id), facts)
@@ -3007,6 +3026,44 @@ test("sca-lock-file-invalid reports an unreadable lock at the lock, and nothing 
   assert.deepEqual(await run(stale), []);
 });
 
+// The fact names live in CHECK_FACTS alone: selectionOf gives a value for each of them and no
+// other, and checkFacts refuses a name the list does not hold, so a misspelt fact fails.
+test("selectionOf gives a value for every check fact, and checkFacts only knows those", () => {
+  const { facts } = selectionOf({}, { mode: { sca: false } }, null);
+  assert.deepEqual(Object.keys(facts).sort(), [...CHECK_FACTS].sort());
+  assert.throws(
+    () => checkFacts({ "native-messaging": true }),
+    /native-messaging is not a check fact/
+  );
+});
+
+// A check that runs reads every fact the selection gives, not a list of its own: one gated
+// on native-messaging-declared, which only a manual-checks entry read until now, loads
+// exactly where the shipped manifest.json declares the permission.
+test("a check that runs is gated by any check fact", async () => {
+  const tmp = path.join(os.tmpdir(), `fact-registry-${process.pid}.yaml`);
+  fs.writeFileSync(
+    tmp,
+    "deterministic-phase:\n- title: Ok\n  severity: warning\n  check: sync-xhr.js\n  when: native-messaging-declared\n  input: source\n  llm-verification: true\n"
+  );
+  try {
+    const loads = async (permissions) => {
+      const { facts } = selectionOf(
+        {},
+        { mode: { sca: false }, manifest: { json: { permissions } } },
+        null
+      );
+      return allChecks(
+        await loadChecks(loadRegistry(tmp), { facts: checkFacts(facts) })
+      ).some((c) => c.id === "sync-xhr");
+    };
+    assert.equal(await loads(["nativeMessaging"]), true);
+    assert.equal(await loads(["storage"]), false);
+  } finally {
+    fs.rmSync(tmp);
+  }
+});
+
 // ---- manual-checks ----
 // Every entry is emitted for every review: the list is the always-by-hand work, with
 // no gate of its own. What a CHECK escalates is surfaced by the orchestrator instead.
@@ -3018,7 +3075,7 @@ test("selectionOf says whether the shipped manifest declares nativeMessaging", (
       {},
       { mode: { sca: false }, manifest: json ? { json } : null },
       null
-    ).nativeMessagingDeclared;
+    ).facts["native-messaging-declared"];
   assert.equal(declared({ permissions: ["nativeMessaging"] }), true);
   assert.equal(declared({ optional_permissions: ["nativeMessaging"] }), true);
   assert.equal(declared({ permissions: ["storage"] }), false);
@@ -3039,7 +3096,7 @@ test("selectionOf says whether the add-on ships a custom Experiment", () => {
           : null,
       },
       null
-    ).customExperiment;
+    ).facts["custom-experiment"];
   assert.equal(custom(["unsupported"]), true);
   assert.equal(custom(["pristine", "unsupported"]), true);
   assert.equal(custom(["pristine"]), false);
@@ -3052,7 +3109,7 @@ test("manualChecks emits every entry, ungated", async () => {
   const reg = loadRegistry();
   // The native messaging twin also needs the permission declared, which no default fact says.
   const titles = reg
-    .manualChecks(undefined, checkFacts({ nativeMessagingDeclared: true }))
+    .manualChecks(undefined, checkFacts({ "native-messaging-declared": true }))
     .map((m) => m.title);
   assert.ok(titles.includes("Forked add-on"));
   assert.ok(titles.includes("Check the listing for unacceptable content"));
