@@ -26,9 +26,8 @@ test("--help prints usage to stdout and exits 0", () => {
   assert.match(r.stdout, /webext-linter <xpi\|folder>/);
   assert.doesNotMatch(r.stdout, /node review\.js|node build\.js|node lint\.js/);
   assert.equal(r.stderr, "");
-  // The run header opens the output, echoing the args (here --help).
-  assert.match(r.stdout, /> (?:@[\w-]+\/)?webext-linter@\d+\.\d+\.\d+ review/);
-  assert.match(r.stdout, /> webext-linter --help/);
+  // The run banner opens the output.
+  assert.match(r.stdout, /^\nwebext-linter \d+\.\d+\.\d+\n/);
   // Every flag is listed under a group that holds more than it. --report-format has no
   // group of its own: one option under a heading is a heading that says nothing.
   assert.match(r.stdout, /--warnings-as-errors/);

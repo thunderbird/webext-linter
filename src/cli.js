@@ -105,47 +105,27 @@ import { networkSwitchedOff } from "./util/net.js";
 
 /** @typedef {import("./pipeline.js").PipelineOpts} PipelineOpts */
 
-// Package identity for the run banner (read once at load).
-const { name: PKG_NAME, version: PKG_VERSION } = parseJson(
+// The tool's version for the run banner (read once at load).
+const { version: PKG_VERSION } = parseJson(
   fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")
 );
 
 /**
- * The two-line run banner in npm's style: a `> name@version review` line, then
- * the `webext-linter <args>` command, so a direct run opens with the same
- * identifying lines npm itself would print for the same command.
- * @param {string[]} [argv]  The args this run was invoked with, echoed after
- *   `webext-linter` (as npm does) so the banner states what ran.
+ * The run banner: one line naming the tool and its version, so every output says
+ * which release produced it.
  * @returns {string}
  */
-export function runBanner(argv = []) {
-  const args = argv.length ? ` ${argv.join(" ")}` : "";
-  return `> ${PKG_NAME}@${PKG_VERSION} review\n> webext-linter${args}`;
+export function runBanner() {
+  return `webext-linter ${PKG_VERSION}`;
 }
 
 /**
- * True when npm already printed its own run header for this process - i.e. we
- * were launched by `npm run verify` (whose script command invokes verify.js),
- * so runBanner() would only duplicate it. A direct `node verify.js` run, or a
- * launch under an unrelated npm script (e.g. `npm test`), prints the banner.
- * @returns {boolean}
+ * Emit the run banner once, at the top of every run. Goes through the feed
+ * (info), so it is suppressed in JSON mode (quiet). A blank line precedes and
+ * follows it.
  */
-function npmPrintedRunHeader() {
-  return (process.env.npm_lifecycle_script ?? "").includes("verify.js");
-}
-
-/**
- * Emit the run banner once, at the top of a direct run, unless npm already
- * printed an equivalent header (npmPrintedRunHeader). Goes through the feed
- * (info), so it is suppressed in JSON mode (quiet). The leading and trailing blank
- * lines match npm's spacing.
- * @param {string[]} argv  The args this run was invoked with.
- */
-function emitBanner(argv) {
-  if (npmPrintedRunHeader()) {
-    return;
-  }
-  info(`\n${runBanner(argv)}\n`);
+function emitBanner() {
+  info(`\n${runBanner()}\n`);
 }
 
 /**
@@ -641,7 +621,7 @@ async function run(argv, registry) {
       allowPositionals: true,
     });
   } catch (err) {
-    emitBanner(argv);
+    emitBanner();
     return badCommandLine(`${cleanParseError(err)}\n\n${helpText(registry)}`);
   }
   const { values, positionals } = parsed;
@@ -676,10 +656,9 @@ async function run(argv, registry) {
   // stay plain, so nothing downstream has to undo it.
   setColor(format === "text" && Boolean(process.stdout.isTTY));
 
-  // Open every direct run with the npm-style banner (suppressed for npm runs,
-  // which print their own, and for JSON via quiet). Emitted before the branches
-  // below so --help and validation errors all carry it too.
-  emitBanner(argv);
+  // Open every run with the banner (suppressed for JSON via quiet). Emitted before
+  // the branches below so --help and validation errors all carry it too.
+  emitBanner();
 
   // --help is a request for the usage text, not a run, so it is answered before anything
   // that judges the command line: a reader asking what the flags ARE is told, rather than

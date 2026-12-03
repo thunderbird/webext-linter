@@ -290,7 +290,7 @@ flowchart TB
   M1 --> M2{{"the command line parses?<br/>parseArgs against OPTIONS"}}
   M2 -- no --> MPp[["print the message<br/>(stderr: the parse error and the help text)"]] --> MPg(("exit<br/>handling<br/>nothing created, exit 2")):::final
   M2 -- yes --> M3["route the output<br/>quiet in json, the feed off and stderr held back<br/>in a run that prints a prompt, colour on a text screen"]
-  M3 --> M4["print the run banner<br/>unless npm printed its own"]
+  M3 --> M4["print the run banner"]
   M4 --> M5{{"--help?"}}
   M5 -- yes --> M5h["print the help text<br/>stdout"] --> M5g(("exit<br/>handling<br/>exit 0")):::final
   M5 -- no --> M6{{"the command line holds?<br/>the checks of 1.3, in their order,<br/>every folder followed to the folder it really is"}}
@@ -422,7 +422,7 @@ flowchart TB
             <li>Colour only where the format is <code>text</code> and stdout is a terminal.</li>
           </ul>
         </li>
-        <li><strong>The run banner</strong> (<code>runBanner</code>): a blank line, <code>&gt; &lt;name&gt;@&lt;version&gt; review</code> and <code>&gt; webext-linter &lt;the arguments&gt;</code> from <code>package.json</code>, and a blank line, as npm prints its own run header. It goes through the feed's <code>info</code>, so a <code>json</code> run prints none, and it is left out where npm already printed its header (<code>npm_lifecycle_script</code> names <code>verify.js</code>, as under <code>npm run verify</code>). Every run that parses prints it before any branch, so <code>--help</code> and every refusal carry it.</li>
+        <li><strong>The run banner</strong> (<code>runBanner</code>): a blank line, <code>webext-linter &lt;version&gt;</code> (the version from <code>package.json</code>) and a blank line. It goes through the feed's <code>info</code>, so a <code>json</code> run prints none. Every run that parses prints it before any branch, so <code>--help</code> and every refusal carry it.</li>
         <li><strong><code>--help</code> is answered before any guard:</strong> a reader asking what the flags are is told, rather than refused over a flag the run never reaches. The help text goes to stdout, and the run exits 0. Only an unreadable registry and a command line that does not parse come first.</li>
       </ul>
       <p class="top"><a href="#top">back to top</a></p>
