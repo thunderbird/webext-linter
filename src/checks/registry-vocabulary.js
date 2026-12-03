@@ -221,6 +221,10 @@ export const BUILD_RESULT_FACTS = [...WORDED_BUILD_FACTS, "self-build"];
  *    permission, in `permissions` or `optional_permissions`, so the native messaging question
  *    is raised: to the agent where a listing was read, and by its manual-checks twin
  *    otherwise.
+ *  - `custom-experiment`: the add-on ships an Experiment that is not a published Thunderbird
+ *    API draft (status `unsupported` in the Experiment verdict, one that shadows a built-in
+ *    included), so a person reads its code. Drafts need no such reading: a pristine one is
+ *    the published code, and experiment-modified reports a modified one.
  *
  *  Never a loop fact or a --llm-skip-* flag: those shape what the loop hands out, and a
  *  check's findings do not depend on them. */
@@ -237,6 +241,7 @@ export const CHECK_FACTS = [
   "listing-payment-known",
   "listing-no-icon",
   "native-messaging-declared",
+  "custom-experiment",
 ];
 
 /** The facts the review loop's `when:` conditions can name (src/checks/condition.js), and

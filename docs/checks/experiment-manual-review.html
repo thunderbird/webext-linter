@@ -15,32 +15,39 @@
 
       <h2>What it detects</h2>
       <p class="lead">
-        Every Experiment submission. Experiments run with full access to
-        Thunderbird's internals, so beyond the automated checks they always need
-        a careful human code review of the whole add-on. The reviewer reads the
-        Experiment code in the XPI: the files manifest.json's "experiment_apis"
-        name, and what they load.
+        An Experiment that is not a published Thunderbird API draft.
+        Experiments run with full access to Thunderbird's internals, so beyond
+        the automated checks such an Experiment needs a careful human code
+        review of the whole add-on. The reviewer reads the Experiment code in
+        the XPI: the files manifest.json's "experiment_apis" name, and what they
+        load. An add-on that ships only published drafts gets no ask: a pristine
+        draft is the published code, and experiment-modified reports a modified
+        one.
       </p>
       <p>
-        This check makes no automated decision. When the add-on is an
-        Experiment it emits a single whole-add-on escalation with no specific
-        location, which surfaces as a manual-review reminder. It is silent for
-        non-Experiments. Without --allow-experiments an unsupported experiment never reaches it, because
-        such a submission is aborted earlier by the experiment-not-allowed check,
-        the first check of the review.
+        This check makes no automated decision. Its registry entry runs it only
+        under <code>when: custom-experiment</code>, the fact that at least one
+        Experiment is not a published draft. It then emits a single whole-add-on
+        escalation with no specific location, which surfaces as a manual-review
+        reminder. Without --allow-experiments it never runs, because such a
+        submission is aborted earlier by the experiment-not-allowed check, the
+        first check of the review.
       </p>
 
       <h2>Decision flow</h2>
       <div class="flow">
         <pre class="mermaid">
 flowchart TD
-  A["A submission"] --> E{"Did the manifest parse and<br/>is it an Experiment?"}
+  A["A submission"] --> E{"Is it an Experiment?"}
   E -- no --> S([skip])
-  E -- yes --> MAN([escalate to manual review])
+  E -- yes --> D{"Is every Experiment a<br/>published API draft?"}
+  D -- yes --> S2([skip - a draft is the published code,<br/>experiment-modified reports a modified one])
+  D -- no --> MAN([escalate to manual review])
 
   classDef skip fill:#eef0f3,stroke:#9aa3ad,color:#5b626b;
   classDef manual fill:#eceef1,stroke:#5b626b,color:#3a3f45;
   class S skip;
+  class S2 skip;
   class MAN manual;
         </pre>
       </div>

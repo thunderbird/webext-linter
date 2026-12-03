@@ -1,10 +1,11 @@
-// Escalates a whole-add-on manual review for every Experiment submission:
-// Experiments (experiment_apis) run with full access to Thunderbird's internals,
+// Escalates a whole-add-on manual review for an Experiment that is not a published API
+// draft: Experiments (experiment_apis) run with full access to Thunderbird's internals,
 // so they need a careful human code review beyond the automated checks. Emits one
 // locus-less manual-review reminder. It raises no finding, and a reported case
-// carries its registry entry's error severity. Silent for non-Experiments. Without
-// --allow-experiments an unsupported experiment never reaches here (it aborts the review
-// at experiment-not-allowed, the first check).
+// carries its registry entry's error severity. Its registry `when: custom-experiment`
+// loads it only where an Experiment is not a published draft, which without
+// --allow-experiments never happens (experiment-not-allowed, the first check, aborts the
+// review), so an add-on shipping only drafts gets no ask.
 //
 // Belongs here: the isExperiment gate and the single escalation. Does NOT belong
 // here: the deterministic->manual routing (registry.js + escalation.js) or the

@@ -148,6 +148,8 @@ async function everyCheck(registry, opts = {}) {
     // theme, which its own description check reads.
     { listing: true, listingPaymentKnown: true },
     { listing: true, listingTheme: true },
+    // An Experiment that is not a published draft, the only one a person reads by hand.
+    { customExperiment: true },
   ]) {
     for (const c of allChecks(
       await loadChecks(registry, { ...opts, ...decision })
@@ -936,6 +938,7 @@ test("where a check runs: the route says it, or the condition says what a route 
   assert.deepEqual(
     checks.filter((c) => c.when).map((c) => c.id),
     [
+      "experiment-manual-review",
       "xpi-lock-file-missing",
       "xpi-lock-file-invalid",
       "build-review",
@@ -971,6 +974,20 @@ test("where a check runs: the route says it, or the condition says what a route 
             : "missing-atn-description",
         ],
         `theme ${listingTheme}, sca ${sca}`
+      );
+    }
+  }
+  // The Experiment review is asked only of an Experiment that is not a published draft, in
+  // either mode: a draft is the published code, or experiment-modified reports it.
+  for (const customExperiment of [false, true]) {
+    for (const sca of [false, true]) {
+      assert.equal(
+        conditionEligible(
+          by("experiment-manual-review"),
+          checkFacts({ sca, customExperiment })
+        ),
+        customExperiment,
+        `custom ${customExperiment}, sca ${sca}`
       );
     }
   }
@@ -3006,6 +3023,29 @@ test("selectionOf says whether the shipped manifest declares nativeMessaging", (
   assert.equal(declared({ optional_permissions: ["nativeMessaging"] }), true);
   assert.equal(declared({ permissions: ["storage"] }), false);
   assert.equal(declared(null), false);
+});
+
+// The custom Experiment fact is read off the Experiment verdict: an Experiment that is not a
+// published draft. A pristine or modified draft, and an add-on with no Experiment, are not.
+test("selectionOf says whether the add-on ships a custom Experiment", () => {
+  const custom = (statuses) =>
+    selectionOf(
+      {},
+      {
+        mode: { sca: false },
+        manifest: null,
+        verification: statuses
+          ? { groups: statuses.map((status) => ({ status })) }
+          : null,
+      },
+      null
+    ).customExperiment;
+  assert.equal(custom(["unsupported"]), true);
+  assert.equal(custom(["pristine", "unsupported"]), true);
+  assert.equal(custom(["pristine"]), false);
+  assert.equal(custom(["modified", "pristine"]), false);
+  assert.equal(custom([]), false);
+  assert.equal(custom(null), false);
 });
 
 test("manualChecks emits every entry, ungated", async () => {

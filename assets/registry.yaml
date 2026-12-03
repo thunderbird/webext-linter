@@ -1247,9 +1247,11 @@ deterministic-phase:
   response: |-
     The following Experiment API(s) override or extend a built-in Thunderbird API. Experiments may only add new APIs, never replace or graft onto existing ones. Please expose this functionality under new, distinct API namespaces.
 
-# A whole-add-on review raised for every Experiment submission: Experiments have full
-# access to Thunderbird internals, so nothing here is proved by scanning and a person has
-# to look. The reviewer clears it or it is reported, which is why it carries a real
+# A whole-add-on review raised for an Experiment that is not a published Thunderbird API
+# draft (`when: custom-experiment`): Experiments have full access to Thunderbird internals,
+# so nothing here is proved by scanning and a person has to look. A draft needs no such
+# reading: a pristine one is the published code, and experiment-modified reports a
+# modified one. The reviewer clears it or it is reported, which is why it carries a real
 # severity - and its response is a SCAFFOLD, leading with the requirement and ending on a
 # list for the reviewer to fill (as no-surprises-policy ends in a placeholder). What fills
 # that list is their answer, and `default-note` below is the marker that stands in it when they
@@ -1257,6 +1259,7 @@ deterministic-phase:
 - title: Experiment manual review
   severity: error
   check: experiment-manual-review
+  when: custom-experiment
   # Raises cases only, never a finding. A case reported in settle or ask keeps its
   # answered ref, so verify has nothing of this check to audit.
   llm-verification: false

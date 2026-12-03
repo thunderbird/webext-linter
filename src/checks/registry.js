@@ -2628,6 +2628,8 @@ export function checkSelected(registry, id, { only, skip } = {}) {
  *   true or false, the `listing-payment-known` fact.
  * @param {boolean} [opts.listingNoIcon]  The listing says the site showed no icon of its own,
  *   the `listing-no-icon` fact.
+ * @param {boolean} [opts.customExperiment]  The add-on ships an Experiment that is not a
+ *   published API draft, the `custom-experiment` fact.
  * @returns {Promise<Map<string, LoadedCheck[]>>}  Phase -> its checks, in registry order.
  */
 export async function loadChecks(
@@ -2646,6 +2648,7 @@ export async function loadChecks(
     listingTheme,
     listingPaymentKnown,
     listingNoIcon,
+    customExperiment,
   } = {}
 ) {
   const facts = checkFacts({
@@ -2660,6 +2663,7 @@ export async function loadChecks(
     listingTheme,
     listingPaymentKnown,
     listingNoIcon,
+    customExperiment,
   });
   const byPhase = new Map(Object.keys(PHASE_SECTIONS).map((p) => [p, []]));
   for (const entry of registry.checkEntries()) {
@@ -2804,7 +2808,7 @@ export function conditionEligible(entry, facts) {
  *   buildAttempted?: boolean, buildReproduced?: boolean,
  *   vulnerableBuildSkipped?: boolean, listing?: boolean, listingTheme?: boolean,
  *   listingPaymentKnown?: boolean, listingNoIcon?: boolean,
- *   nativeMessagingDeclared?: boolean}} run
+ *   nativeMessagingDeclared?: boolean, customExperiment?: boolean}} run
  * @returns {Set<string>}
  */
 export function checkFacts({
@@ -2820,6 +2824,7 @@ export function checkFacts({
   listingPaymentKnown,
   listingNoIcon,
   nativeMessagingDeclared,
+  customExperiment,
 } = {}) {
   return new Set(
     [
@@ -2835,6 +2840,7 @@ export function checkFacts({
       listingPaymentKnown ? "listing-payment-known" : null,
       listingNoIcon ? "listing-no-icon" : null,
       nativeMessagingDeclared ? "native-messaging-declared" : null,
+      customExperiment ? "custom-experiment" : null,
     ].filter(Boolean)
   );
 }

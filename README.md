@@ -333,8 +333,8 @@ A section it never asks for is inert.
   check may carry a `when:` condition for what a route cannot say, over the facts known
   before any check runs (`sca`, `eslint`, `build-judged`, `build-safe`,
   `build-attempted`, `build-reproduced`, `vulnerable-build-skipped`, `listing`,
-  `listing-theme`, `listing-payment-known`, `listing-no-icon`, `native-messaging-declared`),
-  in the syntax the loop's steps use:
+  `listing-theme`, `listing-payment-known`, `listing-no-icon`, `native-messaging-declared`,
+  `custom-experiment`), in the syntax the loop's steps use:
   `when: NOT sca` keeps the two that judge the shipped XPI's own lock out of a source review,
   `when: eslint` runs `code-sanity` only under `--eslint`, the reviewer's build decision
   and what came of the agent's build pick which of `build-review`, `build-reproduces-xpi`,
@@ -342,7 +342,9 @@ A section it never asks for is inert.
   `when: listing` runs the listing checks only where a listing was read, and
   `when: listing-payment-known` hands the payment question to the agent only where the
   listing records its "requires payment" flag, and `native-messaging-declared` lists the
-  native messaging twin only where the shipped manifest.json declares the permission.
+  native messaging twin only where the shipped manifest.json declares the permission, and
+  `when: custom-experiment` asks for `experiment-manual-review` only where an Experiment is
+  not a published API draft.
 - **`manual-checks`** - checks the tool can't make itself, surfaced as a todo list. Not
   a phase: the orchestrator never asks for this section. An entry may carry a `when:` over
   the same facts, and is listed only where it holds.
@@ -472,7 +474,7 @@ machine.
 | `default-locale-unused` | A `default_locale` manifest.json key that names no packaged `_locales/<lang>/` folder (or no `_locales/` at all) - Thunderbird refuses to load the add-on (error). |
 | `deprecated-api` | Deprecated APIs (member or namespace level). An API newer than the declared range is the `strict-*-version-api` checks. |
 | `eval-call` | An `eval()` call in authored JS outside the WebExtension tree (Experiment/privileged code) - dynamic code execution (error). WebExtension code is exempt: it cannot run eval without a permissive CSP, which `csp-unsafe-eval` flags. |
-| `experiment-manual-review` | Every reviewed Experiment (declares `experiment_apis`) - routed to manual review with a reminder that Experiments have full access to Thunderbird's internals and need a careful human code review. Fires for pristine, modified, and `--allow-experiments` submissions. Silent for non-Experiments and outright-rejected ones. |
+| `experiment-manual-review` | An Experiment that is not a published API draft (`when: custom-experiment`) - routed to manual review with a reminder that Experiments have full access to Thunderbird's internals and need a careful human code review. Only reached under `--allow-experiments`. Silent for non-Experiments, for add-ons that ship only published drafts (pristine or modified, which `experiment-modified` reports), and for outright-rejected ones. |
 | `experiment-missing-strict-max-version` | A reviewed Experiment (allowed by `--allow-experiments`, or a recognised upstream draft) that sets no `strict_max_version` (error). Never reached for one `experiment-not-allowed` rejects, which aborts the review. |
 | `experiment-schema-invalid` | A packaged Experiment schema file Thunderbird cannot read (not UTF-8 or UTF-16 text, or not JSON with only `//` comments) - Thunderbird refuses to install the add-on (error). A declared schema that is not packaged is `bundled-files`'. |
 | `experiment-modified` | A bundled Experiment that is a recognised published Thunderbird API draft but a modified or outdated copy (error) - the submission stays on the normal review path but is rejected until the unmodified latest upstream copy is bundled. |

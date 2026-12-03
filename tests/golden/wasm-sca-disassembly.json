@@ -72,7 +72,6 @@
       "experiment-missing-strict-max-version",
       "theme-experiment-missing-strict-max-version",
       "experiment-overrides-api",
-      "experiment-manual-review",
       "experiment-unknown-api",
       "non-experiment-strict-max-version",
       "unsupported-dependency",

@@ -342,6 +342,10 @@ export function selectionOf(opts, ctx, build) {
     nativeMessagingDeclared: ctx.manifest?.json
       ? declaredPermissions(ctx.manifest.json).named.has("nativeMessaging")
       : false,
+    // An Experiment that is not a published API draft: only then does a person read its code.
+    customExperiment: (ctx.verification?.groups ?? []).some(
+      (g) => g.status === "unsupported"
+    ),
   };
 }
 
