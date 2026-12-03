@@ -69,7 +69,7 @@ export const EXT_CATALOG_CACHE = path.join(CACHE_ROOT, "ext-catalog");
  * How many catalog names a word may appear in and still point at one add-on. A word in more
  * is a filler word: "mail", "email", "filelink" or "search" each appear in a dozen names or
  * more, and a catalog name made only of filler words would make every add-on using them a
- * candidate. Such a name is found only by an identical name. The catalog itself decides
+ * candidate. Such a name is found only by the same name. The catalog itself decides
  * which words are filler, so no list is kept. See src/lib/fork-candidates.js.
  */
 export const FORK_NAME_RARE_MAX = 5;

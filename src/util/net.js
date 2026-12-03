@@ -10,9 +10,7 @@
 //
 // It also decides, per request, which of three things happened. Every question the
 // review asks a host is one it cannot be completed without, so only the first may become a
-// value. One caller is the exception, and says so: the ATN add-on catalog
-// (src/lib/ext-catalog.js) only names the candidates of a question the review asks anyway, so
-// it reads no answer and no network as "no catalog", and the question is asked plain:
+// value:
 //
 //   an ANSWER     a 2xx, or a 404 saying there is no such package. Returned, or thrown
 //                 carrying its status, for the caller to read.
@@ -20,6 +18,10 @@
 //                 timeout, a connection the host did not accept -> NoAnswerError, the
 //                 review stops.
 //   NO NETWORK    -> NetworkGoneError, the review stops.
+//
+// One caller catches the last two: the ATN add-on catalog (src/lib/ext-catalog.js) only names
+// the candidates of a question the review asks anyway, and without it the question is asked
+// plain.
 //
 // Telling the last two apart takes evidence, since nothing in Node can answer it from the
 // outside (`navigator.onLine` does not exist here, and os.networkInterfaces() reports a

@@ -14,8 +14,8 @@
 // `info.json` says that, in `files`, where "none" is written only for what the site showed it
 // has not.
 //
-// The listing's NAMES are read from the saved pages too: the name `info.json` gives, and the
-// one each locale page shows in its heading (`<h1 class="addon"><span itemprop="name">`).
+// The listing's NAMES are read too: the one `info.json` gives, and the one each saved locale
+// page shows in its heading (`<h1 class="addon"><span itemprop="name">`).
 // Only the fork candidates read them (src/lib/fork-candidates.js), and only by the linter: a
 // name is matched, never shown.
 //

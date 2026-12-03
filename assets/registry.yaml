@@ -518,10 +518,10 @@ deterministic-phase:
 # catalog src/lib/ext-catalog.js fetches). One case per catalog add-on, naming it as the case's
 # item by its listing name and its ATN slug, "<name> (slug: <slug>)", since two add-ons can
 # share a name. A candidate with the same name carries the hint "same name", and
-# the agent always asks about it: two add-ons must not share a name. The containment match is
-# loose, so the agent clears a candidate whose shared words are a technical term or a product
-# both add-ons work with, and asks the reviewer about the rest: a name match is never a
-# verdict. It runs in every review, and raises nothing without candidates or a catalog. The
+# the agent always asks about it: two add-ons must not share a name. The match of an extended
+# name is loose, so the agent clears a candidate whose shared words are a technical term or a
+# product both add-ons work with, and asks the reviewer about the rest: a name match is never
+# a verdict. It runs in every review, and raises nothing without candidates or a catalog. The
 # manual-checks entry forked-add-on asks the plain question in every review.
 - title: Possible fork of an existing add-on
   severity: error
@@ -1981,12 +1981,14 @@ deterministic-phase:
     information is exchanged with it. Answer "reported" if it says nothing of a native
     application, or nothing of what is exchanged. Answer "ask" if it speaks of it in terms
     you cannot judge with confidence, or where no English listing page is saved there,
-    because only the reviewer can then read the listing. Do not clear it because the listing promises in general terms to protect the
-    user's data, because that discloses nothing about the exchange.
+    because only the reviewer can then read the listing. Do not clear it because the
+    listing promises in general terms to protect the user's data, because that discloses
+    nothing about the exchange.
   instructions-for-human: |-
     This add-on requests the "nativeMessaging" permission. Confirm the add-on
-    listing page on ATN discloses what information is exchanged with the local
-    app and that it complies with the No Surprises policy.
+    listing page on ATN discloses what information is exchanged with the native
+    application (the local app) and that it complies with the No Surprises
+    policy.
 
 # Preflight -> case: whether the add-on is meant for a limited or non-public audience, and
 # would be better self-hosted than publicly listed. Nothing in the package decides it, so
@@ -2012,15 +2014,15 @@ deterministic-phase:
     only inside one company or organization, so it does not work for the broader public, or
     an add-on built for testing or as a demo. Judge it from the add-on's code and
     manifest.json, and from its listing saved in the folder this prompt names as
-    LISTING_ROOT: the English listing pages, LISTING_ROOT/locales/en-*.html. Signs are a host or service reachable only inside one
-    organization (an intranet address, an internal domain) that the add-on cannot work
-    without, and a name, description or listing that says it is internal, for one
-    organization's staff, a test or a demo. Answer "cleared" if the broader public can use
-    it. An add-on that needs an account, a subscription or a sign-up with some service is
-    cleared all the same, because needing an account does not limit who can use it. Answer
-    "reported" only if the add-on plainly works only inside one organization or is a test
-    or demo. Answer "ask" if some sign points to a limited audience but you cannot judge it
-    with confidence.
+    LISTING_ROOT: the English listing pages, LISTING_ROOT/locales/en-*.html. Signs are a
+    host or service reachable only inside one organization (an intranet address, an
+    internal domain) that the add-on cannot work without, and a name, description or
+    listing that says it is internal, for one organization's staff, a test or a demo.
+    Answer "cleared" if the broader public can use it. An add-on that needs an account, a
+    subscription or a sign-up with some service is cleared all the same, because needing an
+    account does not limit who can use it. Answer "reported" only if the add-on plainly
+    works only inside one organization or is a test or demo. Answer "ask" if some sign
+    points to a limited audience but you cannot judge it with confidence.
   instructions-for-human: |-
     Judge whether the add-on targets a limited or non-public audience (for
     example an internal, single-organization, or test-only add-on) and would
@@ -2069,7 +2071,7 @@ deterministic-phase:
   input: xpi
   settle-verbs: [reported, cleared, ask]
   instructions-for-llm: |-
-    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/locales/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough, whatever the screenshot count. Also answer "cleared" if "screenshotCount" in LISTING_ROOT/info.json is above 0, because the listing then has screenshots to show how the add-on works. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does, and "screenshotCount" is 0. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved there, or where the description has no substance and "screenshotCount" is not a number.
+    This case is about the add-on's listing on addons.thunderbird.net. Read the summary and description in the saved English listing pages, LISTING_ROOT/locales/en-*.html, and judge whether they have some substance about what the add-on does and how it is used. Answer "cleared" if they do: a list of its features is enough, whatever the screenshot count. Also answer "cleared" if "screenshotCount" in LISTING_ROOT/info.json is above 0, because the listing then has screenshots to show how the add-on works. Answer "reported" only if the description is missing, empty, or says nothing about what the add-on does, and "screenshotCount" is 0. Do not check whether the description is accurate or complete, because the review judges the add-on itself elsewhere. Answer "ask" where no English listing page is saved and "screenshotCount" is 0 or not a number, or where the description has no substance and "screenshotCount" is not a number.
   instructions-for-human: |-
     Verify that the add-on listing page on ATN includes detailed instructions on
     how to use the add-on and where to find its entry points. It should also
@@ -3039,8 +3041,9 @@ manual-checks:
   severity: hold-or-error
   instructions: |-
     This add-on requests the "nativeMessaging" permission. Confirm the add-on
-    listing page on ATN discloses what information is exchanged with the local
-    app and that it complies with the No Surprises policy.
+    listing page on ATN discloses what information is exchanged with the native
+    application (the local app) and that it complies with the No Surprises
+    policy.
   response: |-
     This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
 

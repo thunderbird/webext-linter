@@ -116,9 +116,10 @@ review itself.
 The agent audits each finding, settles what the scans could not, and puts the rest to a
 reviewer - the linter decides what is asked and what an answer may say. A submission folder
 written by the ATN review collector also carries what the add-on's ATN listing says, in its
-`listing/` folder: an `info.json` (`formatVersion` 1) with the submission's type, the listing's languages, screenshot count, payment flag
-and whether it has a privacy policy, and the listing pages of every language (English always
-among them), the icon and the privacy policy saved beside it. `--llm-auto-review` reads them (shown as `LISTING_ROOT`): a fact that
+`listing/` folder: an `info.json` (`formatVersion` 1) with the submission's type, the
+listing's languages, screenshot count, payment flag and whether it has a privacy policy, and
+the listing pages of every language (English always among them), the icon and the privacy
+policy saved beside it. `--llm-auto-review` reads them (shown as `LISTING_ROOT`): a fact that
 alone decides a listing check settles it, and the agent judges the rest from the saved files,
 the privacy-policy cases among them. No case names those files, so nothing the collector saved
 reaches the developer. What the listing does not give is put to the reviewer. The whole
@@ -595,21 +596,21 @@ result into the owning check - described in
 
 The ATN listing is not in the package. `--llm-auto-review` reads it from a submission folder
 the ATN review collector wrote (`info.json`, the listing pages, the icon, in its `listing/`
-folder). Each check
-settles a case where a fact of the listing alone decides it, and otherwise raises one case
-the agent settles from the saved files, in the folder its prompt names as `LISTING_ROOT`
-(beside `SCHEMA`), with a verdict and nothing else. No case names that folder or its files,
-so nothing the collector saved reaches the developer. Where a file the agent needs was not
-saved, the agent puts the case to the reviewer. These checks run only where a listing was
-read (`when: listing`). In every other review, a by-hand twin of each (`<check>-manual`,
-under [Manual checks](#manual-checks)) puts its question to the reviewer, who looks at the
-live listing page. `missing-atn-theme-description` has no twin: only a listing read can say
-the submission is a theme. `missing-payment-disclosure` splits on its own fact: it runs only
-where the listing records its "requires payment" flag (`when: listing-payment-known`), and its
-twin asks the reviewer everywhere else. `native-messaging` and `suitability-for-listing` (see
-the check table) follow the same pattern: the agent judges them only where a listing was read,
-and their twins ask the reviewer otherwise. The privacy-policy cases are not among these checks: they run in
-every review and go to the reviewer where no listing was read.
+folder). Each check settles a case where a fact of the listing alone decides it, and
+otherwise raises one case the agent settles from the saved files, in the folder its prompt
+names as `LISTING_ROOT` (beside `SCHEMA`), with a verdict and nothing else. No case names that
+folder or its files, so nothing the collector saved reaches the developer. Where a file the
+agent needs was not saved, the agent puts the case to the reviewer. These checks run only
+where a listing was read (`when: listing`). In every other review, a by-hand twin of each
+(`<check>-manual`, under [Manual checks](#manual-checks)) puts its question to the reviewer,
+who looks at the live listing page. `missing-atn-theme-description` has no twin: only a
+listing read can say the submission is a theme. `missing-payment-disclosure` splits on its own
+fact: it runs only where the listing records its "requires payment" flag (`when:
+listing-payment-known`), and its twin asks the reviewer everywhere else. `native-messaging`
+and `suitability-for-listing` (see the check table) follow the same pattern: the agent judges
+them only where a listing was read, and their twins ask the reviewer otherwise. The
+privacy-policy cases are not among these checks: they run in every review and go to the
+reviewer where no listing was read.
 
 | Check id (`check:`) | Settled by the listing | Judged by the agent |
 | --- | --- | --- |

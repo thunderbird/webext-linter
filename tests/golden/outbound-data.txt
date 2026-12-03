@@ -119,8 +119,8 @@ Suggested response: Due to its limited or non-public audience, this add-on is no
 
 2) Native messaging needs disclosure: This add-on requests the "nativeMessaging"
    permission. Confirm the add-on listing page on ATN discloses what information
-   is exchanged with the local app and that it complies with the No Surprises
-   policy.
+   is exchanged with the native application (the local app) and that it complies
+   with the No Surprises policy.
 Suggested verdict: hold
 Suggested response: This add-on requests the "nativeMessaging" permission to exchange messages with a native application outside Thunderbird. This must be disclosed on the ATN listing page, including what information is exchanged.
 
