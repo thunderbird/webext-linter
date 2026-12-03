@@ -134,7 +134,7 @@ export function checkedResult(where, raw, root, lineCounts = new Map()) {
     (typeof raw.hint !== "string" || raw.hint === "")
   ) {
     throw new Error(
-      `${at} has hint ${JSON.stringify(raw.hint)} (expected a short phrase of at most ${MAX_HINT} characters naming what is there)`
+      `${at} has hint ${JSON.stringify(raw.hint)} (expected a short phrase of at most ${MAX_HINT} characters saying what the code there does)`
     );
   }
   if (typeof raw.hint === "string" && raw.hint.length > MAX_HINT) {

@@ -124,7 +124,7 @@ test("the request and the refusal name the hint's limit", () => {
   const { request } = requested(SWEEPS);
   assert.ok(
     request.includes(
-      `a "hint" - a short phrase of at most ${MAX_HINT} characters naming what is there -`
+      `a "hint" - a short phrase of at most ${MAX_HINT} characters saying what the code there does -`
     ),
     request
   );
