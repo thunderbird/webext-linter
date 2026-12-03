@@ -272,9 +272,8 @@ test("an escalation prints the verdict a reported case carries", () => {
       { ruleId: "unused-permission", item: "compose", file: "manifest.json" },
       // hold-or-error + manual-review, suggested as the hold it is on its own
       {
-        ruleId: "privacy-policy",
-        file: "b.js",
-        loc: { line: 2 },
+        ruleId: "native-messaging",
+        file: "manifest.json",
         section: "manual-review",
       },
     ],
@@ -1292,10 +1291,10 @@ test("a hold alone opens the section with the hold verdict", () => {
   const registry = loadRegistry();
   const findings = [
     {
-      ruleId: "privacy-policy",
+      ruleId: "native-messaging",
       severity: "hold",
-      message: "POLICY",
-      file: "a.js",
+      message: "NATIVE",
+      file: "manifest.json",
     },
     { ruleId: "eval-call", severity: "warning", message: "WARN", file: "b.js" },
   ];
@@ -1321,7 +1320,7 @@ test("a hold alone opens the section with the hold verdict", () => {
     /Thank you for your contribution\. To continue the review, a few issues still need to be addressed:/
   );
   // Hold leads, warning follows.
-  assert.ok(issues.indexOf("POLICY") < issues.indexOf("WARN"));
+  assert.ok(issues.indexOf("NATIVE") < issues.indexOf("WARN"));
   assert.match(out, /0 error\(s\), 1 hold, 1 warning\(s\)/);
   // It is not a rejection, so the run does not fail - a human continues the review.
   assert.equal(hasErrors(findings), false);
@@ -1334,10 +1333,10 @@ test("a hold beside an error becomes an error, everywhere at once", () => {
   const registry = loadRegistry();
   const findings = [
     {
-      ruleId: "privacy-policy",
+      ruleId: "native-messaging",
       severity: "hold",
-      message: "POLICY",
-      file: "a.js",
+      message: "NATIVE",
+      file: "manifest.json",
     },
     {
       ruleId: "unused-files",

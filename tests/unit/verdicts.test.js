@@ -139,19 +139,27 @@ test("the three verbs edit the review the way the report reads them", () => {
   assert.equal(r.manual.length, 0); // both to-do items settled
 });
 
-// privacy-policy is hold-or-error, so a reported case enters as a HOLD - resolveHolds
+// native-messaging is hold-or-error, so a reported case enters as a HOLD - resolveHolds
 // decides afterwards whether it stays one. Stamping error here would auto-reject an
 // add-on whose only fault is a missing disclosure on the ATN listing.
 test("a reported hold-or-error case enters as a hold", () => {
-  const r = review();
+  const manual = [
+    mkItem("unused-permission", "Perms", "manifest.json", 3, "compose"),
+    mkItem("native-messaging", "Native", "manifest.json", 4),
+  ];
+  const findings = [];
   applyAt({
     asking: isQuestion,
-    findings: [],
-    manual: r.manual,
+    findings,
+    manual,
     verdicts: verdicts({ 2: "reported" }),
     registry,
   });
-  assert.equal(r.manual.length, 1);
+  assert.equal(manual.length, 1);
+  assert.deepEqual(
+    findings.map((f) => [f.ruleId, f.severity]),
+    [["native-messaging", "hold"]]
+  );
 });
 
 // Each verb belongs to one kind of item, and an answer naming an item the review does not

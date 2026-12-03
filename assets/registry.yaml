@@ -1897,7 +1897,7 @@ deterministic-phase:
 # the developer's choice, which the package answers, and whether the listing discloses
 # it, which only a person can reach - so an agent screens and a reviewer decides.
 - title: Remote data transmission needs a privacy policy
-  severity: hold-or-error
+  severity: warning
   check: privacy-policy
   llm-verification: true
   llm-verification-instruction: |-

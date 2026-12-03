@@ -1386,6 +1386,7 @@ test("every check's severity is pinned to its band", async () => {
       "missing-vendor-file",
       "mistyped-manifest-value",
       "non-experiment-strict-max-version",
+      "privacy-policy",
       "sca-xpi-declares-vendoring",
       "unused-files",
       "unused-permission",
@@ -1414,7 +1415,6 @@ test("every check's severity is pinned to its band", async () => {
       "missing-atn-theme-description",
       "missing-payment-disclosure",
       "native-messaging",
-      "privacy-policy",
       "unacceptable-listing-content",
     ],
   });
@@ -1452,7 +1452,7 @@ test("the checks that sweep their own blind spot are exactly these", async () =>
       // one of these per instruction it authors.
       ["build-modifies-code", "error", null],
       ["cleartext-transmission", "warning", null],
-      ["privacy-policy", "hold", null],
+      ["privacy-policy", "warning", null],
       ["data-exfiltration", "error", null],
       ["unacceptable-package-content", "error", null],
       ["shipped-icon-trademark-imitation", "error", null],
@@ -7329,7 +7329,7 @@ test("a non-string early-exit reference is refused", async () => {
 // could be put to a reviewer, answered, and then a report declare itself incomplete.
 test("a check that cannot reach error on its own may not abort the review", async () => {
   for (const [id, band] of [
-    ["privacy-policy", "hold-or-error"],
+    ["native-messaging", "hold-or-error"],
     ["unused-files", "warning"],
     ["unsafe-html", "info"],
   ]) {

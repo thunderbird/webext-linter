@@ -444,10 +444,9 @@ the case against the add-on, that is the text the developer receives, and its
 Most bands are fixed - `error`, `warning`, `info`. Two are decided at run time.
 `auto` lets the check set each finding's band (an advisory's own rating, say).
 `hold-or-error` marks a fault the developer cannot fix in code, because the fix is on
-the ATN listing: a missing privacy policy, an undisclosed native app. On its own such a
-finding puts the review **on hold** - its own section, first, under its own preamble -
-and the run still exits `0`, because nothing is wrong with the add-on and a person
-continues the review. Alongside a real error the submission is rejected anyway, so the
+the ATN listing: an undisclosed native app. On its own such a finding puts the review
+**on hold** - its own section, first, under its own preamble - and the run still exits
+`0`, because nothing is wrong with the add-on and a person continues the review. Alongside a real error the submission is rejected anyway, so the
 hold is not the verdict: it becomes one more item on the rejection list. That is settled
 once, before anything reads a severity, so the report, the tally and the JSON always
 agree.
