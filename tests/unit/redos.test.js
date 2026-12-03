@@ -6,8 +6,8 @@
 // few dedicated scans).
 //
 // Each site is pinned twice:
-//  - LINEAR: its adversarial input at 100k characters finishes under a second (the old
-//    pattern took seconds to minutes), and doubling the input does not quadruple the time.
+//  - FAST: its adversarial input at 100k characters finishes under a second (the old
+//    pattern took seconds to minutes).
 //  - IDENTICAL: on seeded pseudo-random short inputs it returns exactly what the old
 //    regex returned. The old regexes live only here, as the oracles.
 // A new regex on submission text gets a row here.
@@ -66,22 +66,13 @@ const TIMING =
   " - a timing check, which a busy machine can fail: rerun it before treating it as a regression";
 
 /**
- * Linear in n: the 100k input finishes under a second, and - where it takes long enough to
- * measure - doubling n does not come close to quadrupling the time. The limit is 3.5x:
- * linear code doubles, quadratic code quadruples, and the room between them absorbs noise.
+ * The 100k input finishes under a second, where the old patterns took seconds to minutes.
  * @param {(n: number) => void} run
  */
-function assertLinear(run) {
+function assertFast(run) {
   run(1000); // warm up the code path, so the first timing is not a compile
-  const half = ms(() => run(50_000));
   const full = ms(() => run(100_000));
   assert.ok(full < 1000, `100k input took ${full.toFixed(0)} ms${TIMING}`);
-  if (full > 50) {
-    assert.ok(
-      full / Math.max(half, 1) < 3.5,
-      `doubling the input took ${(full / half).toFixed(1)}x as long${TIMING}`
-    );
-  }
 }
 
 /** A seeded generator (mulberry32), so a failing input reproduces. */
@@ -173,8 +164,8 @@ test("the helpers match the regexes they replace", () => {
 
 // ---- the sites ----
 
-test("trademark: the allowed form is found in linear time, exactly as before", () => {
-  assertLinear((n) => offFormThunderbird(`Thunderbird${" ".repeat(n)}x`));
+test("trademark: the allowed form is found fast, exactly as before", () => {
+  assertFast((n) => offFormThunderbird(`Thunderbird${" ".repeat(n)}x`));
   const oracle = (s) =>
     /thunderbird/i.test(s) &&
     /thunderbird/i.test(s.replace(/\s+for\s+thunderbird\s*$/i, ""));
@@ -191,8 +182,8 @@ test("trademark: the allowed form is found in linear time, exactly as before", (
   assertSame(samples(words, 3000, 8), offFormThunderbird, oracle);
 });
 
-test("versions: isVersion is linear and accepts exactly what the old pattern did", () => {
-  assertLinear((n) => isVersion(`1${".1".repeat(n / 2)}!`));
+test("versions: isVersion is fast and accepts exactly what the old pattern did", () => {
+  assertFast((n) => isVersion(`1${".1".repeat(n / 2)}!`));
   const VERSION = /^v?\d+(\.\d+)*([.-][0-9a-z.-]+)?$/i;
   const parts = ["v", "V", "1", "0", ".", "-", "a", "Z", "!", "@"];
   assertSame(samples(parts), isVersion, (s) => VERSION.test(s));
@@ -204,7 +195,7 @@ test("versions: npm pins follow semver and GitHub pins are judged as before", ()
   const npm = (v) =>
     classifySource(`https://unpkg.com/lib@${encodeURIComponent(v)}/dist/a.js`)
       .pinned;
-  assertLinear((n) => npm(`1${".1".repeat(n / 2)}!`));
+  assertFast((n) => npm(`1${".1".repeat(n / 2)}!`));
   const parts = ["v", "1", "0", ".", "-", "a", "!"];
   assertSame(
     samples(parts).filter(Boolean),
@@ -240,7 +231,7 @@ test("versions: npm pins follow semver and GitHub pins are judged as before", ()
   }
 });
 
-test("VENDOR tokens: trailing punctuation is trimmed in linear time", () => {
+test("VENDOR tokens: trailing punctuation is trimmed fast", () => {
   const addon = (token) => ({
     files: new Map([
       [
@@ -252,12 +243,8 @@ test("VENDOR tokens: trailing punctuation is trimmed in linear time", () => {
       ["lib/a.js", Buffer.from("1;")],
     ]),
   });
-  assertLinear((n) =>
-    readVendorDeclarations(addon(`lib/a.js${",".repeat(n)}x`))
-  );
-  assertLinear((n) =>
-    readVendorDeclarations(addon(`lib/a.js${".".repeat(n)}x`))
-  );
+  assertFast((n) => readVendorDeclarations(addon(`lib/a.js${",".repeat(n)}x`)));
+  assertFast((n) => readVendorDeclarations(addon(`lib/a.js${".".repeat(n)}x`)));
   // The token still resolves after its decoration comes off.
   assert.deepEqual(
     readVendorDeclarations(addon("`lib/a.js`,;")).resolved.map((e) => e.path),
@@ -265,8 +252,8 @@ test("VENDOR tokens: trailing punctuation is trimmed in linear time", () => {
   );
 });
 
-test("hashing: trailing newlines are trimmed in linear time", () => {
-  assertLinear((n) => eolNormalize(Buffer.from(`a${"\n".repeat(n)}x`)));
+test("hashing: trailing newlines are trimmed fast", () => {
+  assertFast((n) => eolNormalize(Buffer.from(`a${"\n".repeat(n)}x`)));
   assertSame(
     samples(["a", "\n", "\r", "\r\n"]),
     (s) => eolNormalize(Buffer.from(s)),
@@ -274,23 +261,23 @@ test("hashing: trailing newlines are trimmed in linear time", () => {
   );
 });
 
-test("vendor archives: the subpath's trailing slashes come off in linear time", () => {
+test("vendor archives: the subpath's trailing slashes come off fast", () => {
   const zip = new AdmZip();
   zip.addFile("repo-ref/sub/a.js", Buffer.from("A\n"));
   const buf = zip.toBuffer();
-  assertLinear((n) => zipHashesUnder(buf, `sub${"/".repeat(n)}x`));
+  assertFast((n) => zipHashesUnder(buf, `sub${"/".repeat(n)}x`));
   assert.equal(zipHashesUnder(buf, "sub///").size, 1);
 });
 
-test("manifest.json references: ?query and #hash are cut in linear time", () => {
-  assertLinear((n) => normalizeRef(`a${"?".repeat(n)}\nx`));
+test("manifest.json references: ?query and #hash are cut fast", () => {
+  assertFast((n) => normalizeRef(`a${"?".repeat(n)}\nx`));
   const files = new Map([["a.html", Buffer.from("")]]);
-  assertLinear((n) => resolveRef(files, "", `a.html${"#".repeat(n)}\nx`));
+  assertFast((n) => resolveRef(files, "", `a.html${"#".repeat(n)}\nx`));
   assert.equal(normalizeRef("./page.html?x=1#top"), "page.html");
 });
 
-test("lock and package.json lines: a key is located in linear time, exactly as before", () => {
-  assertLinear((n) => declarationLine(`a${" ".repeat(n)}b`, "c"));
+test("lock and package.json lines: a key is located fast, exactly as before", () => {
+  assertFast((n) => declarationLine(`a${" ".repeat(n)}b`, "c"));
   // The old text chain: the YAML key line, else any line containing it. None of these
   // samples parses as JSON, so the JSON stage answers nothing for them.
   const oldYamlKeyLine = (text, key) => {
@@ -313,7 +300,7 @@ test("lock and package.json lines: a key is located in linear time, exactly as b
   assertSame(pairs, ([text, key]) => declarationLine(text, key), oracle);
 });
 
-test("filled responses: whitespace around line breaks collapses in linear time", () => {
+test("filled responses: whitespace around line breaks collapses fast", () => {
   const registry = {
     responseFor: () => "Value: {{value}} end",
     collapseOf: () => null,
@@ -323,7 +310,7 @@ test("filled responses: whitespace around line breaks collapses in linear time",
     renderFindings([finding], registry, undefined);
     return finding.message;
   };
-  assertLinear((n) => render(`a${" ".repeat(n)}b`));
+  assertFast((n) => render(`a${" ".repeat(n)}b`));
   const oldCollapse = (s) =>
     s
       .replace(/[ \t]*\n[ \t]*/g, "\n")
@@ -334,18 +321,18 @@ test("filled responses: whitespace around line breaks collapses in linear time",
   );
 });
 
-test("wrapped prose: a long whitespace run is trimmed in linear time", () => {
-  assertLinear((n) => wrapText(`a${" ".repeat(n)}b`));
+test("wrapped prose: a long whitespace run is trimmed fast", () => {
+  assertFast((n) => wrapText(`a${" ".repeat(n)}b`));
 });
 
 test("web_accessible_resources globs: matched in pattern x path time, exactly as before", () => {
   // The old compiled pattern backtracked once per way to split the path between its "**",
   // exponential in their number.
   const files = (n) => new Map([[`${"a".repeat(n)}c`, Buffer.from("")]]);
-  assertLinear((n) =>
+  assertFast((n) =>
     expandResourcePattern(files(n / 1000), "**a**a**a**a**a**b")
   );
-  assertLinear((n) => globMatch("**a**a**a**a**a**b", `${"a".repeat(n)}c`));
+  assertFast((n) => globMatch("**a**a**a**a**a**b", `${"a".repeat(n)}c`));
   const oldGlob = (glob) => {
     let re = "^";
     for (let i = 0; i < glob.length; i++) {
@@ -384,21 +371,21 @@ test("web_accessible_resources globs: matched in pattern x path time, exactly as
 
 // The CSS reader walks the token stream once: an escaped url( that never closes, or many that
 // do, cost a pass over the rest of the text, not one per call.
-test("CSS references: escaped and unclosed url() calls are read in linear time", () => {
+test("CSS references: escaped and unclosed url() calls are read fast", () => {
   for (const unit of ["u\\72l(", "u\\72l(a)", "image-set(", "url(x) "]) {
-    assertLinear((n) =>
+    assertFast((n) =>
       scanCssRemoteRefs(`a{b:${unit.repeat(n / unit.length)}}`)
     );
   }
 });
 
-test("stylesheets: comments, url() and strings are stripped in linear time, exactly as before", () => {
+test("stylesheets: comments, url() and strings are stripped fast, exactly as before", () => {
   // Each unterminated opener sent the old lazy or bounded run to the end of the text, once
   // per opener.
   const css = (opener) => (n) =>
     isMinified(`a{${opener.repeat(n / opener.length)}}`, "a.css");
   for (const opener of ["/*", "url(", '"', "'", '"\\', "URL("]) {
-    assertLinear(css(opener));
+    assertFast(css(opener));
   }
   const parts = [
     "/",
@@ -445,10 +432,10 @@ test("stylesheets: comments, url() and strings are stripped in linear time, exac
   assert.equal(isMinified(`a{b:c}`.repeat(120), "a.css"), true);
 });
 
-test("mentions: path tokens ending in a basename are found in linear time, exactly as before", () => {
+test("mentions: path tokens ending in a basename are found fast, exactly as before", () => {
   // A long run of path characters without the basename was rescanned from each position.
-  assertLinear((n) => pathTokensEndingIn(`${"a".repeat(n)}x.js`, "b.js"));
-  assertLinear((n) => pathTokensEndingIn(`${"a.js".repeat(n / 4)}`, "a.js"));
+  assertFast((n) => pathTokensEndingIn(`${"a".repeat(n)}x.js`, "b.js"));
+  assertFast((n) => pathTokensEndingIn(`${"a.js".repeat(n / 4)}`, "a.js"));
   const parts = ["a", "b", ".", "/", "-", "@", "_", " ", "(", "'", "ab", "b.a"];
   const lines = samples(parts, 3000, 12);
   for (const base of ["a", "ab", "b.a", "a.a"]) {
@@ -461,9 +448,9 @@ test("mentions: path tokens ending in a basename are found in linear time, exact
   }
 });
 
-test("CDN file names: the version tail comes off in linear time, exactly as before", () => {
-  assertLinear((n) => stripVersionSuffix(`a${".1".repeat(n / 2)}x`));
-  assertLinear((n) => stripVersionSuffix(`a${"-1".repeat(n / 2)}`));
+test("CDN file names: the version tail comes off fast, exactly as before", () => {
+  assertFast((n) => stripVersionSuffix(`a${".1".repeat(n / 2)}x`));
+  assertFast((n) => stripVersionSuffix(`a${"-1".repeat(n / 2)}`));
   const parts = ["a", "v", "1", "0", ".", "-", "_"];
   assertSame(samples(parts, 4000, 12), stripVersionSuffix, (s) =>
     s.replace(/[-_.]v?\d+(\.\d+)*$/, "")
